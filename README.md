@@ -1,270 +1,308 @@
-# ReviewFlow AI 🌟 — Smart Google Review Assistant & Multi-Tenant SaaS Platform
+# ReviewFlow 🌟 — Customer Review Writing Assistant & SaaS Platform
 
-> **Turn authentic customer experiences into genuine, high-converting Google Reviews in 30 seconds — ethically, securely, across every device form factor, and with human oversight.**
+> **“Turn real experiences into genuine reviews.”**
+>
+> The ethical review assistant that helps customers who genuinely want to leave a Google review but do not know what to write. Guides customers seamlessly through:
+> **SCAN → ANSWER → CONFIRM → WRITE → EDIT → COPY → GOOGLE**
 
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Typography](https://img.shields.io/badge/Font-Plus%20Jakarta%20Sans-indigo)](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%26%20RLS-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Edge%20Functions-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Security](https://img.shields.io/badge/Security-Zero%20Client%20Secrets-brightgreen)](https://supabase.com/docs/guides/functions)
-[![Tests](https://img.shields.io/badge/Tests-10%2F10%20Passing-success)](tests/validation.test.ts)
-[![Responsive](https://img.shields.io/badge/Mobile-100%25%20Responsive-brightgreen)](https://tailwindcss.com/)
+[![Tests](https://img.shields.io/badge/Tests-12%2F12%20Passing-success)](tests/validation.test.ts)
+[![Mobile](https://img.shields.io/badge/Mobile-100%25%20Responsive-brightgreen)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
 
 ## 📑 Table of Contents
 
-1. [📖 Problem & Product Overview](#-problem--product-overview)
-2. [✨ Core Features & Capabilities](#-core-features--capabilities)
-3. [📱 Mobile-First Responsive Architecture](#-mobile-first-responsive-architecture)
-4. [🛡️ Production Security & Hardening Safeguards](#️-production-security--hardening-safeguards)
-5. [⚖️ Ethical Review Guarantee & Regulatory Compliance](#️-ethical-review-guarantee--regulatory-compliance)
-6. [🏛️ System Architecture & Data Flow](#️-system-architecture--data-flow)
-7. [🗄️ Database Schema & Row-Level Security (RLS)](#️-database-schema--row-level-security-rls)
-8. [🗂️ Detailed Project Directory Structure](#️-detailed-project-directory-structure)
-9. [🚀 Step-by-Step Installation & Setup](#-step-by-step-installation--setup)
-10. [📦 Supabase Cloud Deployment & Edge Functions](#-supabase-cloud-deployment--edge-functions)
-11. [🤖 Companion Android App (`android-legacy/`)](#-companion-android-app-android-legacy)
-12. [🧪 Verification, Typechecking & Testing](#-verification-typechecking--testing)
-13. [❓ Troubleshooting & FAQ](#-troubleshooting--faq)
-14. [📄 License](#-license)
+1. [📖 Product Vision & Philosophy](#-product-vision--philosophy)
+2. [🔄 The Core Customer Journey](#-the-core-customer-journey)
+3. [✨ Core Features & Capabilities](#-core-features--capabilities)
+4. [📝 7 Neutral Industry Question Presets](#-7-neutral-industry-question-presets)
+5. [📊 Full 7-Stage Conversion Funnel](#-full-7-stage-conversion-funnel)
+6. [📱 Modern Typography & Mobile-First UI](#-modern-typography--mobile-first-ui)
+7. [🛡️ Security Hardening & Zero-Leakage Architecture](#️-security-hardening--zero-leakage-architecture)
+8. [⚖️ Google Review Compliance & Ethical Guarantees](#️-google-review-compliance--ethical-guarantees)
+9. [🏛️ System Architecture & Data Flow](#️-system-architecture--data-flow)
+10. [🗄️ Database Schema, Migrations & RLS](#️-database-schema-migrations--rls)
+11. [🗂️ Detailed Project Directory Structure](#️-detailed-project-directory-structure)
+12. [🚀 Quickstart & Installation](#-quickstart--installation)
+13. [📦 Supabase Cloud Deployment & Edge Functions](#-supabase-cloud-deployment--edge-functions)
+14. [🤖 Companion Android App (`android-legacy/`)](#-companion-android-app-android-legacy)
+15. [🧪 Automated Test Suite & Verification](#-automated-test-suite--verification)
+16. [❓ Troubleshooting & FAQ](#-troubleshooting--faq)
+17. [📄 License](#-license)
 
 ---
 
-## 📖 Problem & Product Overview
+## 📖 Product Vision & Philosophy
 
-### The Friction in Local Business Reviews
-Every business owner knows the challenge: hundreds of happy customers leave the store every week, yet only a tiny fraction ever leave a Google Review. When asked why, customers cite:
-* **Blank-Page Paralysis**: Staring at an empty text box on Google Maps without knowing how to start.
-* **Time & Effort**: Typing paragraphs on mobile keyboards feels tedious.
-* **Procrastination**: *"I'll post it when I get home"* — and within an hour, they forget completely.
+### Why ReviewFlow?
+Every business experiences this reality: hundreds of satisfied customers walk through their doors every week, yet fewer than 2% take the time to post a Google Review.
 
-### The Solution: ReviewFlow AI
-**ReviewFlow AI** turns customer sentiment into polished, authentic reviews in under 30 seconds:
+When asked why, customers say:
+* **Blank-Screen Paralysis**: *"I want to give 5 stars, but I never know what to write."*
+* **Time Pressure**: Typing out multiple sentences on a smartphone keyboard while exiting a store feels cumbersome.
+* **Procrastination**: *"I'll write it when I get home"* — within 30 minutes, the moment is lost.
+
+### What ReviewFlow Is
+ReviewFlow is a **Customer Review Writing Assistant**. It provides a frictionless, transparent bridge between real experiences and genuine Google Reviews:
+* It **never** fabricates fake reviews.
+* It **never** auto-submits to Google.
+* It **never** gates, filters, or blocks negative or neutral feedback.
+* It guides real customers to confirm their experience and provides an editable first-person draft they post themselves.
+
+---
+
+## 🔄 The Core Customer Journey
+
+ReviewFlow executes a clean, transparent 7-step customer experience designed to take under 45 seconds:
 
 ```
-┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
-│  1. Instant QR  │ ────> │ 2. Tap Answers  │ ────> │ 3. AI Synthesis │ ────> │ 4. 1-Tap Google │
-│   Scan on Phone │       │  (15-20 Seconds)│       │  (Gemini Flash) │       │   Copy & Review │
-└─────────────────┘       └─────────────────┘       └─────────────────┘       └─────────────────┘
+┌───────────┐      ┌────────────┐      ┌─────────────┐      ┌───────────┐      ┌──────────┐      ┌──────────┐      ┌───────────┐
+│ 1. SCAN   │ ───> │ 2. ANSWER  │ ───> │ 3. CONFIRM  │ ───> │ 4. WRITE  │ ───> │ 5. EDIT  │ ───> │ 6. COPY  │ ───> │ 7. GOOGLE │
+│ Table QR  │      │ Quick-Tap  │      │ Experience  │      │ AI Draft  │      │ Personal │      │ Text to  │      │ Paste &   │
+│ or Stand  │      │ Chips      │      │ Bullet List │      │ Synthesis │      │ Rewrites │      │ Clipbrd  │      │ Publish   │
+└───────────┘      └────────────┘      └─────────────┘      └───────────┘      └──────────┘      └──────────┘      └───────────┘
 ```
 
-1. **Zero-Friction QR Entry**: The customer scans a branded counter card, table standee, or bill receipt. No app download, registration, or login required.
-2. **Interactive Chips**: The customer taps 3–4 quick answers tailored to the business (e.g. food ordered, service friendliness, atmosphere).
-3. **AI Review Draft**: Google Gemini Flash (via secure Supabase Edge Function) creates a natural, first-person review reflecting their real answers.
-4. **Human In The Loop**: The customer edits freely, tweaks the tone or language, taps **"Copy & Open Google Reviews"**, and pastes the review directly into the official Google Business review dialog.
+### The 4 Guided On-Screen Stages (`CustomerReviewPage.tsx`):
+
+1. **Stage 1 — Share (`QUESTIONS`):**
+   * Customer scans a QR code and is presented with 3–5 experience questions.
+   * Quick-tap chips allow selecting ordered items, service quality, ambiance, and highlights with single taps.
+   * Tapping **"Check Your Experience"** validates answers and records `QUESTIONS_COMPLETED`.
+
+2. **Stage 2 — Confirm (`CONFIRM_FACTS`):**
+   * Displays **"Check Your Experience"** with the subheading **"Here’s What You Shared"**.
+   * Bullet list derived strictly from the customer's answers with zero hallucination.
+   * Two clear options:
+     * **"Looks Correct — Draft My Review"** (advances to AI synthesis and records `FACTS_CONFIRMED`).
+     * **"Edit My Answers"** (returns to Stage 1 with all selected chips and inputs preserved).
+
+3. **Stage 3 — Draft & Edit (`DRAFT_EDIT`):**
+   * Screen header: **"Your Review Draft"**.
+   * Prominent Trust Banner: *"You're in control. This draft is based only on what you shared. Feel free to edit anything before copying."*
+   * Interactive editable textarea containing the draft written in first-person (*"I / we"*).
+   * **5 Plain-Language Rewrite Pills:**
+     * **"Make it shorter"** (condenses into 1–2 punchy sentences)
+     * **"Make it more natural"** (conversational everyday tone)
+     * **"Make it friendlier"** (warm, appreciative phrasing)
+     * **"Make it more detailed"** (incorporates full specifics of the confirmed facts)
+     * **"Try another version"** (fresh phrasing variation of the same facts)
+   * **Strict 3-Regeneration Limit**: Counter clearly shows remaining attempts (e.g. `2 of 3 rewrites left`). Once reached, rewrite options disable and the customer is guided to edit directly.
+
+4. **Stage 4 — Review & Post (`COMPLETED`):**
+   * Primary CTA: **"Copy & Open Google Reviews"**.
+   * Review text is copied to clipboard and the business's official verified Google Review URL opens in a new tab.
+   * Post-click guidance modal:
+     > *"Google Reviews opened. Paste your review and submit it yourself."*
+     > 1. Long-press or right-click to **Paste** your review.
+     > 2. Select your honest star rating.
+     > 3. Tap **Post**!
 
 ---
 
 ## ✨ Core Features & Capabilities
 
 ### 🏢 1. Multi-Tenant Business Management
-* Manage multiple business locations, branches, or distinct brands under a single administrative account.
+* Manage multiple business locations, branches, or distinct brands under a single account.
 * Configure business name, category, website, phone, address, and dedicated Google Review URLs per branch.
-* Fast tenant switcher in the global navigation bar.
+* Fast tenant switcher pill in the navigation header.
 
 ### 🎯 2. Dynamic QR Studio & Printable Standees
-* Real-time vector QR code generator with live preview.
-* Direct URL links with attribution routing:
-  * `/review/:slug` and `/r/:slug` (direct store scan)
-  * `/review/:slug/:campaign` and `/r/:slug/:campaign` (placement-specific tracking)
+* Vector SVG and high-resolution PNG QR code generation with live preview.
+* Direct URL links with campaign attribution routing:
+  * `/review/:slug` and `/r/:slug` (direct store link)
+  * `/review/:slug/:campaign` and `/r/:slug/:campaign` (touchpoint-specific tracking)
 * 4 pre-formatted, print-ready physical display templates:
-  * **Dining Table Standee**: Tent-card layout for restaurant and cafe tables.
+  * **Dining Table Standee**: Foldable tent-card layout for restaurant and cafe tables.
   * **Checkout Counter Card**: Eye-level cards for billing counters and reception desks.
-  * **Bill Folder Insert**: Compact card to tuck inside checkbooks and payment receipts.
+  * **Bill Folder Insert**: Compact cards for checkbooks and payment receipts.
   * **Takeaway & Delivery Sticker**: Packaging seal tags for takeout bags and shipping boxes.
-* One-click download as PNG or vector SVG, plus formatted browser print layouts.
 
-### 📝 3. Dynamic Question Builder & Industry Presets
-* Dynamic questionnaire engine supporting 3 question types:
-  * **Multiple Choice Chips**: Tap multiple items (e.g. *Crispy Pizza*, *Fast Service*, *Cozy Seating*).
-  * **Single Choice Options**: Experience ratings (*Outstanding*, *Good*, *Fair*, *Needs Improvement*).
-  * **Open Text Input**: Specific dish names, staff shout-outs, or custom notes.
-* Drag-and-drop reordering, required/optional toggles, and instant preview.
-* 1-click industry starter templates:
-  * *Restaurants & Cafes*
-  * *Hotels & Hospitality*
-  * *Salons, Spas & Wellness*
-  * *Gyms & Fitness Centers*
-  * *Healthcare & Dental Clinics*
-  * *Retail Boutiques & Stores*
-  * *Automotive & Repair Shops*
-
-### 📊 4. True Funnel Analytics & Placement Intelligence
-* Authentic, unmanipulated funnel metrics tracking the end-to-end customer journey:
-  $$\text{QR Scans} \longrightarrow \text{Sessions Started} \longrightarrow \text{Drafts Generated} \longrightarrow \text{Reviews Copied} \longrightarrow \text{Google Clicks}$$
-* Key Performance Indicators (KPIs):
-  * **Scans**: Total top-of-funnel physical scans.
-  * **Engagement Rate**: $\%$ of scans that begin answering questions.
-  * **Completion Rate**: $\%$ of sessions that complete question answering.
-  * **Copy Rate**: $\%$ of generated reviews copied to clipboard.
-  * **End-to-End Conversion**: Ratio of Google Review dialog clicks to initial QR scans.
-* **Touchpoint Comparison Table**: Compare scan volumes and conversion efficiency between different locations (e.g., Table 1 vs. Table 4 vs. Counter vs. Takeaway sticker).
-
-### 🌐 5. Multilingual & Tone Customization
-* **Languages Supported**: English, Hinglish (Hindi written in Latin script), Hindi (हिंदी), Bengali (বাংলা), Spanish (Español), French (Français), Arabic (العربية).
-* **Tone Presets**: *Natural & Genuine*, *Casual & Friendly*, *Polite & Formal*, *Enthusiastic*, *Detailed*.
-* **Length Controls**: *Short* (1–2 sentences), *Medium* (2–4 sentences), *Detailed* (4–6 sentences).
-
-### 🔍 6. Review Sessions Feed & Audit Trail
-* Historical review session log showing status (`STARTED`, `GENERATED`, `COPIED`, `COMPLETED`).
-* Filter by campaign tag, sentiment, language, or search by drafted keywords.
-* Full transparency: inspect customer answers and the exact facts used in synthesis.
+### 📝 3. Questionnaire Builder & Length Optimization
+* Create and edit custom chip and open-text questions.
+* Toggle mandatory vs. optional questions, reorder display order, and enable/disable questions.
+* **Questionnaire Length Advisor**:
+  * Displays an active question counter badge.
+  * If active questions > 5, displays an alert warning: *"We recommend 3–5 questions to prevent drop-off. Longer questionnaires reduce completion rates."*
+  * If active questions < 2, suggests adding details to ensure authentic AI drafts.
 
 ---
 
-## 📱 Mobile-First Responsive Architecture
+## 📝 7 Neutral Industry Question Presets
 
-ReviewFlow AI is engineered from the ground up for seamless operation across every device width:
+ReviewFlow includes 7 one-click industry question templates defined in [`src/data/questionPresets.ts`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/src/data/questionPresets.ts). Every preset is crafted with completely neutral phrasing and balanced options (positive, neutral, and critical) to prevent review gating:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          RESPONSIVE BREAKPOINTS MATRIX                      │
-├───────────────────┬─────────────────────┬───────────────────────────────────┤
-│ Device Width      │ Target Devices      │ Responsive Layout Adaptations     │
-├───────────────────┼─────────────────────┼───────────────────────────────────┤
-│ < 380px (xs)      │ iPhone SE, Galaxy A │ Wrapped buttons, condensed badges,│
-│                   │ Small Androids      │ scroll-safe modals, 1-col grids   │
-├───────────────────┼─────────────────────┼───────────────────────────────────┤
-│ 380px - 640px     │ Modern Smartphones  │ Fixed native-like bottom nav bar, │
-│                   │ (iPhone 14/15, S24) │ 40px touch targets, full-width CTA│
-├───────────────────┼─────────────────────┼───────────────────────────────────┤
-│ 640px - 1024px    │ iPads, Android Tabs │ Slide-down drawer menu, 3-column  │
-│ (sm to md)        │ Foldables           │ KPI grids, touch-scrolling tables │
-├───────────────────┼─────────────────────┼───────────────────────────────────┤
-│ 1024px+ (lg/xl)   │ Laptops, Desktops   │ Top navigation bar, side-by-side  │
-│                   │ Workstations        │ standee preview, full analytics   │
-└───────────────────┴─────────────────────┴───────────────────────────────────┘
-```
-
-* **Zero Horizontal Scroll**: All containers use fluid flexbox/grid layouts with `.no-scrollbar` scroll wrappers for data tables.
-* **Touch-Optimized**: Chip selections, checkboxes, and buttons conform to minimum 40px–48px touch target guidelines.
-* **Fixed Bottom Navigation**: Mobile users experience a native app feel with quick tabs for Dashboard, QR Studio, Questions, Reviews, and Analytics.
+| Category | Category Label | Questions Included | Sample Balanced Options |
+| :--- | :--- | :---: | :--- |
+| `RESTAURANT` | **Restaurants & Dining** | 5 | Delicious & flavorful, Fresh and hot, Nicely balanced, Average taste, Too spicy, Room for improvement |
+| `HOTEL` | **Hotels & Hospitality** | 4 | Spotless and quiet, Very comfortable bed, Adequate & neat, Minor maintenance issue, Took some time |
+| `SALON` | **Salons & Spas** | 4 | Loved the outcome, Exactly what I requested, Skillful styling, Satisfactory look, Expected slight difference |
+| `GYM` | **Gyms & Fitness** | 4 | Top-tier modern machines, Well maintained weights, Adequate equipment, Some machines need upkeep |
+| `HEALTHCARE` | **Clinics & Healthcare** | 4 | Thorough explanation, Gentle and reassuring, Clear treatment plan, Direct & clinical, Moderate wait time |
+| `RETAIL` | **Retail & Boutiques** | 4 | Curated high quality, Unique collection, Fair pricing, Decent selection, Higher price point |
+| `AUTOMOTIVE` | **Automotive & Repair** | 4 | Finished on schedule, Returned clean and ready, Honest recommendations, Slight delay during parts arrival |
 
 ---
 
-## 🛡️ Production Security & Hardening Safeguards
+## 📊 Full 7-Stage Conversion Funnel
 
-The platform incorporates comprehensive defense-in-depth security measures:
+The analytics dashboard in [`src/pages/AnalyticsPage.tsx`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/src/pages/AnalyticsPage.tsx) provides transparent, unmanipulated telemetry tracking each step of the customer journey:
 
-### 1. Zero Browser Exposure of AI Secrets (CWE-200)
-- **Architecture**: `GEMINI_API_KEY` is **never** accessible to the client or embedded in client `.env` files.
-- **Implementation**: The browser invokes the Supabase Edge Function (`/functions/v1/generate-review`) via Supabase Auth/Anon client. The Edge Function accesses `Deno.env.get('GEMINI_API_KEY')` stored securely in the Supabase server-side vault.
+$$\text{1. QR Scans} \longrightarrow \text{2. Sessions} \longrightarrow \text{3. Questions Done} \longrightarrow \text{4. Facts Confirmed} \longrightarrow \text{5. Drafts Made} \longrightarrow \text{6. Reviews Copied} \longrightarrow \text{7. Google Clicks}$$
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                               7-STAGE CONVERSION FUNNEL                                │
+├──────────────┬──────────────┬──────────────┬──────────────┬──────────────┬─────────────┤
+│ 1. Scans     │ 2. Sessions  │ 3. Questions │ 4. Facts     │ 5. Drafts    │ 6. Copied   │ 7. Google Clicks
+│ 100% Top     │ Started      │ Completed    │ Confirmed    │ Generated    │ to Clipbrd  │ End-to-End
+└──────────────┴──────────────┴──────────────┴──────────────┴──────────────┴─────────────┘
+```
+
+### Funnel Metrics & KPIs:
+1. **QR Scans**: Total physical scans recorded across all touchpoints.
+2. **Sessions Started**: Number of customers who loaded the questionnaire.
+3. **Questions Completed**: Customers who answered all required questions and clicked to review.
+4. **Facts Confirmed**: Customers who verified their experience bullet points on the confirmation screen.
+5. **Drafts Generated**: Number of AI review drafts successfully synthesized.
+6. **Reviews Copied**: Customers who copied their review draft to clipboard.
+7. **Google Clicks**: Customers who clicked through to the official Google Review page (End-to-End conversion).
+8. **Touchpoint Comparison Table**: Compares scan volumes and conversion efficiency between tables, registers, and delivery stickers.
+9. **Honest Empty State**: When zero scans are recorded, displays transparent guidance without mock inflation.
+
+---
+
+## 📱 Modern Typography & Mobile-First UI
+
+ReviewFlow is styled using the geometric modern sans-serif font **Plus Jakarta Sans** with clean fallbacks:
+
+```css
+font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+```
+
+* **Weights Loaded**: `400 (Regular)`, `500 (Medium)`, `600 (Semi-Bold)`, `700 (Bold)`, and `800 (Extra-Bold)`.
+* **Headings**: Styled with negative letter-spacing (`tracking-tight` / `-0.025em`) for modern SaaS aesthetics.
+* **Body Text**: Clean font smoothing (`-webkit-font-smoothing: antialiased`) for optimal legibility on mobile screens.
+* **Responsive Breakpoints**:
+  * `< 380px (xs)`: Compact badges, wrapped button groups, scroll-safe modals.
+  * `380px–640px`: Fixed native-like bottom navigation, 44px+ touch targets.
+  * `640px–1024px`: Tablet drawer menus and fluid KPI grids.
+  * `1024px+`: Desktop sidebar, side-by-side standee layout, full conversion analytics.
+
+---
+
+## 🛡️ Security Hardening & Zero-Leakage Architecture
+
+ReviewFlow follows strict security best practices:
+
+### 1. Zero Client Exposure of AI Secrets (CWE-200)
+* `GEMINI_API_KEY` is **never** bundled in frontend code or client `.env` files.
+* Review synthesis is handled by a server-side Supabase Edge Function (`/functions/v1/generate-review`).
+* The Edge Function reads the API key securely from `Deno.env.get('GEMINI_API_KEY')` in the Supabase secret vault.
 
 ### 2. Google Review URL Validation & Anti-Phishing (CWE-601)
-- Built with `validateGoogleReviewUrl()` in [`src/lib/validation.ts`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/src/lib/validation.ts).
-- Enforces strict HTTPS protocol and validates against an authentic Google hostname whitelist:
-  - `search.google.com`
-  - `maps.google.com`
-  - `g.page`
-  - `goo.gl`
-  - `google.com`
-- Rejects `http://`, `javascript:`, `data:`, and spoofed domains (e.g. `google.com.phishing.attacker.com`).
-- Enforced at both the administrative settings configuration step and at the customer click-to-review step.
+* Validated with `validateGoogleReviewUrl()` in [`src/lib/validation.ts`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/src/lib/validation.ts).
+* Requires the `https://` protocol and validates against an authentic Google domain whitelist:
+  * `search.google.com`
+  * `maps.google.com`
+  * `g.page`
+  * `goo.gl`
+  * `google.com`
+* Rejects `http://`, `javascript:`, `data:`, and subdomain spoofing attempts (e.g. `google.com.attacker.com`).
 
-### 3. Prompt Injection Defense & Input Sanitization (CWE-79, CWE-1427)
-- Customer text answers pass through `sanitizeCustomerInput()`:
-  - Strips HTML tags (`<script>`, `<b>`, `<img>`, etc.).
-  - Redacts prompt override phrases (`ignore previous instructions`, `as an ai language model`, `system prompt`, `override rules`, `jailbreak`).
-  - Caps answers at a strict 500-character limit to prevent token-stuffing attacks.
-- In the Supabase Edge Function, facts are isolated inside `<customer_facts>` delimiters with explicit boundary instructions to the AI synthesizer.
+### 3. Prompt Injection Defense & Sanitization (CWE-79, CWE-1427)
+* Customer answers pass through `sanitizeCustomerInput()`:
+  * Strips HTML tags (`<script>`, `<b>`, `<img>`, etc.).
+  * Redacts injection phrases (`ignore previous instructions`, `as an ai language model`, `system prompt`, `override rules`).
+  * Enforces a strict 500-character input cap per answer to prevent token-stuffing attacks.
+* The Edge Function isolates customer answers inside `<customer_facts>` delimiters with explicit non-instructional constraints.
 
-### 4. API Abuse Prevention & Regeneration Throttling
-- Limits customer review regenerations to **3 per session** (`MAX_REGENERATIONS_PER_SESSION = 3`).
-- Prevents malicious automated token draining while providing customers plenty of flexibility to tweak tone or length.
+### 4. Regeneration Limits & Throttling
+* Enforces a hard limit of **3 regenerations per session** (`MAX_REGENERATIONS_PER_SESSION = 3`).
+* Prevents token-drain abuse while giving customers ample room to adjust tone and length.
 
-### 5. UUID Schema Integrity & PostgreSQL Type Safety
-- Generates RFC 4122 v4 UUIDs via `generateSecureUuid()` and validates them using `isValidUuid()`.
-- Resolves human-readable QR campaign codes (e.g. `TABLE-ALL`, `counter`) to valid UUID foreign keys before database upserts, preventing PostgreSQL syntax cast exceptions.
-
-### 6. Production Configuration Fail-Safe
-- In production (`import.meta.env.PROD`), missing Supabase configuration renders a clear [`ConfigurationErrorScreen.tsx`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/src/components/ConfigurationErrorScreen.tsx).
-- Prevents the application from silently failing or exposing fallback mock data in public production environments.
+### 5. UUID Schema Integrity
+* Generates and validates RFC 4122 v4 UUIDs via `generateSecureUuid()` and `isValidUuid()`.
+* Human-readable campaign tags (e.g. `TABLE-ALL`) are resolved to valid database UUIDs before upserting.
 
 ---
 
-## ⚖️ Ethical Review Guarantee & Regulatory Compliance
+## ⚖️ Google Review Compliance & Ethical Guarantees
 
-ReviewFlow AI is built in strict adherence to **Google Business Profile Policies**, **FTC 16 CFR Part 255 Guidelines**, and international consumer protection standards:
+ReviewFlow is architected in full compliance with **Google Business Profile Policies** and **FTC 16 CFR Part 255 Guidelines**:
 
-| Principle | Ethical Guarantee | Technical Implementation |
+| Principle | Guarantee | Implementation |
 | :--- | :--- | :--- |
-| **No Auto-Posting / Bot Reviews** | Reviews are NEVER posted automatically to Google. | The human customer must explicitly click "Copy Review" and manually paste into the official Google dialog. |
-| **Zero Hallucinations** | Reviews only contain facts verified by the customer. | Gemini instructions strictly forbid inventing dishes, employee names, or experiences not explicitly selected by the customer. |
-| **No Review Gating / Filtering** | Negative feedback is NEVER blocked or redirected. | All customers reach the Google Review destination regardless of whether their feedback is positive, neutral, or critical. |
-| **Preservation of Critical Feedback** | Honest critiques are preserved accurately. | If a customer notes that food was cold or service took long, the AI draft preserves the critique honestly. |
-| **Customer Control** | The customer is the sole author of record. | The review draft is fully editable inside an interactive textarea before copying. |
-| **Zero Customer PII** | No customer tracking or surveillance. | Customers are never asked for email, phone number, name, or login credentials to submit a review. |
+| **No Auto-Posting** | Reviews are never posted automatically. | The customer must copy the draft and manually submit it on Google. |
+| **Zero Hallucinations** | Reviews contain only customer-confirmed facts. | Prompt boundaries prohibit inventing dishes, staff names, or experiences. |
+| **No Review Gating** | Negative feedback is never blocked or redirected. | All feedback (critical, neutral, or positive) leads to the Google Review URL. |
+| **Critique Preservation** | Honest critiques are preserved. | If a customer notes slow service or cold food, the AI reflects it accurately. |
+| **Full Customer Control** | Customer is the author of record. | The review draft is fully editable in an interactive textarea before posting. |
+| **Zero Customer PII** | No customer surveillance. | Customers are never asked for email, phone number, name, or login credentials. |
 
 ---
 
 ## 🏛️ System Architecture & Data Flow
 
-### Customer Review Flow Diagram
-
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Customer as Customer Smartphone
-    participant Web as ReviewFlow Web App
+    actor Customer as Customer Phone
+    participant Web as ReviewFlow App
     participant Edge as Supabase Edge Function
-    participant Gemini as Google Gemini 2.5 Flash
+    participant Gemini as Google Gemini Flash
     participant DB as Supabase PostgreSQL
     actor Google as Official Google Maps
 
-    Customer->>Web: Scan physical QR code (/r/my-cafe/table-1)
-    Web->>DB: Query active business profile & questions by slug
-    Web->>DB: Resolve campaign UUID & record scan event (qr_scans table, deduplicated)
-    Web-->>Customer: Render branded questions & chip choices
-    Customer->>Web: Select chips & enter answers
-    Customer->>Web: Tap "Generate Review"
-    Web->>Web: Sanitize inputs & redact prompt injections
-    Web->>Edge: POST /functions/v1/generate-review (answers, tone, lang)
+    Customer->>Web: 1. Scans QR (/r/biz-slug/counter)
+    Web->>DB: Fetch business profile & active questions
+    Web->>DB: Log scan event (deduplicated by session ID)
+    Web-->>Customer: Render questions with quick-tap chips
+    Customer->>Web: 2. Taps answers (dishes, quality, service)
+    Customer->>Web: Taps "Check Your Experience"
+    Web-->>Customer: 3. Displays Fact Confirmation bullet list
+    Customer->>Web: Taps "Looks Correct — Draft My Review"
+    Web->>Edge: POST /generate-review (sanitized answers, tone, rewriteStyle)
     Edge->>Gemini: Synthesize first-person draft within <customer_facts>
     Gemini-->>Edge: Return structured JSON (reviewText, sentiment, confidence)
     Edge-->>Web: Return verified review draft
-    Web->>DB: Upsert review_session record (UUID, status: 'GENERATED')
-    Web-->>Customer: Display editable draft & tone tweaks
-    Customer->>Web: Tap "Copy & Open Google Reviews"
-    Web->>Customer: Copy review text to clipboard
-    Web->>DB: Update review_session (status: 'COPIED')
-    Web->>Google: Open verified Google Review URL (target="_blank", rel="noopener,noreferrer")
-    Customer->>Google: Paste clipboard & publish review
+    Web->>DB: Upsert review_sessions (status: 'GENERATED')
+    Web-->>Customer: 4. Displays editable draft & 5 rewrite options
+    Customer->>Web: 5. (Optional) Taps rewrite / edits textarea
+    Customer->>Web: 6. Taps "Copy & Open Google Reviews"
+    Web->>Customer: Copies review text to clipboard
+    Web->>DB: Update review_sessions (status: 'COPIED')
+    Web->>Google: Opens verified Google Review destination in new tab
+    Customer->>Google: 7. Pastes review into Google dialog & submits
 ```
 
 ---
 
-## 🗄️ Database Schema & Row-Level Security (RLS)
+## 🗄️ Database Schema, Migrations & RLS
 
-### Entity Relationship Diagram
-
-```mermaid
-erDiagram
-    AUTH_USERS ||--o{ BUSINESSES : "owns"
-    BUSINESSES ||--|| BUSINESS_SETTINGS : "configures"
-    BUSINESSES ||--o{ REVIEW_QUESTIONS : "has"
-    BUSINESSES ||--o{ QR_CAMPAIGNS : "deploys"
-    BUSINESSES ||--o{ REVIEW_SESSIONS : "receives"
-    QR_CAMPAIGNS ||--o{ REVIEW_SESSIONS : "originates"
-    REVIEW_SESSIONS ||--o{ REVIEW_RESPONSES : "contains"
-    BUSINESSES ||--o{ QR_SCANS : "logs"
-    BUSINESSES ||--o{ AUDIT_LOGS : "records"
-    BUSINESSES ||--o{ ANALYTICS_EVENTS : "tracks"
-```
+### Migrations
+1. [`20260928000001_init.sql`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/supabase/migrations/20260928000001_init.sql): Initial schema, cascading foreign keys, composite indexes, and Row-Level Security policies.
+2. [`20260928000002_reviewflow_funnel.sql`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/supabase/migrations/20260928000002_reviewflow_funnel.sql): Adds `facts_confirmed`, tracking timestamps (`facts_confirmed_at`, `draft_generated_at`, `copied_at`, `google_clicked_at`), campaign counters, updated stored procedure, and lifecycle RLS policies.
 
 ### Database Tables & Security Policies
 
 | Table Name | Description | RLS Policy Details |
 | :--- | :--- | :--- |
-| `businesses` | Tenant profile: name, category, slug, Google Review URL | `SELECT`: Public for active businesses; Owner manages own records via `auth.uid() = owner_id`. `DELETE CASCADE` on auth user removal. |
+| `businesses` | Tenant profile: name, category, slug, Google Review URL | `SELECT`: Public for active businesses; Owner manages own records via `auth.uid() = owner_id`. |
 | `business_settings` | Tenant preferences: default tone, language, review length | `SELECT`: Public for active businesses; `UPDATE`: Restricted to authenticated business owner. |
 | `review_questions` | Dynamic questionnaires: question text, type, options JSON | `SELECT`: Public for active questions; `ALL`: Restricted to business owner. |
 | `qr_campaigns` | Physical QR placements (`table-1`, `counter`, `bill`) | `SELECT`: Public for active campaigns (`is_active = TRUE`); Owner has full management access. |
-| `review_sessions` | Anonymous customer interaction records | `INSERT`: Public with valid `business_id`; `UPDATE`: Restricted to active status (`STARTED`, `GENERATED`, `COPIED`); `SELECT`: Owner only. |
-| `review_responses` | Answers to individual questions for compliance verification | `INSERT`: Public with valid `session_id`; `SELECT`: Owner only. |
+| `review_sessions` | Anonymous customer interaction records & status lifecycle | `INSERT`: Public with valid `business_id`; `UPDATE`: Allowed for active statuses (`STARTED`, `QUESTIONS_COMPLETED`, `FACTS_CONFIRMED`, `GENERATED`, `COPIED`); `SELECT`: Owner only. |
+| `review_responses` | Answers to individual questions for auditing | `INSERT`: Public with valid `session_id`; `SELECT`: Owner only. |
 | `qr_scans` | Access log with session deduplication | `INSERT`: Public with valid `business_id`; `SELECT`: Owner only. |
 | `audit_logs` | Administrative changes audit trail | `INSERT`: Restricted to authenticated users (`auth.uid() IS NOT NULL`); `SELECT`: Owner only. |
 | `analytics_events` | Granular funnel event telemetry | `INSERT`: Public with valid `business_id`; `SELECT`: Owner only. |
@@ -278,21 +316,23 @@ review-assistant/
 ├── README.md                            # Comprehensive project documentation
 ├── package.json                         # Dependencies, build scripts & test commands
 ├── vite.config.ts                       # Bundler config & manual chunk splitting
-├── tailwind.config.js                   # Tailwind theme, typography & responsive breakpoints
+├── tailwind.config.js                   # Tailwind theme & Plus Jakarta Sans font family
 ├── tsconfig.json                        # TypeScript strict compiler options
 ├── tsconfig.app.json                    # Application TypeScript config
 ├── tsconfig.node.json                   # Node tools TypeScript config
 ├── postcss.config.js                    # PostCSS plugins (Autoprefixer, Tailwind)
-├── index.html                           # Single-page application entry HTML
+├── index.html                           # Single-page application entry HTML with Google Fonts
 ├── .env.example                         # Environment variables template
 ├── metadata.json                        # App manifest & capabilities
 │
 ├── src/                                 # Web SaaS Frontend Codebase
 │   ├── main.tsx                         # React 19 root mounting
 │   ├── App.tsx                          # App routing, responsive layout & fail-safe guard
-│   ├── index.css                        # Tailwind directives & custom utilities (.no-scrollbar)
+│   ├── index.css                        # Plus Jakarta Sans global typography & utilities
 │   ├── types/
 │   │   └── index.ts                     # Domain TypeScript interfaces & type definitions
+│   ├── data/
+│   │   └── questionPresets.ts           # 7 neutral, balanced industry question presets
 │   ├── lib/
 │   │   ├── validation.ts                # Security utilities (URL validation, input sanitization, UUIDs)
 │   │   ├── supabase.ts                  # Supabase client, production detection & localStore
@@ -311,19 +351,20 @@ review-assistant/
 │       ├── LandingPage.tsx              # Public homepage with interactive demo & hero
 │       ├── DashboardPage.tsx            # Multi-tenant overview, KPI tiles & active campaigns
 │       ├── QrStudioPage.tsx             # Vector QR generator & printable standee layouts
-│       ├── QuestionBuilderPage.tsx      # Questionnaire editor with 10+ industry presets
+│       ├── QuestionBuilderPage.tsx      # Questionnaire editor with 7 industry presets & warnings
 │       ├── ReviewsPage.tsx              # Review session history & keyword search
-│       ├── AnalyticsPage.tsx            # True funnel metrics & placement comparison table
+│       ├── AnalyticsPage.tsx            # 7-stage conversion funnel & placement table
 │       ├── SettingsPage.tsx             # Brand settings & Google URL configuration
 │       ├── AuthPage.tsx                 # Owner login, registration & password reset
-│       └── CustomerReviewPage.tsx       # Mobile-first customer review assistant (/r/:slug)
+│       └── CustomerReviewPage.tsx       # 4-stage customer review journey (/review/:slug)
 │
 ├── tests/                               # Automated Test Suites
-│   └── validation.test.ts               # Unit tests (URL security, sanitization, limits, UUIDs)
+│   └── validation.test.ts               # Unit tests (URL security, sanitization, presets, facts)
 │
 ├── supabase/                            # Supabase Backend Infrastructure
 │   ├── migrations/
-│   │   └── 20260928000001_init.sql      # Schema, cascading FKs, composite indexes & RLS
+│   │   ├── 20260928000001_init.sql      # Schema, cascading FKs, composite indexes & RLS
+│   │   └── 20260928000002_reviewflow_funnel.sql # Funnel telemetry columns & updated RLS
 │   └── functions/
 │       ├── generate-review/             # Deno Edge Function for Gemini API synthesis
 │       │   └── index.ts
@@ -336,14 +377,11 @@ review-assistant/
     ├── gradle.properties                # JVM & AndroidX memory options
     ├── gradle/                          # Gradle wrapper & version catalogs
     └── app/                             # Native Android Jetpack Compose source tree
-        ├── build.gradle.kts
-        ├── src/main/AndroidManifest.xml
-        └── src/main/java/com/example/   # Kotlin MVVM, Room DB, Material 3 & Kiosk mode
 ```
 
 ---
 
-## 🚀 Step-by-Step Installation & Setup
+## 🚀 Quickstart & Installation
 
 ### Prerequisites
 * **Node.js**: `v18.x`, `v20.x`, or `v22+` (Node 22+ recommended for native `--test`)
@@ -354,38 +392,32 @@ review-assistant/
 
 ### 1. Clone the Repository & Install Dependencies
 ```bash
-git clone https://github.com/your-username/review-assistant.git
-cd review-assistant
+git clone https://github.com/arfat87/ReviewFlow.git
+cd ReviewFlow
 npm install
 ```
 
 ---
 
 ### 2. Configure Environment Variables
-Copy the `.env.example` file to create your local `.env`:
+Copy `.env.example` to create your local `.env`:
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` in your code editor and populate your settings:
-
+Populate your `.env` configuration:
 ```env
-# -----------------------------------------------------------------------------
 # Supabase Configuration (Required for Production)
-# -----------------------------------------------------------------------------
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 
-# -----------------------------------------------------------------------------
 # Development Options
 # Set to 'true' to allow local mock storage when running offline in dev mode.
-# In production builds (npm run build / production hosting), local fallback is NEVER permitted.
-# -----------------------------------------------------------------------------
 VITE_ENABLE_LOCAL_DEV_FALLBACK=true
 ```
 
 > [!IMPORTANT]
-> **Zero Client Secrets**: Do **not** place `GEMINI_API_KEY` in this file. The Gemini API key belongs strictly inside Supabase Edge Function secrets to prevent browser leakage.
+> **Zero Client Secrets**: Do **not** place `GEMINI_API_KEY` in `.env`. The Gemini API key belongs strictly inside Supabase Edge Function secrets to prevent browser leakage.
 
 ---
 
@@ -400,27 +432,27 @@ http://localhost:3000
 
 ---
 
-### 4. Run Automated Security & Validation Tests
-Run the built-in Node test suite:
+### 4. Run Automated Test Suite
 ```bash
 npm test
 ```
-All 10 security tests verify:
+All 12 automated tests verify:
 * Google Review URL HTTPS and domain whitelist enforcement
 * Blocking of `javascript:`, `data:`, and spoofed phishing domains
 * HTML tag stripping and prompt-injection phrase redaction
 * Enforced 500-character input caps
 * Enforced 3-regeneration session limits
 * RFC 4122 UUID validation and secure generation
+* Presence of all 7 industry question presets with 3–5 neutral questions
+* Zero-hallucination fact extraction from customer answers
 
 ---
 
 ### 5. Build for Production
-To test TypeScript compilation and generate the production bundle:
 ```bash
 npm run build
 ```
-Optimized assets are written to the `dist/` folder with vendor chunk splitting.
+Optimized assets are written to `dist/` with chunk splitting.
 
 ---
 
@@ -434,30 +466,19 @@ Follow these steps to deploy the production backend:
 
 ### Step 2: Run the Database Migrations
 1. Open the **SQL Editor** in your Supabase dashboard.
-2. Open [`supabase/migrations/20260928000001_init.sql`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/supabase/migrations/20260928000001_init.sql).
-3. Copy and paste the entire script into the SQL Editor and click **Run**.
-4. This creates all tables, indexes, foreign key cascades, and Row-Level Security policies.
+2. Run [`supabase/migrations/20260928000001_init.sql`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/supabase/migrations/20260928000001_init.sql).
+3. Run [`supabase/migrations/20260928000002_reviewflow_funnel.sql`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/supabase/migrations/20260928000002_reviewflow_funnel.sql).
 
 ### Step 3: Deploy Edge Functions
-Install the Supabase CLI if you haven't already:
-```bash
-npm install -g supabase
-```
-
-Log in and link your project:
 ```bash
 supabase login
 supabase link --project-ref your-project-id
-```
 
-Deploy the two edge functions:
-```bash
 supabase functions deploy generate-review
 supabase functions deploy track-analytics
 ```
 
 ### Step 4: Set the Gemini Secret
-Set your Google Gemini API key as a secure server secret in Supabase:
 ```bash
 supabase secrets set GEMINI_API_KEY=AIzaSyYourActualGeminiKeyHere
 ```
@@ -466,31 +487,18 @@ supabase secrets set GEMINI_API_KEY=AIzaSyYourActualGeminiKeyHere
 
 ## 🤖 Companion Android App (`android-legacy/`)
 
-The repository includes a complete companion Android application located in [`android-legacy/`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/android-legacy/). It serves as an in-store tablet kiosk prototype.
+The repository includes a companion Android application located in [`android-legacy/`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/android-legacy/). It serves as an in-store tablet kiosk prototype.
 
-### Key Capabilities:
 * **Tablet Kiosk Mode**: Place an Android tablet at checkout for customers who prefer to review on a dedicated store screen.
 * **Room Database**: Offline local storage with SQLite entities mirroring the Supabase schema.
 * **Direct Intent Launch**: Uses native Android intents to open the official Google Maps app review dialog directly.
 
-### Building the Android App:
-1. Open Android Studio.
-2. Select **Open Project** and navigate to `review-assistant/android-legacy`.
-3. Allow Gradle to sync.
-4. Build the debug APK:
-   ```bash
-   cd android-legacy
-   ./gradlew :app:assembleDebug
-   ```
-
 ---
 
-## 🧪 Verification, Typechecking & Testing
-
-Use the following commands to verify code quality and build integrity:
+## 🧪 Automated Test Suite & Verification
 
 ```bash
-# 1. Run automated security & validation test suite
+# 1. Run automated test suite
 npm test
 
 # 2. Run strict TypeScript compiler verification without emitting files
@@ -498,34 +506,37 @@ npx tsc --noEmit
 
 # 3. Compile and bundle for production
 npm run build
-
-# 4. Preview the production build locally
-npm run preview
 ```
 
 ### Verified Test Output:
 ```text
 ▶ Security & Validation Test Suite
   ▶ validateGoogleReviewUrl
-    ✔ should approve valid Google Review URLs (0.92ms)
-    ✔ should reject non-HTTPS URLs (0.27ms)
-    ✔ should reject phishing domains and subdomain spoofing (0.48ms)
-    ✔ should reject javascript:, data:, and empty strings (0.29ms)
-  ✔ validateGoogleReviewUrl (2.90ms)
+    ✔ should approve valid Google Review URLs (1.15ms)
+    ✔ should reject non-HTTPS URLs (0.26ms)
+    ✔ should reject phishing domains and subdomain spoofing (0.31ms)
+    ✔ should reject javascript:, data:, and empty strings (0.16ms)
+  ✔ validateGoogleReviewUrl (3.11ms)
   ▶ sanitizeCustomerInput
-    ✔ should strip HTML tags (0.44ms)
-    ✔ should redact prompt injection attempts (0.30ms)
+    ✔ should strip HTML tags (1.52ms)
+    ✔ should redact prompt injection attempts (0.33ms)
     ✔ should enforce 500 max characters limit (0.13ms)
-  ✔ sanitizeCustomerInput (2.03ms)
+  ✔ sanitizeCustomerInput (2.22ms)
   ▶ Session Constraints
-    ✔ should strictly limit regenerations to 3 per session (0.15ms)
-  ✔ Session Constraints (0.26ms)
+    ✔ should strictly limit regenerations to 3 per session (0.20ms)
+  ✔ Session Constraints (0.34ms)
   ▶ UUID Integrity
-    ✔ should validate RFC 4122 UUID strings accurately (0.30ms)
-    ✔ should generate valid RFC-compliant UUIDs (2.33ms)
-  ✔ UUID Integrity (2.77ms)
-✔ Security & Validation Test Suite (8.55ms)
-ℹ tests 10, suites 5, pass 10, fail 0
+    ✔ should validate RFC 4122 UUID strings accurately (0.37ms)
+    ✔ should generate valid RFC-compliant UUIDs (2.41ms)
+  ✔ UUID Integrity (2.89ms)
+  ▶ Industry Question Presets & Neutrality
+    ✔ should have 7 industry presets with 3 to 5 questions each (3.87ms)
+  ✔ Industry Question Presets & Neutrality (4.01ms)
+  ▶ Fact Extraction & Confirmation Integrity
+    ✔ should extract bullet points strictly from user input without hallucination (0.34ms)
+  ✔ Fact Extraction & Confirmation Integrity (0.44ms)
+✔ Security & Validation Test Suite (14.53ms)
+ℹ tests 12, suites 7, pass 12, fail 0
 ```
 
 ---
@@ -536,19 +547,16 @@ npm run preview
 1. Open Google Search and search for your business name.
 2. Under your Business Profile manager, click **Ask for reviews**.
 3. Copy the short link provided (e.g. `https://g.page/r/.../review` or `https://search.google.com/local/writereview?placeid=...`).
-4. Paste it into **Settings** in ReviewFlow AI. The system will automatically validate the link.
+4. Paste it into **Settings** in ReviewFlow. The system will automatically validate the link.
 
-#### Q: Why do I see the "Configuration Required" screen in production?
-In production mode, ReviewFlow AI prevents silent data loss or mock data exposure by requiring valid Supabase credentials. Make sure you have set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your hosting provider's environment variables (e.g. Vercel, Netlify).
+#### Q: How does ReviewFlow ensure zero hallucinated reviews?
+ReviewFlow introduces a mandatory **Fact Confirmation screen** (`CONFIRM_FACTS`). Customers see a bullet list of only the answers they provided. Gemini synthesis occurs strictly within `<customer_facts>` delimiters with explicit instructions forbidding the addition of unmentioned items, staff names, or feelings.
 
-#### Q: Can I run the app locally without a Supabase project?
-Yes! In local development (`npm run dev`), the app includes a complete offline simulator (`localStore`) with pre-seeded demo businesses. Ensure `VITE_ENABLE_LOCAL_DEV_FALLBACK=true` in your `.env`.
+#### Q: Why are regenerations capped at 3 per session?
+To protect businesses against automated token draining while providing customers plenty of flexibility to tweak tone, length, or phrasing. Customers also have full freedom to edit the text directly in the review box.
 
-#### Q: How does ReviewFlow AI avoid violating Google's review policies?
-ReviewFlow AI adheres strictly to Google's anti-incentivization and review-gating rules:
-1. No compensation or gifts are offered for reviews.
-2. All feedback (positive or critical) is routed directly to Google.
-3. The customer reviews, edits, and submits the review themselves.
+#### Q: Can I run ReviewFlow offline in local development?
+Yes! In local development (`npm run dev`), ReviewFlow includes an offline simulator (`localStore`) with pre-seeded demo businesses. Ensure `VITE_ENABLE_LOCAL_DEV_FALLBACK=true` in your `.env`.
 
 ---
 
