@@ -15,6 +15,8 @@ import { AnalyticsPage } from './pages/AnalyticsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { CustomerReviewPage } from './pages/CustomerReviewPage';
 import { AuthPage } from './pages/AuthPage';
+import { GoogleOAuthCallbackPage } from './pages/GoogleOAuthCallbackPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { ConfigurationErrorScreen } from './components/ConfigurationErrorScreen';
 import { isProduction, isSupabaseConfigured } from './lib/supabase';
 
@@ -57,6 +59,17 @@ export const App: React.FC = () => {
             <Route path="/forgot-password" element={<AuthPage initialMode="forgot" />} />
             <Route path="/reset-password" element={<AuthPage initialMode="reset" />} />
             <Route path="/auth" element={<Navigate to="/login" replace />} />
+            <Route path="/auth/google-callback" element={<GoogleOAuthCallbackPage />} />
+
+            {/* Google Business Profile & Business Onboarding */}
+            <Route
+              path="/onboarding"
+              element={
+                <DashboardLayout>
+                  <OnboardingPage />
+                </DashboardLayout>
+              }
+            />
 
             {/* Protected Business Owner SaaS Dashboard Routes */}
             <Route

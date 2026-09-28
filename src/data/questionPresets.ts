@@ -267,4 +267,42 @@ export const INDUSTRY_QUESTION_PRESETS: QuestionPreset[] = [
       },
     ],
   },
+  {
+    id: 'preset_services',
+    category: 'SERVICES',
+    categoryLabel: 'Professional Services & Agencies',
+    iconName: 'Briefcase',
+    description: 'Ideal for legal, accounting, consulting, digital agencies, and professional contractors.',
+    questions: [
+      {
+        questionText: 'What service or project did we assist you with?',
+        questionType: 'CHIPS',
+        options: ['Consultation', 'Project Implementation', 'Ongoing Advisory', 'Compliance / Filing', 'Technical Solution', 'Strategy & Planning'],
+        placeholderText: 'Service or project type',
+        isRequired: true,
+      },
+      {
+        questionText: 'How was our responsiveness and communication throughout?',
+        questionType: 'CHIPS',
+        options: ['Prompt and clear', 'Proactive updates', 'Always accessible', 'Well-structured calls', 'Professional demeanor'],
+        placeholderText: 'Communication experience',
+        isRequired: true,
+      },
+      {
+        questionText: 'How satisfied are you with the deliverables and results achieved?',
+        questionType: 'CHIPS',
+        options: ['Exceeded expectations', 'High quality deliverables', 'Met project objectives', 'Timely milestone delivery', 'Practical solutions'],
+        placeholderText: 'Deliverables quality',
+        isRequired: false,
+      },
+      {
+        questionText: 'Would you recommend our team for future projects?',
+        questionType: 'CHIPS',
+        options: ['Highly recommend', 'Trusted partner', 'Will work together again', 'Reliable team', 'Great value'],
+        placeholderText: 'Recommendation',
+        isRequired: false,
+      },
+    ],
+  },
 ];
+

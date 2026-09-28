@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured, safeStorage, isProduction, isLocalFallbackAllowed } from '../lib/supabase';
+import { initiateGoogleBusinessOAuth } from '../lib/googleBusiness';
 
 export interface User {
   id: string;
@@ -12,6 +13,8 @@ interface AuthContextType {
   loading: boolean;
   signIn: (email: string, password?: string) => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<void>;
+  signInWithGoogleBusiness: (redirectPath?: string) => Promise<void>;
+  signUpWithGoogleBusiness: (redirectPath?: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -164,6 +167,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const signInWithGoogleBusiness = async (redirectPath?: string) => {
+    setLoading(true);
+    try {
+      await initiateGoogleBusinessOAuth({ redirectPath, isSignUp: false });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const signUpWithGoogleBusiness = async (redirectPath?: string) => {
+    setLoading(true);
+    try {
+      await initiateGoogleBusinessOAuth({ redirectPath, isSignUp: true });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const resetPassword = async (email: string) => {
     if (isSupabaseConfigured && supabase) {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -189,7 +210,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, resetPassword, updatePassword, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        signIn,
+        signUp,
+        signInWithGoogleBusiness,
+        signUpWithGoogleBusiness,
+        resetPassword,
+        updatePassword,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

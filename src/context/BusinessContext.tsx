@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Business, BusinessSettings, ReviewQuestion, QrCampaign } from '../types';
+import { Business, BusinessSettings, ReviewQuestion, QrCampaign, GoogleBusinessLocation, BusinessCategory } from '../types';
 import { localStore, isSupabaseConfigured, supabase, isLocalFallbackAllowed } from '../lib/supabase';
 import { useAuth } from './AuthContext';
+import { INDUSTRY_QUESTION_PRESETS } from '../data/questionPresets';
+import { generateGoogleReviewUrl, mapGoogleCategoryToBusinessCategory, disconnectGoogleBusiness } from '../lib/googleBusiness';
 
 interface BusinessContextType {
   businesses: Business[];
@@ -13,6 +15,9 @@ interface BusinessContextType {
   addBusiness: (business: Omit<Business, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Business>;
   updateBusiness: (business: Business) => Promise<void>;
   updateSettings: (settings: BusinessSettings) => Promise<void>;
+  connectGoogleLocation: (location: GoogleBusinessLocation, category?: BusinessCategory) => Promise<Business>;
+  disconnectGoogleLocation: (businessId: string) => Promise<void>;
+  refreshGoogleLocationData: (businessId: string) => Promise<void>;
   addQuestion: (question: Omit<ReviewQuestion, 'id'>) => Promise<void>;
   updateQuestion: (question: ReviewQuestion) => Promise<void>;
   deleteQuestion: (questionId: string) => Promise<void>;
@@ -70,6 +75,12 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             websiteUrl: b.website_url,
             googleReviewUrl: b.google_review_url,
             logoUrl: b.logo_url,
+            googleAccountResourceName: b.google_account_resource_name,
+            googleLocationResourceName: b.google_location_resource_name,
+            googlePlaceId: b.google_place_id,
+            googleConnectedAt: b.google_connected_at,
+            googleConnectionStatus: b.google_connection_status,
+            googleLastSyncedAt: b.google_last_synced_at,
             createdAt: b.created_at,
             updatedAt: b.updated_at,
           }));
@@ -222,6 +233,12 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         website_url: data.websiteUrl,
         google_review_url: data.googleReviewUrl,
         logo_url: data.logoUrl,
+        google_account_resource_name: data.googleAccountResourceName,
+        google_location_resource_name: data.googleLocationResourceName,
+        google_place_id: data.googlePlaceId,
+        google_connected_at: data.googleConnectedAt,
+        google_connection_status: data.googleConnectionStatus || 'DISCONNECTED',
+        google_last_synced_at: data.googleLastSyncedAt,
       }).select('*').single();
 
       if (error) throw error;
@@ -238,6 +255,12 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         websiteUrl: inserted.website_url,
         googleReviewUrl: inserted.google_review_url,
         logoUrl: inserted.logo_url,
+        googleAccountResourceName: inserted.google_account_resource_name,
+        googleLocationResourceName: inserted.google_location_resource_name,
+        googlePlaceId: inserted.google_place_id,
+        googleConnectedAt: inserted.google_connected_at,
+        googleConnectionStatus: inserted.google_connection_status,
+        googleLastSyncedAt: inserted.google_last_synced_at,
         createdAt: inserted.created_at,
         updatedAt: inserted.updated_at,
       };
@@ -366,6 +389,12 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         website_url: b.websiteUrl,
         google_review_url: b.googleReviewUrl,
         logo_url: b.logoUrl,
+        google_account_resource_name: b.googleAccountResourceName,
+        google_location_resource_name: b.googleLocationResourceName,
+        google_place_id: b.googlePlaceId,
+        google_connected_at: b.googleConnectedAt,
+        google_connection_status: b.googleConnectionStatus,
+        google_last_synced_at: b.googleLastSyncedAt,
         updated_at: new Date().toISOString(),
       }).eq('id', b.id);
 
@@ -379,6 +408,125 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       localStore.saveBusinesses(updated);
     }
   };
+
+  const connectGoogleLocation = async (location: GoogleBusinessLocation, customCategory?: BusinessCategory): Promise<Business> => {
+    const category = customCategory || mapGoogleCategoryToBusinessCategory(location.primaryCategory);
+    const reviewUrl = location.googleReviewUrl || generateGoogleReviewUrl(location.placeId);
+    const address = location.formattedAddress || (location.addressLines ? location.addressLines.join(', ') : '');
+
+    // Check if location is already connected in existing businesses
+    const existingBiz = businesses.find(b => b.googleLocationResourceName === location.name);
+    if (existingBiz) {
+      const updatedBiz: Business = {
+        ...existingBiz,
+        name: location.title || existingBiz.name,
+        address: address || existingBiz.address,
+        phone: location.primaryPhone || existingBiz.phone,
+        websiteUrl: location.websiteUri || existingBiz.websiteUrl,
+        googleReviewUrl: reviewUrl || existingBiz.googleReviewUrl,
+        googlePlaceId: location.placeId || existingBiz.googlePlaceId,
+        googleConnectedAt: existingBiz.googleConnectedAt || new Date().toISOString(),
+        googleConnectionStatus: 'CONNECTED',
+        googleLastSyncedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      await updateBusiness(updatedBiz);
+      setCurrentBusiness(updatedBiz);
+      return updatedBiz;
+    }
+
+    // Create new business connected to this Google location
+    const baseSlug = location.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '') || 'business';
+
+    let slug = baseSlug;
+    let counter = 1;
+    while (businesses.some(b => b.slug === slug)) {
+      slug = `${baseSlug}-${counter}`;
+      counter++;
+    }
+
+    const newBizData: Omit<Business, 'id' | 'createdAt' | 'updatedAt'> = {
+      ownerId: user?.id || 'dev_owner',
+      name: location.title,
+      slug,
+      category,
+      description: `Verified Google Business Profile: ${location.title}`,
+      address,
+      phone: location.primaryPhone,
+      websiteUrl: location.websiteUri,
+      googleReviewUrl: reviewUrl,
+      googleLocationResourceName: location.name,
+      googlePlaceId: location.placeId,
+      googleConnectedAt: new Date().toISOString(),
+      googleConnectionStatus: 'CONNECTED',
+      googleLastSyncedAt: new Date().toISOString(),
+    };
+
+    const createdBiz = await addBusiness(newBizData);
+
+    // Seed default questions from category preset
+    const preset = INDUSTRY_QUESTION_PRESETS.find(p => p.category === category) || INDUSTRY_QUESTION_PRESETS[0];
+    if (preset && preset.questions && preset.questions.length > 0) {
+      for (let i = 0; i < preset.questions.length; i++) {
+        const q = preset.questions[i];
+        await addQuestion({
+          businessId: createdBiz.id,
+          category: createdBiz.category,
+          questionText: q.questionText,
+          questionType: q.questionType,
+          options: q.options || [],
+          placeholderText: q.placeholderText || '',
+          displayOrder: i + 1,
+          isRequired: q.isRequired ?? true,
+          isActive: true,
+        });
+      }
+    }
+
+    setCurrentBusiness(createdBiz);
+    return createdBiz;
+  };
+
+  const disconnectGoogleLocation = async (businessId: string): Promise<void> => {
+    const target = businesses.find(b => b.id === businessId);
+    if (!target) return;
+
+    const updatedTarget: Business = {
+      ...target,
+      googleConnectionStatus: 'DISCONNECTED',
+      googleLastSyncedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        await disconnectGoogleBusiness(businessId);
+      } catch (e) {
+        console.warn('Disconnect edge function call fallback:', e);
+      }
+    }
+
+    await updateBusiness(updatedTarget);
+  };
+
+  const refreshGoogleLocationData = async (businessId: string): Promise<void> => {
+    const target = businesses.find(b => b.id === businessId);
+    if (!target) return;
+
+    const now = new Date().toISOString();
+    const updatedTarget: Business = {
+      ...target,
+      googleLastSyncedAt: now,
+      updatedAt: now,
+    };
+
+    await updateBusiness(updatedTarget);
+  };
+
 
   const updateSettings = async (s: BusinessSettings) => {
     if (isSupabaseConfigured && supabase) {
@@ -562,6 +710,9 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         addBusiness,
         updateBusiness,
         updateSettings,
+        connectGoogleLocation,
+        disconnectGoogleLocation,
+        refreshGoogleLocationData,
         addQuestion,
         updateQuestion,
         deleteQuestion,

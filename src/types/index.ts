@@ -15,6 +15,60 @@ export type SupportedLanguage = 'en' | 'hi' | 'hinglish' | 'bn' | 'es' | 'fr' | 
 
 export type RewriteOption = 'shorter' | 'natural' | 'friendlier' | 'detailed' | 'retry';
 
+export type GoogleConnectionStatus =
+  | 'CONNECTED'
+  | 'DISCONNECTED'
+  | 'REVOKED'
+  | 'EXPIRED'
+  | 'NEEDS_ATTENTION';
+
+export interface GoogleBusinessAccount {
+  name: string; // e.g. "accounts/10839201938"
+  accountName: string; // e.g. "Farhan Hospitality LLC"
+  type: 'PERSONAL' | 'LOCATION_GROUP' | 'USER_GROUP' | 'ORGANIZATION';
+  role?: string;
+  verificationState?: string;
+}
+
+export interface GoogleBusinessLocation {
+  name: string; // e.g. "locations/2938472910"
+  title: string; // e.g. "Limra Restaurant & Cafe"
+  storeCode?: string;
+  primaryCategory?: string;
+  addressLines?: string[];
+  locality?: string; // city
+  administrativeArea?: string; // state
+  postalCode?: string;
+  country?: string;
+  formattedAddress?: string;
+  primaryPhone?: string;
+  websiteUri?: string;
+  placeId?: string;
+  openStatus?: 'OPEN' | 'CLOSED_TEMPORARILY' | 'CLOSED_PERMANENTLY';
+  googleReviewUrl?: string;
+  isConnected?: boolean;
+  connectedBusinessId?: string;
+}
+
+export interface GoogleOAuthConnection {
+  id: string;
+  ownerId: string;
+  googleAccountId?: string;
+  googleAccountEmail?: string;
+  connectionStatus: GoogleConnectionStatus;
+  scopes: string[];
+  connectedAt: string;
+  lastSyncedAt?: string;
+}
+
+export type OnboardingStep =
+  | 'CONNECT_GOOGLE'
+  | 'SELECT_BUSINESS'
+  | 'CONFIRM_IMPORT'
+  | 'SETUP_QUESTIONS'
+  | 'CREATE_FIRST_QR'
+  | 'COMPLETED';
+
 export interface Business {
   id: string;
   ownerId: string;
@@ -27,6 +81,12 @@ export interface Business {
   websiteUrl?: string;
   googleReviewUrl: string;
   logoUrl?: string;
+  googleAccountResourceName?: string;
+  googleLocationResourceName?: string;
+  googlePlaceId?: string;
+  googleConnectedAt?: string;
+  googleConnectionStatus?: GoogleConnectionStatus;
+  googleLastSyncedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

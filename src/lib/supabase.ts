@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
-import { Business, BusinessSettings, ReviewQuestion, QrCampaign, ReviewSession } from '../types';
+import type { Business, BusinessSettings, ReviewQuestion, QrCampaign, ReviewSession } from '../types/index.ts';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const env = (typeof import.meta !== 'undefined' && (import.meta as any)?.env) ? (import.meta as any).env : {};
+const supabaseUrl = env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = env.VITE_SUPABASE_ANON_KEY || '';
 
-export const isProduction = import.meta.env.PROD;
+export const isProduction = Boolean(env.PROD);
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl && 
@@ -14,9 +15,10 @@ export const isSupabaseConfigured = Boolean(
 
 // In Production, local fallback is NEVER permitted.
 export const isLocalFallbackAllowed = !isProduction && (
-  import.meta.env.VITE_ENABLE_LOCAL_DEV_FALLBACK === 'true' ||
+  env.VITE_ENABLE_LOCAL_DEV_FALLBACK === 'true' ||
   !isSupabaseConfigured
 );
+
 
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
@@ -125,7 +127,7 @@ const DEMO_CAMPAIGNS: QrCampaign[] = [
     businessId: 'biz_limra_001',
     name: 'Front Billing Counter QR',
     code: 'COUNTER-01',
-    qrPayloadUrl: `${window.location.origin}/review/limra-restaurant?campaign=COUNTER-01`,
+    qrPayloadUrl: `${typeof window !== 'undefined' ? window.location.origin : 'https://reviewflow.app'}/review/limra-restaurant?campaign=COUNTER-01`,
     locationTag: 'Main Register Counter',
     scansCount: 142,
     sessionsStarted: 128,
@@ -142,7 +144,7 @@ const DEMO_CAMPAIGNS: QrCampaign[] = [
     businessId: 'biz_limra_001',
     name: 'Table Top Standees',
     code: 'TABLE-ALL',
-    qrPayloadUrl: `${window.location.origin}/review/limra-restaurant?campaign=TABLE-ALL`,
+    qrPayloadUrl: `${typeof window !== 'undefined' ? window.location.origin : 'https://reviewflow.app'}/review/limra-restaurant?campaign=TABLE-ALL`,
     locationTag: 'Dining Area Tables',
     scansCount: 215,
     sessionsStarted: 180,

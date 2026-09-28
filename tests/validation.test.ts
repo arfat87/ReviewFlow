@@ -102,13 +102,14 @@ describe('Security & Validation Test Suite', () => {
 
   describe('Industry Question Presets & Neutrality', () => {
     // Dynamic import to verify presets data
-    it('should have 7 industry presets with 3 to 5 questions each', async () => {
+    it('should have 8 industry presets with 3 to 5 questions each', async () => {
       const { INDUSTRY_QUESTION_PRESETS } = await import('../src/data/questionPresets.ts');
-      assert.strictEqual(INDUSTRY_QUESTION_PRESETS.length, 7);
+      assert.strictEqual(INDUSTRY_QUESTION_PRESETS.length, 8);
 
-      const expectedCategories = ['RESTAURANT', 'HOTEL', 'SALON', 'GYM', 'HEALTHCARE', 'RETAIL', 'AUTOMOTIVE'];
+      const expectedCategories = ['RESTAURANT', 'HOTEL', 'SALON', 'GYM', 'HEALTHCARE', 'RETAIL', 'AUTOMOTIVE', 'SERVICES'];
       const categoriesFound = INDUSTRY_QUESTION_PRESETS.map(p => p.category);
       assert.deepStrictEqual(categoriesFound.sort(), expectedCategories.sort());
+
 
       for (const preset of INDUSTRY_QUESTION_PRESETS) {
         assert.ok(preset.questions.length >= 3 && preset.questions.length <= 5, 
