@@ -1,0 +1,7 @@
+{
+  "name": "Review Assistant",
+  "description": "Help customers turn their genuine experiences into natural first-person reviews with business QR codes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
