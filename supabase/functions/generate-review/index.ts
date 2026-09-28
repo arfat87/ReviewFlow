@@ -18,6 +18,7 @@ interface RequestPayload {
   tone?: string;
   length?: string;
   language?: string;
+  rewriteStyle?: string;
 }
 
 // Prompt Injection Sanitizer
@@ -37,7 +38,7 @@ serve(async (req) => {
 
   try {
     const payload: RequestPayload = await req.json();
-    const { businessName, businessCategory, answers, tone = "NATURAL", length = "MEDIUM", language = "en" } = payload;
+    const { businessName, businessCategory, answers, tone = "NATURAL", length = "MEDIUM", language = "en", rewriteStyle } = payload;
 
     if (!businessName || !answers || !Array.isArray(answers) || answers.length === 0) {
       throw new Error("Missing required fields: businessName and answers");
@@ -61,6 +62,19 @@ serve(async (req) => {
       throw new Error("No valid answers provided");
     }
 
+    let rewriteGuidance = "";
+    if (rewriteStyle === "shorter") {
+      rewriteGuidance = "- Customer Rewrite Preference: Make it concise and shorter (1-2 sentences).";
+    } else if (rewriteStyle === "natural") {
+      rewriteGuidance = "- Customer Rewrite Preference: Make it sound very natural, conversational, and authentic.";
+    } else if (rewriteStyle === "friendlier") {
+      rewriteGuidance = "- Customer Rewrite Preference: Make it warm, friendly, and appreciative.";
+    } else if (rewriteStyle === "detailed") {
+      rewriteGuidance = "- Customer Rewrite Preference: Include more specific descriptive details from the customer facts (3-5 sentences).";
+    } else if (rewriteStyle === "retry") {
+      rewriteGuidance = "- Customer Rewrite Preference: Provide an alternative phrasing draft variation based on the same facts.";
+    }
+
     // Safety Prompt Construction with Injection Boundaries
     const prompt = `
 You are the AI Review Assistant for the business "${sanitizeInput(businessName)}" (Category: ${sanitizeInput(businessCategory)}).
@@ -82,6 +96,7 @@ Style Instructions:
 - Tone: ${tone} (e.g. NATURAL, CASUAL, FORMAL, ENTHUSIASTIC)
 - Length: ${length} (e.g. SHORT: 1-2 sentences; MEDIUM: 2-4 sentences; DETAILED: 4-6 sentences)
 - Target Language: ${language} (support: en, hi, hinglish, bn, es, etc.)
+${rewriteGuidance}
 
 Required JSON Output:
 {

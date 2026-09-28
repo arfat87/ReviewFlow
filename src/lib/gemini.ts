@@ -1,4 +1,4 @@
-import { CustomerAnswer, GeneratedReviewResult, ReviewTone, ReviewLength } from '../types';
+import { CustomerAnswer, GeneratedReviewResult, ReviewTone, ReviewLength, RewriteOption } from '../types';
 import { supabase, isSupabaseConfigured, isProduction, isLocalFallbackAllowed } from './supabase';
 import { sanitizeCustomerInput } from './validation';
 
@@ -9,10 +9,11 @@ interface GenerateReviewParams {
   tone: ReviewTone;
   length: ReviewLength;
   language: string;
+  rewriteStyle?: RewriteOption;
 }
 
 export async function generateCustomerReview(params: GenerateReviewParams): Promise<GeneratedReviewResult> {
-  const { businessName, businessCategory, answers, tone, length, language } = params;
+  const { businessName, businessCategory, answers, tone, length, language, rewriteStyle } = params;
 
   // Filter out empty answers and sanitize customer input
   const validAnswers = answers
@@ -38,6 +39,7 @@ export async function generateCustomerReview(params: GenerateReviewParams): Prom
           tone,
           length,
           language,
+          rewriteStyle,
         },
       });
 
@@ -161,10 +163,13 @@ export async function generateCustomerReview(params: GenerateReviewParams): Prom
     }
   }
 
-  // Adjust for length preference
+  // Adjust for length and rewrite preferences
   let finalDraft = sentences.join(' ');
-  if (length === 'SHORT' && sentences.length > 3) {
-    finalDraft = [sentences[0], sentences[1], sentences[sentences.length - 1]].join(' ');
+  if ((length === 'SHORT' || rewriteStyle === 'shorter') && sentences.length > 2) {
+    finalDraft = [sentences[0], sentences[1]].join(' ');
+  } else if (rewriteStyle === 'retry' && sentences.length > 1) {
+    // Produce varied phrasing
+    finalDraft = `Went to ${businessName} recently. ${sentences.slice(1).join(' ')}`;
   }
 
   return {

@@ -44,6 +44,8 @@ serve(async (req) => {
       let incrementColumn = "";
       if (eventType === "QR_SCANNED") incrementColumn = "scans_count";
       else if (eventType === "SESSION_STARTED") incrementColumn = "sessions_started";
+      else if (eventType === "QUESTIONS_COMPLETED") incrementColumn = "questions_completed";
+      else if (eventType === "FACTS_CONFIRMED") incrementColumn = "facts_confirmed";
       else if (eventType === "REVIEW_GENERATED") incrementColumn = "reviews_generated";
       else if (eventType === "REVIEW_COPIED") incrementColumn = "reviews_copied";
       else if (eventType === "GOOGLE_CLICKED") incrementColumn = "google_clicks";

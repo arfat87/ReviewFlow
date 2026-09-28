@@ -129,6 +129,8 @@ const DEMO_CAMPAIGNS: QrCampaign[] = [
     locationTag: 'Main Register Counter',
     scansCount: 142,
     sessionsStarted: 128,
+    questionsCompleted: 112,
+    factsConfirmed: 104,
     reviewsGenerated: 94,
     reviewsCopied: 81,
     googleClicks: 68,
@@ -144,6 +146,8 @@ const DEMO_CAMPAIGNS: QrCampaign[] = [
     locationTag: 'Dining Area Tables',
     scansCount: 215,
     sessionsStarted: 180,
+    questionsCompleted: 165,
+    factsConfirmed: 152,
     reviewsGenerated: 145,
     reviewsCopied: 120,
     googleClicks: 98,
@@ -331,7 +335,11 @@ export const localStore = {
     const updated = [session, ...list.filter(s => s.id !== session.id)];
     safeStorage.setItem(`${STORAGE_KEYS.SESSIONS}_${session.businessId}`, JSON.stringify(updated));
   },
-  recordCampaignMetric(businessId: string, campaignIdOrSlug: string | undefined, metric: 'scansCount' | 'sessionsStarted' | 'reviewsGenerated' | 'reviewsCopied' | 'googleClicks') {
+  recordCampaignMetric(
+    businessId: string, 
+    campaignIdOrSlug: string | undefined, 
+    metric: 'scansCount' | 'sessionsStarted' | 'questionsCompleted' | 'factsConfirmed' | 'reviewsGenerated' | 'reviewsCopied' | 'googleClicks'
+  ) {
     const list = this.getCampaigns(businessId);
     let target = list.find(c => c.id === campaignIdOrSlug || c.code === campaignIdOrSlug);
     if (!target && list.length > 0) {

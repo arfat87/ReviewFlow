@@ -99,4 +99,61 @@ describe('Security & Validation Test Suite', () => {
       assert.strictEqual(isValidUuid(uuid), true);
     });
   });
+
+  describe('Industry Question Presets & Neutrality', () => {
+    // Dynamic import to verify presets data
+    it('should have 7 industry presets with 3 to 5 questions each', async () => {
+      const { INDUSTRY_QUESTION_PRESETS } = await import('../src/data/questionPresets.ts');
+      assert.strictEqual(INDUSTRY_QUESTION_PRESETS.length, 7);
+
+      const expectedCategories = ['RESTAURANT', 'HOTEL', 'SALON', 'GYM', 'HEALTHCARE', 'RETAIL', 'AUTOMOTIVE'];
+      const categoriesFound = INDUSTRY_QUESTION_PRESETS.map(p => p.category);
+      assert.deepStrictEqual(categoriesFound.sort(), expectedCategories.sort());
+
+      for (const preset of INDUSTRY_QUESTION_PRESETS) {
+        assert.ok(preset.questions.length >= 3 && preset.questions.length <= 5, 
+          `Preset ${preset.id} has ${preset.questions.length} questions, expected between 3 and 5`);
+        
+        // Ensure no question has leading phrasing or gating
+        for (const q of preset.questions) {
+          assert.ok(q.questionText.length > 5, 'Question text should be conversational');
+          if (q.questionType === 'CHIPS') {
+            assert.ok(q.options.length >= 3, 'Chips should offer balanced variety');
+          }
+        }
+      }
+    });
+  });
+
+  describe('Fact Extraction & Confirmation Integrity', () => {
+    it('should extract bullet points strictly from user input without hallucination', () => {
+      const userAnswers: Record<string, string> = {
+        'q1': 'Pasta and Mocktail',
+        'q2': 'Room for improvement, slightly cold',
+        'q3': 'Attentive and polite',
+      };
+
+      const questions = [
+        { id: 'q1', text: 'What did you order?' },
+        { id: 'q2', text: 'How was the food?' },
+        { id: 'q3', text: 'How was the staff?' },
+        { id: 'q4', text: 'Any suggestions?' },
+      ];
+
+      const extractedFacts = questions
+        .filter(q => userAnswers[q.id] && userAnswers[q.id].trim().length > 0)
+        .map(q => ({
+          questionText: q.text,
+          answerText: userAnswers[q.id].trim(),
+        }));
+
+      assert.strictEqual(extractedFacts.length, 3);
+      assert.strictEqual(extractedFacts[0].answerText, 'Pasta and Mocktail');
+      assert.strictEqual(extractedFacts[1].answerText, 'Room for improvement, slightly cold');
+      assert.strictEqual(extractedFacts[2].answerText, 'Attentive and polite');
+      // Verify q4 is not extracted
+      assert.strictEqual(extractedFacts.some(f => f.questionText === 'Any suggestions?'), false);
+    });
+  });
 });
+

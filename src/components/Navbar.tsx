@@ -86,7 +86,7 @@ export const Navbar: React.FC = () => {
                   <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <span className="text-slate-900 font-extrabold text-base sm:text-xl tracking-tight hidden xs:inline">
-                  Review<span className="text-indigo-600">Assistant</span>
+                  Review<span className="text-indigo-600">Flow</span>
                 </span>
               </Link>
 

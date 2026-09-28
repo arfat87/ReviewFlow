@@ -6,11 +6,14 @@ export type BusinessCategory =
   | 'GYM'
   | 'HEALTHCARE'
   | 'SERVICES'
+  | 'AUTOMOTIVE'
   | 'OTHER';
 
 export type ReviewTone = 'NATURAL' | 'CASUAL' | 'FORMAL' | 'DETAILED' | 'ENTHUSIASTIC';
 export type ReviewLength = 'SHORT' | 'MEDIUM' | 'DETAILED';
 export type SupportedLanguage = 'en' | 'hi' | 'hinglish' | 'bn' | 'es' | 'fr' | 'ar';
+
+export type RewriteOption = 'shorter' | 'natural' | 'friendlier' | 'detailed' | 'retry';
 
 export interface Business {
   id: string;
@@ -58,6 +61,21 @@ export interface ReviewQuestion {
   isActive: boolean;
 }
 
+export interface QuestionPreset {
+  id: string;
+  category: BusinessCategory;
+  categoryLabel: string;
+  iconName: string;
+  description: string;
+  questions: Array<{
+    questionText: string;
+    questionType: 'CHIPS' | 'TEXT';
+    options: string[];
+    placeholderText?: string;
+    isRequired: boolean;
+  }>;
+}
+
 export interface QrCampaign {
   id: string;
   businessId: string;
@@ -67,6 +85,8 @@ export interface QrCampaign {
   locationTag?: string;
   scansCount: number;
   sessionsStarted: number;
+  questionsCompleted?: number;
+  factsConfirmed?: number;
   reviewsGenerated: number;
   reviewsCopied: number;
   googleClicks: number;
@@ -94,6 +114,8 @@ export interface GeneratedReviewResult {
 export interface AnalyticsSummary {
   totalScans: number;
   totalSessions: number;
+  totalQuestionsCompleted: number;
+  totalFactsConfirmed: number;
   totalGenerated: number;
   totalCopied: number;
   totalGoogleClicks: number;
@@ -109,11 +131,19 @@ export interface UserProfile {
   createdAt: string;
 }
 
+export type ReviewSessionStatus =
+  | 'STARTED'
+  | 'QUESTIONS_COMPLETED'
+  | 'FACTS_CONFIRMED'
+  | 'GENERATED'
+  | 'COPIED'
+  | 'COMPLETED';
+
 export interface ReviewSession {
   id: string;
   businessId: string;
   campaignId?: string;
-  status: 'STARTED' | 'GENERATED' | 'COPIED' | 'COMPLETED';
+  status: ReviewSessionStatus;
   selectedLanguage: string;
   selectedTone: ReviewTone;
   generatedDraft: string;
@@ -121,6 +151,13 @@ export interface ReviewSession {
   isCopied: boolean;
   isGoogleClicked: boolean;
   sentiment: 'positive' | 'neutral' | 'mixed' | 'critical';
+  factsUsed?: string[];
+  factsConfirmed?: boolean;
+  factsConfirmedAt?: string;
+  draftGeneratedAt?: string;
+  copiedAt?: string;
+  googleClickedAt?: string;
+  regenerationCount?: number;
   createdAt: string;
 }
 
@@ -139,3 +176,4 @@ export interface SubscriptionPlan {
   monthlyReviewLimit: number;
   features: string[];
 }
+

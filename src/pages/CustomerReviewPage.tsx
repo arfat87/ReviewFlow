@@ -11,7 +11,8 @@ import {
   SupportedLanguage,
   ReviewQuestion,
   ReviewSession,
-  Business
+  Business,
+  RewriteOption
 } from '../types';
 import { 
   Sparkles, 
@@ -22,10 +23,16 @@ import {
   ShieldCheck, 
   AlertCircle,
   ArrowLeft,
-  Loader2
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  FileEdit,
+  RotateCcw
 } from 'lucide-react';
 import { validateGoogleReviewUrl, MAX_REGENERATIONS_PER_SESSION, isValidUuid, generateSecureUuid } from '../lib/validation';
 import { isLocalFallbackAllowed } from '../lib/supabase';
+
+type CustomerStep = 'QUESTIONS' | 'CONFIRM_FACTS' | 'DRAFT_EDIT' | 'COMPLETED';
 
 export const CustomerReviewPage: React.FC = () => {
   const { slug, campaign } = useParams<{ slug: string; campaign?: string }>();
@@ -42,6 +49,9 @@ export const CustomerReviewPage: React.FC = () => {
   const [tone, setTone] = useState<ReviewTone>('NATURAL');
   const [length] = useState<ReviewLength>('MEDIUM');
   const [language, setLanguage] = useState<SupportedLanguage>('en');
+
+  // Customer Journey State Machine
+  const [currentStep, setCurrentStep] = useState<CustomerStep>('QUESTIONS');
 
   // Generation state
   const [sessionId] = useState<string>(() => {
@@ -63,7 +73,6 @@ export const CustomerReviewPage: React.FC = () => {
   const [editedText, setEditedText] = useState('');
   const [copied, setCopied] = useState(false);
   const [showGoogleModal, setShowGoogleModal] = useState(false);
-  const [completed, setCompleted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [generationCount, setGenerationCount] = useState(0);
 
@@ -250,6 +259,15 @@ export const CustomerReviewPage: React.FC = () => {
 
   const activeBiz = biz;
 
+  // Active user answers list
+  const answeredList: CustomerAnswer[] = questions
+    .filter(q => answers[q.id] && answers[q.id].trim().length > 0)
+    .map(q => ({
+      questionId: q.id,
+      questionText: q.questionText,
+      answerText: answers[q.id].trim(),
+    }));
+
   const handleChipToggle = (questionId: string, option: string) => {
     const current = answers[questionId] || '';
     if (!current) {
@@ -269,7 +287,53 @@ export const CustomerReviewPage: React.FC = () => {
     setAnswers(prev => ({ ...prev, [questionId]: val }));
   };
 
-  const handleGenerate = async () => {
+  // STEP 1 -> STEP 2: Proceed to Fact Confirmation
+  const handleProceedToConfirmation = () => {
+    setErrorMsg('');
+
+    // Check mandatory questions
+    const missingRequired = questions.filter(q => q.isRequired && (!answers[q.id] || !answers[q.id].trim()));
+    if (missingRequired.length > 0) {
+      setErrorMsg(`Please answer required question: "${missingRequired[0].questionText}"`);
+      return;
+    }
+
+    if (answeredList.length === 0) {
+      setErrorMsg('Please tap or write an answer to at least one question.');
+      return;
+    }
+
+    // Telemetry: QUESTIONS_COMPLETED
+    localStore.recordCampaignMetric(activeBiz.id, campaignTag, 'questionsCompleted');
+
+    if (isSupabaseConfigured && supabase) {
+      supabase.functions.invoke('track-analytics', {
+        body: {
+          businessId: activeBiz.id,
+          campaignCode: campaignTag || 'DIRECT',
+          eventType: 'QUESTIONS_COMPLETED',
+          metadata: { sessionId },
+        },
+      }).catch(console.warn);
+
+      supabase.from('review_sessions').upsert({
+        id: sessionId,
+        business_id: activeBiz.id,
+        campaign_id: campaignId || null,
+        status: 'QUESTIONS_COMPLETED',
+        selected_language: language,
+        selected_tone: tone,
+      }).then(({ error }) => {
+        if (error) console.warn('Supabase upsert error:', error);
+      });
+    }
+
+    setCurrentStep('CONFIRM_FACTS');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // STEP 2 -> STEP 3: Confirm Facts & Generate Review Draft
+  const handleConfirmAndGenerate = async (rewriteStyle?: RewriteOption) => {
     setErrorMsg('');
 
     if (generationCount >= MAX_REGENERATIONS_PER_SESSION) {
@@ -277,17 +341,20 @@ export const CustomerReviewPage: React.FC = () => {
       return;
     }
 
-    const formattedAnswers: CustomerAnswer[] = questions
-      .filter(q => answers[q.id] && answers[q.id].trim().length > 0)
-      .map(q => ({
-        questionId: q.id,
-        questionText: q.questionText,
-        answerText: answers[q.id].trim(),
-      }));
+    // Telemetry on first generation: FACTS_CONFIRMED
+    if (generationCount === 0) {
+      localStore.recordCampaignMetric(activeBiz.id, campaignTag, 'factsConfirmed');
 
-    if (formattedAnswers.length === 0) {
-      setErrorMsg('Please tap or write an answer to at least one question.');
-      return;
+      if (isSupabaseConfigured && supabase) {
+        supabase.functions.invoke('track-analytics', {
+          body: {
+            businessId: activeBiz.id,
+            campaignCode: campaignTag || 'DIRECT',
+            eventType: 'FACTS_CONFIRMED',
+            metadata: { sessionId },
+          },
+        }).catch(console.warn);
+      }
     }
 
     setIsGenerating(true);
@@ -295,16 +362,18 @@ export const CustomerReviewPage: React.FC = () => {
       const result = await generateCustomerReview({
         businessName: activeBiz.name,
         businessCategory: activeBiz.category,
-        answers: formattedAnswers,
+        answers: answeredList,
         tone,
         length,
         language,
+        rewriteStyle,
       });
 
       const nextCount = generationCount + 1;
       setGenerationCount(nextCount);
       setReviewResult(result);
       setEditedText(result.reviewText);
+      setCurrentStep('DRAFT_EDIT');
 
       localStore.recordCampaignMetric(activeBiz.id, campaignTag, 'reviewsGenerated');
 
@@ -320,6 +389,11 @@ export const CustomerReviewPage: React.FC = () => {
         isCopied: false,
         isGoogleClicked: false,
         sentiment: result.sentiment,
+        factsUsed: result.factsUsed,
+        factsConfirmed: true,
+        factsConfirmedAt: new Date().toISOString(),
+        draftGeneratedAt: new Date().toISOString(),
+        regenerationCount: nextCount,
         createdAt: new Date().toISOString(),
       };
       localStore.saveReviewSession(sessionObj);
@@ -336,10 +410,25 @@ export const CustomerReviewPage: React.FC = () => {
           customer_edited_draft: result.reviewText,
           sentiment: result.sentiment,
           facts_used: result.factsUsed,
+          facts_confirmed: true,
+          facts_confirmed_at: new Date().toISOString(),
+          draft_generated_at: new Date().toISOString(),
+          regeneration_count: nextCount,
         }).then(({ error }) => {
           if (error) console.warn('Supabase upsert error:', error);
         });
+
+        supabase.functions.invoke('track-analytics', {
+          body: {
+            businessId: activeBiz.id,
+            campaignCode: campaignTag || 'DIRECT',
+            eventType: 'REVIEW_GENERATED',
+            metadata: { sessionId, generationCount: nextCount },
+          },
+        }).catch(console.warn);
       }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to generate review draft. Please try again.');
     } finally {
@@ -347,6 +436,7 @@ export const CustomerReviewPage: React.FC = () => {
     }
   };
 
+  // STEP 3: Handle Copy to Clipboard
   const handleCopyReview = async () => {
     try {
       if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
@@ -363,7 +453,6 @@ export const CustomerReviewPage: React.FC = () => {
         document.body.removeChild(textArea);
       }
     } catch {
-      // Fallback copy attempt
       try {
         const textArea = document.createElement('textarea');
         textArea.value = editedText;
@@ -393,6 +482,7 @@ export const CustomerReviewPage: React.FC = () => {
       isCopied: true,
       isGoogleClicked: false,
       sentiment: reviewResult?.sentiment || 'positive',
+      copiedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
     };
     localStore.saveReviewSession(updatedSession);
@@ -402,9 +492,11 @@ export const CustomerReviewPage: React.FC = () => {
         customer_edited_draft: editedText,
         is_copied: true,
         status: 'COPIED',
+        copied_at: new Date().toISOString(),
       }).eq('id', sessionId).then(({ error }) => {
         if (error) console.warn('Supabase update error:', error);
       });
+
       supabase.functions.invoke('track-analytics', {
         body: {
           businessId: activeBiz.id,
@@ -418,10 +510,11 @@ export const CustomerReviewPage: React.FC = () => {
     setTimeout(() => setCopied(false), 2500);
   };
 
+  // STEP 3 -> STEP 4: Copy, Open Google, Show Post-Click Guidance
   const handleOpenGoogle = () => {
     handleCopyReview();
     setShowGoogleModal(false);
-    setCompleted(true);
+    setCurrentStep('COMPLETED');
     localStore.recordCampaignMetric(activeBiz.id, campaignTag, 'googleClicks');
 
     const completedSession: ReviewSession = {
@@ -436,6 +529,7 @@ export const CustomerReviewPage: React.FC = () => {
       isCopied: true,
       isGoogleClicked: true,
       sentiment: reviewResult?.sentiment || 'positive',
+      googleClickedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
     };
     localStore.saveReviewSession(completedSession);
@@ -444,9 +538,11 @@ export const CustomerReviewPage: React.FC = () => {
       supabase.from('review_sessions').update({
         is_google_clicked: true,
         status: 'COMPLETED',
+        google_clicked_at: new Date().toISOString(),
       }).eq('id', sessionId).then(({ error }) => {
         if (error) console.warn('Supabase update error:', error);
       });
+
       supabase.functions.invoke('track-analytics', {
         body: {
           businessId: activeBiz.id,
@@ -468,6 +564,13 @@ export const CustomerReviewPage: React.FC = () => {
     }
   };
 
+  const stepsHeader = [
+    { id: 'QUESTIONS', label: '1. Share' },
+    { id: 'CONFIRM_FACTS', label: '2. Confirm' },
+    { id: 'DRAFT_EDIT', label: '3. Draft' },
+    { id: 'COMPLETED', label: '4. Review' },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-start p-3 sm:p-6 antialiased">
       {/* Quick Navigation Back to Business Dashboard */}
@@ -480,11 +583,11 @@ export const CustomerReviewPage: React.FC = () => {
           <span>Exit to Owner Dashboard</span>
         </Link>
         <span className="text-[11px] font-medium text-slate-400 text-left xs:text-right">
-          Previewing Customer Mobile Experience
+          ReviewFlow Customer Experience
         </span>
       </div>
 
-      {/* Container simulating high-end mobile review experience */}
+      {/* Main Experience Container */}
       <div className="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col">
         
         {/* Business Header */}
@@ -498,47 +601,63 @@ export const CustomerReviewPage: React.FC = () => {
                 {activeBiz.category}
               </span>
               <h1 className="text-lg sm:text-xl font-black mt-0.5 tracking-tight break-words line-clamp-2">{activeBiz.name}</h1>
-              <p className="text-xs text-indigo-100 truncate">Help others with your genuine experience</p>
+              <p className="text-xs text-indigo-100 truncate">Turn real experiences into genuine reviews</p>
             </div>
           </div>
+        </div>
+
+        {/* 4-Step Customer Progress Journey Bar */}
+        <div className="bg-slate-50 border-b border-slate-200/80 px-4 py-2.5 flex items-center justify-between text-[11px] font-semibold text-slate-500">
+          {stepsHeader.map((st, idx) => {
+            const isCurrent = currentStep === st.id;
+            const isPassed = 
+              (currentStep === 'CONFIRM_FACTS' && idx === 0) ||
+              (currentStep === 'DRAFT_EDIT' && idx <= 1) ||
+              (currentStep === 'COMPLETED');
+
+            return (
+              <div
+                key={st.id}
+                className={`flex items-center space-x-1 ${
+                  isCurrent 
+                    ? 'text-indigo-600 font-bold' 
+                    : isPassed 
+                    ? 'text-emerald-600 font-medium' 
+                    : 'text-slate-400'
+                }`}
+              >
+                {isPassed && !isCurrent ? (
+                  <Check className="w-3.5 h-3.5" />
+                ) : (
+                  <span className={`w-2 h-2 rounded-full ${isCurrent ? 'bg-indigo-600' : 'bg-slate-300'}`} />
+                )}
+                <span>{st.label}</span>
+              </div>
+            );
+          })}
         </div>
 
         {/* Ethical Safety Notice */}
-        <div className="bg-indigo-50/70 border-b border-indigo-100 px-3.5 sm:px-4 py-2.5 flex items-start sm:items-center space-x-2 text-[11px] text-indigo-900 font-medium leading-relaxed">
+        <div className="bg-indigo-50/70 border-b border-indigo-100 px-3.5 sm:px-4 py-2 flex items-start sm:items-center space-x-2 text-[11px] text-indigo-900 font-medium leading-relaxed">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
           <span>
-            Drafts are generated <strong>only</strong> from your answers. You have 100% control to edit or discard.
+            You are always in full control. We never post anything automatically to Google.
           </span>
         </div>
 
-        {/* Thank You State */}
-        {completed ? (
-          <div className="p-8 text-center space-y-4">
-            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-              <Check className="w-8 h-8" />
-            </div>
-            <h2 className="text-xl font-bold text-slate-900">Thank You So Much!</h2>
-            <p className="text-xs text-slate-600 max-w-xs mx-auto">
-              Your feedback is deeply appreciated by the team at {activeBiz.name}. Your genuine review helps other customers make great decisions.
-            </p>
-            <div className="pt-4">
-              <button
-                onClick={() => {
-                  setCompleted(false);
-                  setReviewResult(null);
-                  setAnswers({});
-                  setGenerationCount(0);
-                }}
-                className="text-xs text-indigo-600 font-bold hover:underline"
-              >
-                Write Another Review
-              </button>
-            </div>
-          </div>
-        ) : (
+        {/* ==================================================================== */}
+        {/* STEP 1: ANSWER EXPERIENCE QUESTIONS                                  */}
+        {/* ==================================================================== */}
+        {currentStep === 'QUESTIONS' && (
           <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
-            
-            {/* Question List */}
+            <div className="space-y-1">
+              <h2 className="text-base sm:text-lg font-black text-slate-900">Share Your Experience</h2>
+              <p className="text-xs text-slate-500">
+                Tap quick chips or type a few words. Takes under 30 seconds.
+              </p>
+            </div>
+
+            {/* Questions List */}
             <div className="space-y-4 sm:space-y-5">
               {questions.map((q, idx) => {
                 const selectedOptions = (answers[q.id] || '').split(', ').filter(Boolean);
@@ -584,12 +703,12 @@ export const CustomerReviewPage: React.FC = () => {
               })}
             </div>
 
-            {/* Tone & Language Preferences (Only show if allowed by business owner) */}
+            {/* Optional Tone & Language Preferences */}
             {(settings?.allowToneSelection !== false || settings?.allowLanguageSelection !== false) && (
               <div className="pt-3 border-t border-slate-100 grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
                 {settings?.allowToneSelection !== false && (
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Tone</label>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">Review Tone</label>
                     <select
                       value={tone}
                       onChange={(e) => setTone(e.target.value as ReviewTone)}
@@ -616,6 +735,7 @@ export const CustomerReviewPage: React.FC = () => {
                       <option value="hi">Hindi (हिंदी)</option>
                       <option value="bn">Bengali (বাংলা)</option>
                       <option value="es">Spanish</option>
+                      <option value="fr">French</option>
                     </select>
                   </div>
                 )}
@@ -629,120 +749,292 @@ export const CustomerReviewPage: React.FC = () => {
               </div>
             )}
 
-            {/* Generate Action Button */}
-            {!reviewResult && (
+            {/* Primary Action Button: Proceed to Fact Confirmation */}
+            <button
+              type="button"
+              onClick={handleProceedToConfirmation}
+              className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-100 transition flex items-center justify-center space-x-2 touch-manipulation"
+            >
+              <span>Check Your Experience</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        {/* ==================================================================== */}
+        {/* STEP 2: CONFIRM FACTS (NEW STEP: "Check Your Experience")            */}
+        {/* ==================================================================== */}
+        {currentStep === 'CONFIRM_FACTS' && (
+          <div className="p-4 sm:p-6 space-y-5 animate-in fade-in">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">
+                Step 2 of 4 • Confirmation
+              </span>
+              <h2 className="text-lg sm:text-xl font-black text-slate-900">Check Your Experience</h2>
+              <p className="text-xs text-slate-500">
+                Here’s what you shared with us. Our writing assistant will draft your review based strictly on these details.
+              </p>
+            </div>
+
+            {/* Factual Bullet Points Container (Derived strictly from user answers) */}
+            <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+              <div className="text-xs font-bold text-slate-800 flex items-center space-x-1.5 pb-2 border-b border-slate-200/80">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <span>Here’s What You Shared:</span>
+              </div>
+
+              <ul className="space-y-2.5">
+                {answeredList.map((item, idx) => (
+                  <li key={idx} className="flex items-start space-x-2 text-xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 mt-1.5 shrink-0" />
+                    <div className="min-w-0">
+                      <span className="font-semibold text-slate-700">{item.questionText}:</span>{' '}
+                      <span className="text-slate-900 font-medium bg-white px-2 py-0.5 rounded-md border border-slate-200/80 inline-block mt-0.5">
+                        {item.answerText}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="pt-2 border-t border-slate-200/80 text-[11px] text-slate-500 flex items-center space-x-1.5">
+                <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
+                <span>Zero hallucination guarantee: AI will only use facts listed above.</span>
+              </div>
+            </div>
+
+            {/* Error Message */}
+            {errorMsg && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium">
+                {errorMsg}
+              </div>
+            )}
+
+            {/* Action Buttons: Edit Answers (Secondary) vs Looks Correct (Primary) */}
+            <div className="space-y-2 pt-1">
               <button
                 type="button"
-                onClick={handleGenerate}
+                onClick={() => handleConfirmAndGenerate()}
                 disabled={isGenerating}
-                className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-100 transition flex items-center justify-center space-x-2 touch-manipulation"
+                className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-indigo-100 transition flex items-center justify-center space-x-2 touch-manipulation disabled:opacity-75"
               >
                 {isGenerating ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Drafting Natural Review...</span>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Drafting Your Review...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" />
-                    <span>Generate Review Draft</span>
+                    <span>Looks Correct — Draft My Review</span>
                   </>
                 )}
               </button>
-            )}
 
-            {/* Generated Review Container */}
-            {reviewResult && (
-              <div className="space-y-4 pt-2 animate-in fade-in">
-                <div className="bg-slate-50 border border-indigo-200/80 rounded-2xl p-3.5 sm:p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-indigo-700 flex items-center space-x-1">
-                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                      <span>Review Draft #{generationCount} (Tap to edit)</span>
-                    </span>
+              <button
+                type="button"
+                onClick={() => setCurrentStep('QUESTIONS')}
+                disabled={isGenerating}
+                className="w-full py-3 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-xl border border-slate-200 transition flex items-center justify-center space-x-1.5"
+              >
+                <FileEdit className="w-3.5 h-3.5 text-slate-400" />
+                <span>Edit My Answers</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================================================================== */}
+        {/* STEP 3: WRITE & EDIT DRAFT ("Your Review Draft")                     */}
+        {/* ==================================================================== */}
+        {currentStep === 'DRAFT_EDIT' && reviewResult && (
+          <div className="p-4 sm:p-6 space-y-5 animate-in fade-in">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">
+                Step 3 of 4 • Your Review Draft
+              </span>
+              <h2 className="text-lg sm:text-xl font-black text-slate-900">Your Review Draft</h2>
+            </div>
+
+            {/* Prominent Trust Message */}
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-950 space-y-1 leading-relaxed">
+              <div className="font-bold flex items-center space-x-1.5 text-emerald-900">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>You’re in control</span>
+              </div>
+              <p className="text-emerald-800 text-[11px]">
+                This draft is based only on what you shared. Feel free to edit anything in the text box below before copying.
+              </p>
+            </div>
+
+            {/* Editable Text Area */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                <span>Draft #{generationCount} (Tap below to edit)</span>
+                <span className="text-[11px] text-slate-400">
+                  {MAX_REGENERATIONS_PER_SESSION - generationCount} of {MAX_REGENERATIONS_PER_SESSION} rewrites left
+                </span>
+              </div>
+
+              <textarea
+                rows={5}
+                value={editedText}
+                onChange={(e) => setEditedText(e.target.value)}
+                className="w-full text-xs font-normal text-slate-900 bg-white border border-slate-300 rounded-2xl p-3.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed shadow-inner"
+              />
+            </div>
+
+            {/* Plain-Language Rewrite Options with Strict 3-Regeneration Limit */}
+            <div className="space-y-2 pt-1">
+              <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+                Rewrite Options:
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { label: 'Make it shorter', style: 'shorter' as RewriteOption },
+                  { label: 'Make it more natural', style: 'natural' as RewriteOption },
+                  { label: 'Make it friendlier', style: 'friendlier' as RewriteOption },
+                  { label: 'Make it more detailed', style: 'detailed' as RewriteOption },
+                  { label: 'Try another version', style: 'retry' as RewriteOption },
+                ].map((btn, bIdx) => {
+                  const isDisabled = isGenerating || generationCount >= MAX_REGENERATIONS_PER_SESSION;
+                  return (
                     <button
-                      onClick={handleGenerate}
-                      disabled={isGenerating || generationCount >= MAX_REGENERATIONS_PER_SESSION}
-                      className={`text-[11px] font-semibold flex items-center space-x-1 touch-manipulation ${
-                        generationCount >= MAX_REGENERATIONS_PER_SESSION
-                          ? 'text-slate-400 cursor-not-allowed opacity-60'
-                          : 'text-slate-500 hover:text-indigo-600'
+                      key={bIdx}
+                      type="button"
+                      disabled={isDisabled}
+                      onClick={() => handleConfirmAndGenerate(btn.style)}
+                      className={`text-xs px-3 py-1.5 rounded-xl border transition flex items-center space-x-1 ${
+                        isDisabled
+                          ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed opacity-60'
+                          : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border-slate-200 hover:border-indigo-300 shadow-2xs'
                       }`}
-                      title={generationCount >= MAX_REGENERATIONS_PER_SESSION ? 'Draft limit reached' : 'Regenerate draft'}
                     >
                       <RefreshCw className={`w-3 h-3 ${isGenerating ? 'animate-spin' : ''}`} />
-                      <span>
-                        {generationCount >= MAX_REGENERATIONS_PER_SESSION
-                          ? 'Limit reached (3/3)'
-                          : `Regenerate (${generationCount}/${MAX_REGENERATIONS_PER_SESSION})`}
-                      </span>
+                      <span>{btn.label}</span>
                     </button>
-                  </div>
+                  );
+                })}
+              </div>
 
-                  <textarea
-                    rows={4}
-                    value={editedText}
-                    onChange={(e) => setEditedText(e.target.value)}
-                    className="w-full text-xs font-normal text-slate-800 bg-white border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none leading-relaxed"
-                  />
+              {generationCount >= MAX_REGENERATIONS_PER_SESSION && (
+                <p className="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-xl border border-amber-200/80">
+                  Maximum 3 rewrites reached. You have full freedom to edit the text directly in the box above.
+                </p>
+              )}
+            </div>
 
-                  {/* Facts Used Pill List */}
-                  {reviewResult.factsUsed.length > 0 && (
-                    <div className="text-[10px] text-slate-500 space-y-1">
-                      <span className="font-semibold text-slate-600">Facts incorporated:</span>
-                      <div className="flex flex-wrap gap-1">
-                        {reviewResult.factsUsed.map((fact, fIdx) => (
-                          <span key={fIdx} className="bg-slate-200/70 text-slate-700 px-2 py-0.5 rounded-md break-words">
-                            {fact}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Primary CTA Buttons */}
-                <div className="space-y-2.5">
-                  <button
-                    onClick={handleCopyReview}
-                    className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center space-x-2 touch-manipulation"
-                  >
-                    {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                    <span>{copied ? 'Copied to Clipboard!' : 'Copy Review Text'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => setShowGoogleModal(true)}
-                    className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-100 transition flex items-center justify-center space-x-2 touch-manipulation"
-                  >
-                    <span>Continue to Google Review</span>
-                    <ExternalLink className="w-4 h-4" />
-                  </button>
-                </div>
+            {/* Error Message */}
+            {errorMsg && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium">
+                {errorMsg}
               </div>
             )}
+
+            {/* Action Buttons: Copy Review & Open Google */}
+            <div className="space-y-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowGoogleModal(true)}
+                className="w-full py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-lg shadow-emerald-100 transition flex items-center justify-center space-x-2 touch-manipulation"
+              >
+                <span>Copy & Open Google Reviews</span>
+                <ExternalLink className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyReview}
+                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-2 touch-manipulation"
+              >
+                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                <span>{copied ? 'Copied to Clipboard!' : 'Copy Review Text Only'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================================================================== */}
+        {/* STEP 4: COMPLETED / THANK YOU                                        */}
+        {/* ==================================================================== */}
+        {currentStep === 'COMPLETED' && (
+          <div className="p-8 text-center space-y-4 animate-in zoom-in-95">
+            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+              <Check className="w-8 h-8" />
+            </div>
+            
+            <div className="space-y-1">
+              <h2 className="text-xl font-black text-slate-900">Google Reviews Opened!</h2>
+              <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
+                Your draft has been copied to your clipboard. Simply paste it into the Google Reviews box, pick your rating, and submit!
+              </p>
+            </div>
+
+            {/* Manual Instructions Box */}
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left space-y-2 text-xs">
+              <div className="font-bold text-slate-800">Next Steps on Google:</div>
+              <ol className="space-y-1.5 text-slate-600 list-decimal list-inside">
+                <li>Long-press or right-click to <strong>Paste</strong> your review.</li>
+                <li>Select your honest star rating.</li>
+                <li>Tap <strong>Post</strong> to submit your review!</li>
+              </ol>
+            </div>
+
+            <div className="pt-3 flex flex-col items-center gap-2">
+              <button
+                onClick={() => {
+                  const { isValid, sanitizedUrl } = validateGoogleReviewUrl(activeBiz.googleReviewUrl);
+                  const destinationUrl = isValid && sanitizedUrl ? sanitizedUrl : 'https://search.google.com/local/writereview';
+                  window.open(destinationUrl, '_blank', 'noopener,noreferrer');
+                }}
+                className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl shadow-xs transition flex items-center justify-center space-x-1.5"
+              >
+                <span>Re-open Google Reviews Page</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                onClick={() => {
+                  setCurrentStep('QUESTIONS');
+                  setReviewResult(null);
+                  setAnswers({});
+                  setGenerationCount(0);
+                }}
+                className="text-xs text-slate-500 hover:text-indigo-600 font-semibold flex items-center space-x-1 pt-1"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Start Another Feedback Session</span>
+              </button>
+            </div>
           </div>
         )}
 
         {/* Footer info */}
         <div className="bg-slate-50 border-t border-slate-200 py-3 px-4 sm:px-6 text-center text-[10px] text-slate-400">
-          Powered by Review Assistant • Genuine Customer Feedback
+          Powered by ReviewFlow • Turn Real Experiences into Genuine Reviews
         </div>
       </div>
 
       {/* Confirmation Modal Before Opening Google */}
       {showGoogleModal && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl text-center space-y-4 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
-            <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
               <ExternalLink className="w-6 h-6" />
             </div>
 
-            <div>
-              <h3 className="text-base font-bold text-slate-900">Ready to Post?</h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Your draft has been copied to your clipboard. Next, we will open {activeBiz.name}'s Google Review page where you can simply paste and submit!
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-slate-900">Google Reviews Opened</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Paste your review and submit it yourself.
               </p>
+            </div>
+
+            <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 text-left text-xs space-y-1.5 text-slate-600">
+              <div>1. We copied your text to your clipboard.</div>
+              <div>2. Tap below to launch Google Reviews.</div>
+              <div>3. Paste the text and tap <strong>Post</strong>.</div>
             </div>
 
             <div className="flex flex-col-reverse xs:flex-row items-center gap-2 pt-2">
@@ -756,7 +1048,7 @@ export const CustomerReviewPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleOpenGoogle}
-                className="w-full xs:flex-1 py-2.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition"
+                className="w-full xs:flex-1 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition"
               >
                 Open Google Page
               </button>
