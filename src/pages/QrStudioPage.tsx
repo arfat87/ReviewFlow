@@ -3,12 +3,16 @@ import { useBusiness } from '../context/BusinessContext';
 import { QrCodeCard } from '../components/QrCodeCard';
 import { Plus, QrCode, Sparkles, Filter } from 'lucide-react';
 
+import { StandeeStudioModal } from '../features/qr-studio/StandeeStudioModal';
+
 export const QrStudioPage: React.FC = () => {
-  const { currentBusiness, campaigns, addCampaign } = useBusiness();
+  const { currentBusiness, campaigns, addCampaign, staff } = useBusiness();
   const [showAddModal, setShowAddModal] = useState(false);
   const [name, setName] = useState('');
   const [locationTag, setLocationTag] = useState('');
+  const [staffId, setStaffId] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [standeeCampaign, setStandeeCampaign] = useState<any | null>(null);
 
   if (!currentBusiness) {
     return (
@@ -21,9 +25,10 @@ export const QrStudioPage: React.FC = () => {
   const handleCreateCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    await addCampaign(name.trim(), locationTag.trim() || undefined);
+    await addCampaign(name.trim(), locationTag.trim() || undefined, staffId || undefined);
     setName('');
     setLocationTag('');
+    setStaffId('');
     setShowAddModal(false);
   };
 
@@ -78,12 +83,20 @@ export const QrStudioPage: React.FC = () => {
       {/* QR Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {filteredCampaigns.map((camp) => (
-          <QrCodeCard
-            key={camp.id}
-            campaign={camp}
-            businessName={currentBusiness.name}
-            category={currentBusiness.category}
-          />
+          <div key={camp.id} className="flex flex-col justify-between">
+            <QrCodeCard
+              campaign={camp}
+              businessName={currentBusiness.name}
+              category={currentBusiness.category}
+            />
+            <button
+              onClick={() => setStandeeCampaign(camp)}
+              className="mt-2 w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-xl border border-indigo-200 transition flex items-center justify-center space-x-1.5 shadow-2xs"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Customize Standee & Print PDF</span>
+            </button>
+          </div>
         ))}
       </div>
 
@@ -120,6 +133,22 @@ export const QrStudioPage: React.FC = () => {
                 />
               </div>
 
+              {staff && staff.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Assign to Team Member (Optional)</label>
+                  <select
+                    value={staffId}
+                    onChange={(e) => setStaffId(e.target.value)}
+                    className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  >
+                    <option value="">No specific staff member</option>
+                    {staff.map(s => (
+                      <option key={s.id} value={s.id}>{s.name} ({s.roleTitle})</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="p-3 bg-indigo-50 rounded-xl text-xs text-indigo-700 flex items-start space-x-2">
                 <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
@@ -145,6 +174,15 @@ export const QrStudioPage: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Standee Studio Modal */}
+      {standeeCampaign && currentBusiness && (
+        <StandeeStudioModal
+          campaign={standeeCampaign}
+          business={currentBusiness}
+          onClose={() => setStandeeCampaign(null)}
+        />
       )}
     </div>
   );

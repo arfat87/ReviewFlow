@@ -106,6 +106,12 @@ export interface BusinessSettings {
   thankYouMessage?: string;
   enableDirectGoogleRedirect: boolean;
   minQuestionsRequired: number;
+  enableNegativeFeedbackShield?: boolean;
+  managerAlertEmail?: string;
+  managerAlertPhone?: string;
+  customStandeeTitle?: string;
+  customStandeeSubtitle?: string;
+  allowMultiPlatformChoice?: boolean;
 }
 
 export interface ReviewQuestion {
@@ -143,6 +149,7 @@ export interface QrCampaign {
   code: string;
   qrPayloadUrl: string;
   locationTag?: string;
+  staffId?: string;
   scansCount: number;
   sessionsStarted: number;
   questionsCompleted?: number;
@@ -235,5 +242,99 @@ export interface SubscriptionPlan {
   monthlyPriceCents: number;
   monthlyReviewLimit: number;
   features: string[];
+}
+
+export type SubscriptionTier = 'FREE' | 'PRO' | 'AGENCY';
+export type SubscriptionStatus = 'ACTIVE' | 'PAST_DUE' | 'CANCELLED';
+
+export interface UserSubscription {
+  id: string;
+  ownerId: string;
+  planTier: SubscriptionTier;
+  status: SubscriptionStatus;
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  currentPeriodEnd?: string;
+  monthlyReviewLimit: number;
+  monthlyReviewsUsed: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PrivateFeedback {
+  id: string;
+  businessId: string;
+  campaignId?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  feedbackText: string;
+  sentiment: 'critical' | 'mixed';
+  status: 'UNRESOLVED' | 'CONTACTED' | 'RESOLVED';
+  resolutionNotes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BusinessStaff {
+  id: string;
+  businessId: string;
+  name: string;
+  roleTitle: string;
+  email?: string;
+  phone?: string;
+  isActive: boolean;
+  reviewsCount: number;
+  positiveReviewsCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ReviewPlatform = 
+  | 'GOOGLE' 
+  | 'TRIPADVISOR' 
+  | 'YELP' 
+  | 'FACEBOOK' 
+  | 'TRUSTPILOT' 
+  | 'ZOMATO'
+  | 'OTHER';
+
+export interface ReviewDestination {
+  id: string;
+  businessId: string;
+  platform: ReviewPlatform;
+  platformName: string;
+  reviewUrl: string;
+  iconName?: string;
+  isPrimary: boolean;
+  isActive: boolean;
+  displayOrder: number;
+  createdAt: string;
+}
+
+export interface SyncedReview {
+  id: string;
+  businessId: string;
+  platform: ReviewPlatform;
+  externalReviewId: string;
+  reviewerName: string;
+  reviewerAvatarUrl?: string;
+  starRating: number;
+  comment: string;
+  reviewDate: string;
+  replyComment?: string;
+  replyDate?: string;
+  replyStatus: 'PENDING_REPLY' | 'REPLIED' | 'DISMISSED';
+  sentiment: 'positive' | 'neutral' | 'mixed' | 'critical';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ToastMessage {
+  id: string;
+  type: 'success' | 'error' | 'info' | 'warning';
+  title?: string;
+  message: string;
+  durationMs?: number;
 }
 

@@ -13,10 +13,18 @@ import { QuestionBuilderPage } from './pages/QuestionBuilderPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { CustomerReviewPage } from './pages/CustomerReviewPage';
 import { AuthPage } from './pages/AuthPage';
 import { GoogleOAuthCallbackPage } from './pages/GoogleOAuthCallbackPage';
-import { OnboardingPage } from './pages/OnboardingPage';
+import { NotificationProvider } from './context/NotificationContext';
+import { StaffPage } from './features/staff/StaffPage';
+import { DestinationsPage } from './features/destinations/DestinationsPage';
+import { PrivateFeedbackInbox } from './features/private-feedback/PrivateFeedbackInbox';
+import { LiveReviewsPage } from './features/reviews-manager/LiveReviewsPage';
+import { BillingPage } from './features/billing/BillingPage';
+import { InvitePage } from './features/omnichannel/InvitePage';
+import { EmbedWidgetPage } from './features/widgets/EmbedWidgetPage';
 import { ConfigurationErrorScreen } from './components/ConfigurationErrorScreen';
 import { isProduction, isSupabaseConfigured } from './lib/supabase';
 
@@ -40,9 +48,10 @@ export const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BusinessProvider>
-          <BrowserRouter>
-            <Routes>
+        <NotificationProvider>
+          <BusinessProvider>
+            <BrowserRouter>
+              <Routes>
             {/* Public Marketing Landing */}
             <Route
               path="/"
@@ -215,6 +224,78 @@ export const App: React.FC = () => {
               }
             />
 
+            {/* SaaS Expansion Routes */}
+            <Route
+              path="/staff"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <StaffPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/destinations"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <DestinationsPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/inbox"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <PrivateFeedbackInbox />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/live-reviews"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <LiveReviewsPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/billing"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <BillingPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/invites"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <InvitePage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/widgets"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <EmbedWidgetPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+
             {/* Public Mobile-First Customer Review Page (Zero Friction - No Auth) */}
             <Route path="/review/:slug" element={<CustomerReviewPage />} />
             <Route path="/review/:slug/:campaign" element={<CustomerReviewPage />} />
@@ -226,6 +307,7 @@ export const App: React.FC = () => {
           </Routes>
         </BrowserRouter>
       </BusinessProvider>
+      </NotificationProvider>
     </AuthProvider>
     </ErrorBoundary>
   );

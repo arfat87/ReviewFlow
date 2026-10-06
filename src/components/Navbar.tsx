@@ -16,17 +16,24 @@ import {
   MessageSquareText, 
   LogOut,
   Menu,
-  X
+  X,
+  Send,
+  ShieldAlert,
+  Users,
+  Globe,
+  Code2,
+  CreditCard
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { businesses, currentBusiness, setCurrentBusinessId, addBusiness } = useBusiness();
+  const { businesses, currentBusiness, setCurrentBusinessId, addBusiness, privateFeedbacks } = useBusiness();
   const { user, signOut } = useAuth();
   
   const [showBizDropdown, setShowBizDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
+  const [showMoreDropdown, setShowMoreDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showAddBizModal, setShowAddBizModal] = useState(false);
   
@@ -35,12 +42,14 @@ export const Navbar: React.FC = () => {
   const [newBizGoogleUrl, setNewBizGoogleUrl] = useState('');
 
   const isCurrent = (path: string) => location.pathname === path;
+  const pendingFeedbackCount = (privateFeedbacks || []).filter(f => f.status === 'UNRESOLVED').length;
 
   // Auto-close dropdowns and mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setShowBizDropdown(false);
     setShowUserDropdown(false);
+    setShowMoreDropdown(false);
   }, [location.pathname]);
 
   const handleCreateBusiness = async (e: React.FormEvent) => {
@@ -64,14 +73,30 @@ export const Navbar: React.FC = () => {
     navigate('/login');
   };
 
-  const navLinks = [
+  const primaryNavLinks = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'QR Studio', path: '/qr-studio', icon: QrCode },
-    { name: 'Questions', path: '/questions', icon: HelpCircle },
-    { name: 'Reviews', path: '/reviews', icon: MessageSquareText },
-    { name: 'Analytics', path: '/analytics', icon: BarChart3 },
-    { name: 'Settings', path: '/settings', icon: Settings },
+    { name: 'Invites', path: '/invites', icon: Send },
+    { name: 'Live Reviews', path: '/live-reviews', icon: MessageSquareText },
+    { 
+      name: 'Shield Inbox', 
+      path: '/inbox', 
+      icon: ShieldAlert, 
+      badge: pendingFeedbackCount > 0 ? pendingFeedbackCount : null 
+    },
+    { name: 'Staff', path: '/staff', icon: Users },
   ];
+
+  const secondaryNavLinks = [
+    { name: 'Review Platforms', path: '/destinations', icon: Globe, desc: 'TripAdvisor, Yelp, Facebook, etc.' },
+    { name: 'Embed Widgets', path: '/widgets', icon: Code2, desc: 'Social proof badges & modals' },
+    { name: 'Question Flow', path: '/questions', icon: HelpCircle, desc: 'AI customer prompt flow' },
+    { name: 'Analytics', path: '/analytics', icon: BarChart3, desc: 'Conversion metrics & ratings' },
+    { name: 'Plans & Billing', path: '/billing', icon: CreditCard, desc: 'Usage quotas & Stripe tiers' },
+    { name: 'Settings', path: '/settings', icon: Settings, desc: 'Brand profile & configurations' },
+  ];
+
+  const isMoreActive = secondaryNavLinks.some(item => isCurrent(item.path));
 
   return (
     <>
@@ -156,23 +181,72 @@ export const Navbar: React.FC = () => {
             {/* Desktop Navigation Links for Authenticated Owners */}
             {user && (
               <nav className="hidden lg:flex items-center space-x-1">
-                {navLinks.map((item) => {
+                {primaryNavLinks.map((item) => {
                   const Icon = item.icon;
+                  const active = isCurrent(item.path);
                   return (
                     <Link
                       key={item.path}
                       to={item.path}
-                      className={`flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
-                        isCurrent(item.path)
+                      className={`relative flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                        active
                           ? 'bg-indigo-50 text-indigo-700'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span>{item.name}</span>
+                      {item.badge && (
+                        <span className="px-1.5 py-0.5 bg-rose-500 text-white text-[10px] font-bold rounded-full leading-none animate-pulse">
+                          {item.badge}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}
+
+                {/* More Tools Dropdown */}
+                <div className="relative">
+                  <button
+                    onClick={() => setShowMoreDropdown(!showMoreDropdown)}
+                    className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                      isMoreActive
+                        ? 'bg-indigo-50 text-indigo-700'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span>More</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  </button>
+
+                  {showMoreDropdown && (
+                    <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in">
+                      <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        SaaS Growth Tools
+                      </div>
+                      {secondaryNavLinks.map((item) => {
+                        const Icon = item.icon;
+                        const active = isCurrent(item.path);
+                        return (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            onClick={() => setShowMoreDropdown(false)}
+                            className={`w-full text-left px-3 py-2 flex items-start space-x-2.5 hover:bg-indigo-50/70 transition ${
+                              active ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-700'
+                            }`}
+                          >
+                            <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-indigo-600' : 'text-slate-400'}`} />
+                            <div>
+                              <div className="text-xs font-semibold leading-tight">{item.name}</div>
+                              <div className="text-[10px] text-slate-400 leading-tight mt-0.5">{item.desc}</div>
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </nav>
             )}
 
@@ -210,6 +284,15 @@ export const Navbar: React.FC = () => {
                         <div className="text-xs font-bold text-slate-900 truncate">{user.fullName || 'Business Owner'}</div>
                         <div className="text-[11px] text-slate-400 truncate">{user.email}</div>
                       </div>
+
+                      <Link
+                        to="/billing"
+                        onClick={() => setShowUserDropdown(false)}
+                        className="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center space-x-2"
+                      >
+                        <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                        <span>Plans & Billing</span>
+                      </Link>
 
                       <Link
                         to="/settings"
@@ -256,7 +339,7 @@ export const Navbar: React.FC = () => {
 
         {/* Mobile Slide-Down Menu Overlay (< lg) */}
         {mobileMenuOpen && user && (
-          <div className="lg:hidden border-t border-slate-200 bg-white/98 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 animate-in slide-in-from-top-2 shadow-lg">
+          <div className="lg:hidden border-t border-slate-200 bg-white/98 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 animate-in slide-in-from-top-2 shadow-lg max-h-[85vh] overflow-y-auto">
             {/* Business switch in mobile menu */}
             {currentBusiness && (
               <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between">
@@ -273,9 +356,10 @@ export const Navbar: React.FC = () => {
               </div>
             )}
 
-            {/* Navigation links grid */}
+            {/* Core navigation links */}
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1">Core Modules</div>
             <div className="grid grid-cols-2 gap-1.5">
-              {navLinks.map((item) => {
+              {primaryNavLinks.map((item) => {
                 const Icon = item.icon;
                 const active = isCurrent(item.path);
                 return (
@@ -290,7 +374,36 @@ export const Navbar: React.FC = () => {
                     }`}
                   >
                     <Icon className={`w-4 h-4 ${active ? 'text-white' : 'text-slate-500'}`} />
-                    <span>{item.name}</span>
+                    <span className="truncate">{item.name}</span>
+                    {item.badge && (
+                      <span className="ml-auto px-1.5 py-0.5 bg-rose-500 text-white text-[10px] font-bold rounded-full">
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Growth & Configuration Tools */}
+            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 pt-2">Growth & Settings</div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {secondaryNavLinks.map((item) => {
+                const Icon = item.icon;
+                const active = isCurrent(item.path);
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-xl text-xs font-medium transition ${
+                      active
+                        ? 'bg-indigo-50 text-indigo-700 font-semibold'
+                        : 'text-slate-600 bg-slate-50 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${active ? 'text-indigo-600' : 'text-slate-400'}`} />
+                    <span className="truncate">{item.name}</span>
                   </Link>
                 );
               })}
@@ -326,19 +439,33 @@ export const Navbar: React.FC = () => {
           className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-lg px-2 py-1.5 flex items-center justify-around safe-bottom"
           aria-label="Mobile Navigation"
         >
-          {navLinks.slice(0, 5).map((item) => {
+          {[
+            { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+            { name: 'QR Studio', path: '/qr-studio', icon: QrCode },
+            { name: 'Invites', path: '/invites', icon: Send },
+            { name: 'Reviews', path: '/live-reviews', icon: MessageSquareText },
+            { 
+              name: 'Inbox', 
+              path: '/inbox', 
+              icon: ShieldAlert, 
+              badge: pendingFeedbackCount > 0 
+            },
+          ].map((item) => {
             const Icon = item.icon;
             const active = isCurrent(item.path);
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex flex-col items-center justify-center flex-1 py-1 rounded-xl transition ${
+                className={`relative flex flex-col items-center justify-center flex-1 py-1 rounded-xl transition ${
                   active ? 'text-indigo-600 font-bold' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <div className={`p-1 rounded-lg ${active ? 'bg-indigo-50 text-indigo-600' : ''}`}>
+                <div className={`p-1 rounded-lg relative ${active ? 'bg-indigo-50 text-indigo-600' : ''}`}>
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                  {item.badge && (
+                    <span className="absolute top-0.5 right-0.5 w-2 h-2 bg-rose-500 rounded-full animate-ping" />
+                  )}
                 </div>
                 <span className="text-[10px] mt-0.5 tracking-tight truncate max-w-[60px]">{item.name}</span>
               </Link>

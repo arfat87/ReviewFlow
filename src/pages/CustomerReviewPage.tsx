@@ -39,7 +39,7 @@ export const CustomerReviewPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const campaignTag = campaign || searchParams.get('campaign') || undefined;
 
-  const { businesses, currentBusiness, questions: contextQuestions, settings } = useBusiness();
+  const { businesses, currentBusiness, questions: contextQuestions, settings, destinations, submitPrivateFeedback } = useBusiness();
 
   const [biz, setBiz] = useState<Business | null>(null);
   const [bizLoading, setBizLoading] = useState(true);
@@ -75,6 +75,13 @@ export const CustomerReviewPage: React.FC = () => {
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [generationCount, setGenerationCount] = useState(0);
+
+  // Private Negative Feedback Shield State
+  const [showPrivateComplaintModal, setShowPrivateComplaintModal] = useState(false);
+  const [complaintName, setComplaintName] = useState('');
+  const [complaintPhone, setComplaintPhone] = useState('');
+  const [complaintEmail, setComplaintEmail] = useState('');
+  const [complaintSubmitted, setComplaintSubmitted] = useState(false);
 
   // 1. Resolve business from Supabase by slug (or local dev fallback)
   useEffect(() => {
@@ -510,8 +517,8 @@ export const CustomerReviewPage: React.FC = () => {
     setTimeout(() => setCopied(false), 2500);
   };
 
-  // STEP 3 -> STEP 4: Copy, Open Google, Show Post-Click Guidance
-  const handleOpenGoogle = () => {
+  // STEP 3 -> STEP 4: Copy, Open Review Platform, Show Post-Click Guidance
+  const handleOpenGoogle = (customPlatformUrl?: string) => {
     handleCopyReview();
     setShowGoogleModal(false);
     setCurrentStep('COMPLETED');
@@ -553,15 +560,33 @@ export const CustomerReviewPage: React.FC = () => {
       }).catch(console.warn);
     }
 
-    // Validate Google review destination
-    const { isValid, sanitizedUrl } = validateGoogleReviewUrl(activeBiz.googleReviewUrl);
-    const destinationUrl = isValid && sanitizedUrl ? sanitizedUrl : 'https://search.google.com/local/writereview';
+    // Determine target review destination
+    let destinationUrl = customPlatformUrl;
+    if (!destinationUrl) {
+      const { isValid, sanitizedUrl } = validateGoogleReviewUrl(activeBiz.googleReviewUrl);
+      destinationUrl = isValid && sanitizedUrl ? sanitizedUrl : 'https://search.google.com/local/writereview';
+    }
 
     try {
       window.open(destinationUrl, '_blank', 'noopener,noreferrer');
     } catch {
       // Ignore popup blocking
     }
+  };
+
+  const handleSendPrivateComplaint = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editedText.trim()) return;
+    await submitPrivateFeedback({
+      businessId: activeBiz.id,
+      campaignId: campaignTag,
+      customerName: complaintName.trim() || undefined,
+      customerPhone: complaintPhone.trim() || undefined,
+      customerEmail: complaintEmail.trim() || undefined,
+      feedbackText: editedText.trim(),
+      sentiment: (reviewResult?.sentiment === 'critical' ? 'critical' : 'mixed'),
+    });
+    setComplaintSubmitted(true);
   };
 
   const stepsHeader = [
@@ -932,6 +957,35 @@ export const CustomerReviewPage: React.FC = () => {
               </div>
             )}
 
+            {/* Private Negative Feedback Deflection Shield */}
+            {(reviewResult.sentiment === 'critical' || reviewResult.sentiment === 'mixed') && (
+              <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs text-rose-950 space-y-2.5">
+                <div className="flex items-center space-x-2 text-rose-800 font-bold">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>Didn't have a 5-star experience?</span>
+                </div>
+                <p className="text-[11px] text-rose-900 leading-relaxed">
+                  We are deeply sorry your visit was less than exceptional. Before posting publicly, would you like to speak directly with our General Manager so we can make this right for you immediately?
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowPrivateComplaintModal(true)}
+                    className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-xs transition text-center"
+                  >
+                    Resolve Privately with Manager
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowGoogleModal(true)}
+                    className="py-2.5 px-3 bg-white hover:bg-rose-100 text-rose-800 font-semibold text-xs rounded-xl border border-rose-300 transition text-center"
+                  >
+                    Continue to Public Review
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Action Buttons: Copy Review & Open Google */}
             <div className="space-y-2.5 pt-2">
               <button
@@ -1045,14 +1099,123 @@ export const CustomerReviewPage: React.FC = () => {
               >
                 Back to Edit
               </button>
-              <button
-                type="button"
-                onClick={handleOpenGoogle}
-                className="w-full xs:flex-1 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition"
-              >
-                Open Google Page
-              </button>
+
+              {destinations && destinations.filter(d => d.isActive).length > 1 ? (
+                <div className="w-full xs:flex-1 space-y-1.5">
+                  {destinations.filter(d => d.isActive).map(dest => (
+                    <button
+                      key={dest.id}
+                      type="button"
+                      onClick={() => handleOpenGoogle(dest.reviewUrl)}
+                      className="w-full py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-xs transition flex items-center justify-center space-x-1"
+                    >
+                      <span>Post on {dest.platformName}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleOpenGoogle()}
+                  className="w-full xs:flex-1 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition"
+                >
+                  Open Google Page
+                </button>
+              )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Private Negative Feedback Shield Modal */}
+      {showPrivateComplaintModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl text-left space-y-4 animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+            {complaintSubmitted ? (
+              <div className="text-center space-y-3 py-4">
+                <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+                  <Check className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900">Message Delivered to Management</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Thank you for letting us know directly. Our manager has been alerted and will reach out to resolve your issue.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPrivateComplaintModal(false);
+                    setCurrentStep('COMPLETED');
+                  }}
+                  className="w-full py-2.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition"
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSendPrivateComplaint} className="space-y-3.5">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Direct Message to Management</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Your feedback will be sent directly to the owner of {activeBiz.name} to resolve privately.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Your Name</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Kunal Verma"
+                    value={complaintName}
+                    onChange={(e) => setComplaintName(e.target.value)}
+                    className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Mobile / WhatsApp Number</label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={complaintPhone}
+                    onChange={(e) => setComplaintPhone(e.target.value)}
+                    className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Email (Optional)</label>
+                  <input
+                    type="email"
+                    placeholder="kunal@example.com"
+                    value={complaintEmail}
+                    onChange={(e) => setComplaintEmail(e.target.value)}
+                    className="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  />
+                </div>
+
+                <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-[11px] text-slate-600">
+                  <strong>Attached Feedback:</strong> {editedText}
+                </div>
+
+                <div className="flex items-center justify-end space-x-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPrivateComplaintModal(false)}
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-800 px-3 py-2"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition"
+                  >
+                    Send to Manager
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

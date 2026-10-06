@@ -1,5 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Business, BusinessSettings, ReviewQuestion, QrCampaign, ReviewSession } from '../types/index.ts';
+import type { 
+  Business, 
+  BusinessSettings, 
+  ReviewQuestion, 
+  QrCampaign, 
+  ReviewSession, 
+  PrivateFeedback, 
+  BusinessStaff, 
+  ReviewDestination, 
+  SyncedReview, 
+  UserSubscription 
+} from '../types/index.ts';
 
 const env = (typeof import.meta !== 'undefined' && (import.meta as any)?.env) ? (import.meta as any).env : {};
 const supabaseUrl = env.VITE_SUPABASE_URL || '';
@@ -231,6 +242,11 @@ const STORAGE_KEYS = {
   QUESTIONS: 'air_questions',
   CAMPAIGNS: 'air_campaigns',
   SESSIONS: 'air_review_sessions',
+  FEEDBACKS: 'air_private_feedbacks',
+  STAFF: 'air_business_staff',
+  DESTINATIONS: 'air_review_destinations',
+  SYNCED_REVIEWS: 'air_synced_reviews',
+  SUBSCRIPTIONS: 'air_subscriptions',
 };
 
 export const localStore = {
@@ -351,5 +367,252 @@ export const localStore = {
       target[metric] = (target[metric] || 0) + 1;
       this.saveCampaigns(businessId, list);
     }
+  },
+
+  // --- Private Negative Feedback Shield ---
+  getPrivateFeedbacks(businessId: string): PrivateFeedback[] {
+    const raw = safeStorage.getItem(`${STORAGE_KEYS.FEEDBACKS}_${businessId}`);
+    if (!raw) {
+      if (isLocalFallbackAllowed) {
+        const demo: PrivateFeedback[] = [
+          {
+            id: 'fb_001',
+            businessId,
+            customerName: 'Kunal Verma',
+            customerPhone: '+91 98765 43210',
+            customerEmail: 'kunal@example.com',
+            feedbackText: 'The biryani took 45 minutes to arrive and table was not cleaned promptly.',
+            sentiment: 'critical',
+            status: 'UNRESOLVED',
+            createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+            updatedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+          }
+        ];
+        safeStorage.setItem(`${STORAGE_KEYS.FEEDBACKS}_${businessId}`, JSON.stringify(demo));
+        return demo;
+      }
+      return [];
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  },
+  savePrivateFeedback(feedback: PrivateFeedback) {
+    const list = this.getPrivateFeedbacks(feedback.businessId);
+    const updated = [feedback, ...list.filter(f => f.id !== feedback.id)];
+    safeStorage.setItem(`${STORAGE_KEYS.FEEDBACKS}_${feedback.businessId}`, JSON.stringify(updated));
+  },
+  updatePrivateFeedback(feedbackId: string, updates: Partial<PrivateFeedback>, businessId: string) {
+    const list = this.getPrivateFeedbacks(businessId);
+    const updated = list.map(f => f.id === feedbackId ? { ...f, ...updates, updatedAt: new Date().toISOString() } : f);
+    safeStorage.setItem(`${STORAGE_KEYS.FEEDBACKS}_${businessId}`, JSON.stringify(updated));
+  },
+
+  // --- Staff & Employee Attribution ---
+  getStaff(businessId: string): BusinessStaff[] {
+    const raw = safeStorage.getItem(`${STORAGE_KEYS.STAFF}_${businessId}`);
+    if (!raw) {
+      if (isLocalFallbackAllowed) {
+        const demoStaff: BusinessStaff[] = [
+          {
+            id: 'staff_001',
+            businessId,
+            name: 'Rahul Sharma',
+            roleTitle: 'Senior Server / Captain',
+            email: 'rahul@limra.example.com',
+            phone: '+91 98111 22334',
+            isActive: true,
+            reviewsCount: 38,
+            positiveReviewsCount: 36,
+            createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+            updatedAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+          },
+          {
+            id: 'staff_002',
+            businessId,
+            name: 'Priya Verma',
+            roleTitle: 'Head Barista / Host',
+            email: 'priya@limra.example.com',
+            phone: '+91 98222 33445',
+            isActive: true,
+            reviewsCount: 24,
+            positiveReviewsCount: 23,
+            createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
+            updatedAt: new Date(Date.now() - 20 * 86400000).toISOString(),
+          }
+        ];
+        safeStorage.setItem(`${STORAGE_KEYS.STAFF}_${businessId}`, JSON.stringify(demoStaff));
+        return demoStaff;
+      }
+      return [];
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  },
+  saveStaff(businessId: string, staffList: BusinessStaff[]) {
+    safeStorage.setItem(`${STORAGE_KEYS.STAFF}_${businessId}`, JSON.stringify(staffList));
+  },
+
+  // --- Multi-Platform Review Destinations ---
+  getReviewDestinations(businessId: string): ReviewDestination[] {
+    const raw = safeStorage.getItem(`${STORAGE_KEYS.DESTINATIONS}_${businessId}`);
+    if (!raw) {
+      if (isLocalFallbackAllowed) {
+        const demoDestinations: ReviewDestination[] = [
+          {
+            id: 'dest_001',
+            businessId,
+            platform: 'GOOGLE',
+            platformName: 'Google Reviews',
+            reviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJN1t_tDeuEmsRUsoyG83frY4',
+            isPrimary: true,
+            isActive: true,
+            displayOrder: 1,
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: 'dest_002',
+            businessId,
+            platform: 'TRIPADVISOR',
+            platformName: 'TripAdvisor',
+            reviewUrl: 'https://www.tripadvisor.com/UserReview',
+            isPrimary: false,
+            isActive: true,
+            displayOrder: 2,
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: 'dest_003',
+            businessId,
+            platform: 'ZOMATO',
+            platformName: 'Zomato',
+            reviewUrl: 'https://www.zomato.com',
+            isPrimary: false,
+            isActive: true,
+            displayOrder: 3,
+            createdAt: new Date().toISOString(),
+          }
+        ];
+        safeStorage.setItem(`${STORAGE_KEYS.DESTINATIONS}_${businessId}`, JSON.stringify(demoDestinations));
+        return demoDestinations;
+      }
+      return [];
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  },
+  saveReviewDestinations(businessId: string, destinations: ReviewDestination[]) {
+    safeStorage.setItem(`${STORAGE_KEYS.DESTINATIONS}_${businessId}`, JSON.stringify(destinations));
+  },
+
+  // --- Synced Reviews & AI Replies ---
+  getSyncedReviews(businessId: string): SyncedReview[] {
+    const raw = safeStorage.getItem(`${STORAGE_KEYS.SYNCED_REVIEWS}_${businessId}`);
+    if (!raw) {
+      if (isLocalFallbackAllowed) {
+        const demoSynced: SyncedReview[] = [
+          {
+            id: 'sr_001',
+            businessId,
+            platform: 'GOOGLE',
+            externalReviewId: 'g_rev_101',
+            reviewerName: 'Aarav Mehta',
+            reviewerAvatarUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=60&auto=format&fit=crop',
+            starRating: 5,
+            comment: 'Absolutely spectacular Dum Biryani! Staff service by Rahul was friendly and fast.',
+            reviewDate: new Date(Date.now() - 86400000).toISOString(),
+            replyComment: 'Thank you so much Aarav! We are delighted that you enjoyed the Dum Biryani. We will pass your compliments to Rahul!',
+            replyDate: new Date(Date.now() - 40000000).toISOString(),
+            replyStatus: 'REPLIED',
+            sentiment: 'positive',
+            createdAt: new Date(Date.now() - 86400000).toISOString(),
+            updatedAt: new Date(Date.now() - 40000000).toISOString(),
+          },
+          {
+            id: 'sr_002',
+            businessId,
+            platform: 'GOOGLE',
+            externalReviewId: 'g_rev_102',
+            reviewerName: 'Sanya Malhotra',
+            reviewerAvatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=60&auto=format&fit=crop',
+            starRating: 2,
+            comment: 'Food was decent but had to wait 30 minutes for a table even with prior confirmation.',
+            reviewDate: new Date(Date.now() - 2 * 86400000).toISOString(),
+            replyStatus: 'PENDING_REPLY',
+            sentiment: 'critical',
+            createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+            updatedAt: new Date(Date.now() - 2 * 86400000).toISOString(),
+          }
+        ];
+        safeStorage.setItem(`${STORAGE_KEYS.SYNCED_REVIEWS}_${businessId}`, JSON.stringify(demoSynced));
+        return demoSynced;
+      }
+      return [];
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  },
+  saveSyncedReviews(businessId: string, reviews: SyncedReview[]) {
+    safeStorage.setItem(`${STORAGE_KEYS.SYNCED_REVIEWS}_${businessId}`, JSON.stringify(reviews));
+  },
+  updateSyncedReviewReply(businessId: string, reviewId: string, replyComment: string) {
+    const list = this.getSyncedReviews(businessId);
+    const updated = list.map(r => r.id === reviewId ? {
+      ...r,
+      replyComment,
+      replyDate: new Date().toISOString(),
+      replyStatus: 'REPLIED' as const,
+      updatedAt: new Date().toISOString()
+    } : r);
+    this.saveSyncedReviews(businessId, updated);
+  },
+
+  // --- Subscriptions ---
+  getSubscription(ownerId: string): UserSubscription {
+    const raw = safeStorage.getItem(`${STORAGE_KEYS.SUBSCRIPTIONS}_${ownerId}`);
+    if (!raw) {
+      const demoSub: UserSubscription = {
+        id: `sub_${ownerId}`,
+        ownerId,
+        planTier: 'PRO',
+        status: 'ACTIVE',
+        monthlyReviewLimit: 500,
+        monthlyReviewsUsed: 42,
+        currentPeriodEnd: new Date(Date.now() + 25 * 86400000).toISOString(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      safeStorage.setItem(`${STORAGE_KEYS.SUBSCRIPTIONS}_${ownerId}`, JSON.stringify(demoSub));
+      return demoSub;
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return {
+        id: `sub_${ownerId}`,
+        ownerId,
+        planTier: 'FREE',
+        status: 'ACTIVE',
+        monthlyReviewLimit: 30,
+        monthlyReviewsUsed: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+    }
+  },
+  saveSubscription(sub: UserSubscription) {
+    safeStorage.setItem(`${STORAGE_KEYS.SUBSCRIPTIONS}_${sub.ownerId}`, JSON.stringify(sub));
   }
 };
+

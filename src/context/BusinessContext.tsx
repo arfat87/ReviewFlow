@@ -1,5 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Business, BusinessSettings, ReviewQuestion, QrCampaign, GoogleBusinessLocation, BusinessCategory } from '../types';
+import { 
+  Business, 
+  BusinessSettings, 
+  ReviewQuestion, 
+  QrCampaign, 
+  GoogleBusinessLocation, 
+  BusinessCategory,
+  BusinessStaff,
+  ReviewDestination,
+  PrivateFeedback,
+  SyncedReview,
+  UserSubscription,
+  SubscriptionTier,
+  ReviewPlatform
+} from '../types';
 import { localStore, isSupabaseConfigured, supabase, isLocalFallbackAllowed } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { INDUSTRY_QUESTION_PRESETS } from '../data/questionPresets';
@@ -11,6 +25,11 @@ interface BusinessContextType {
   settings: BusinessSettings | null;
   questions: ReviewQuestion[];
   campaigns: QrCampaign[];
+  staff: BusinessStaff[];
+  destinations: ReviewDestination[];
+  privateFeedbacks: PrivateFeedback[];
+  syncedReviews: SyncedReview[];
+  subscription: UserSubscription | null;
   setCurrentBusinessId: (id: string) => void;
   addBusiness: (business: Omit<Business, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Business>;
   updateBusiness: (business: Business) => Promise<void>;
@@ -21,7 +40,17 @@ interface BusinessContextType {
   addQuestion: (question: Omit<ReviewQuestion, 'id'>) => Promise<void>;
   updateQuestion: (question: ReviewQuestion) => Promise<void>;
   deleteQuestion: (questionId: string) => Promise<void>;
-  addCampaign: (name: string, locationTag?: string) => Promise<QrCampaign>;
+  addCampaign: (name: string, locationTag?: string, staffId?: string) => Promise<QrCampaign>;
+  addStaff: (name: string, roleTitle: string, email?: string, phone?: string) => Promise<BusinessStaff>;
+  updateStaff: (staff: BusinessStaff) => Promise<void>;
+  deleteStaff: (id: string) => Promise<void>;
+  addDestination: (platform: ReviewPlatform, platformName: string, reviewUrl: string, isPrimary?: boolean) => Promise<ReviewDestination>;
+  updateDestination: (destination: ReviewDestination) => Promise<void>;
+  deleteDestination: (id: string) => Promise<void>;
+  submitPrivateFeedback: (feedback: Omit<PrivateFeedback, 'id' | 'createdAt' | 'updatedAt' | 'status'>) => Promise<PrivateFeedback>;
+  updateFeedbackStatus: (feedbackId: string, status: 'UNRESOLVED' | 'CONTACTED' | 'RESOLVED', notes?: string) => Promise<void>;
+  replyToSyncedReview: (reviewId: string, replyComment: string) => Promise<void>;
+  upgradeSubscription: (tier: SubscriptionTier) => Promise<void>;
   reloadBusinessData: () => void;
 }
 
@@ -48,10 +77,32 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const list = isLocalFallbackAllowed ? localStore.getBusinesses() : [];
     return list.length > 0 ? localStore.getCampaigns(list[0].id) : [];
   });
+  const [staff, setStaff] = useState<BusinessStaff[]>(() => {
+    const list = isLocalFallbackAllowed ? localStore.getBusinesses() : [];
+    return list.length > 0 ? localStore.getStaff(list[0].id) : [];
+  });
+  const [destinations, setDestinations] = useState<ReviewDestination[]>(() => {
+    const list = isLocalFallbackAllowed ? localStore.getBusinesses() : [];
+    return list.length > 0 ? localStore.getReviewDestinations(list[0].id) : [];
+  });
+  const [privateFeedbacks, setPrivateFeedbacks] = useState<PrivateFeedback[]>(() => {
+    const list = isLocalFallbackAllowed ? localStore.getBusinesses() : [];
+    return list.length > 0 ? localStore.getPrivateFeedbacks(list[0].id) : [];
+  });
+  const [syncedReviews, setSyncedReviews] = useState<SyncedReview[]>(() => {
+    const list = isLocalFallbackAllowed ? localStore.getBusinesses() : [];
+    return list.length > 0 ? localStore.getSyncedReviews(list[0].id) : [];
+  });
+  const [subscription, setSubscription] = useState<UserSubscription | null>(() => {
+    return user?.id ? localStore.getSubscription(user.id) : null;
+  });
 
   // Load Initial Businesses when user changes or mounts
   useEffect(() => {
     loadBusinesses();
+    if (user?.id) {
+      setSubscription(localStore.getSubscription(user.id));
+    }
   }, [user?.id]);
 
   const loadBusinesses = async () => {
@@ -197,6 +248,102 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               createdAt: c.created_at,
             })));
           }
+
+          // 4. Staff
+          const { data: sStaff } = await supabase
+            .from('business_staff')
+            .select('*')
+            .eq('business_id', bId)
+            .order('reviews_count', { ascending: false });
+
+          if (sStaff) {
+            setStaff(sStaff.map((s: any) => ({
+              id: s.id,
+              businessId: s.business_id,
+              name: s.name,
+              roleTitle: s.role_title,
+              email: s.email,
+              phone: s.phone,
+              isActive: s.is_active,
+              reviewsCount: s.reviews_count || 0,
+              positiveReviewsCount: s.positive_reviews_count || 0,
+              createdAt: s.created_at,
+              updatedAt: s.updated_at,
+            })));
+          }
+
+          // 5. Review Destinations
+          const { data: dData } = await supabase
+            .from('business_review_destinations')
+            .select('*')
+            .eq('business_id', bId)
+            .order('display_order', { ascending: true });
+
+          if (dData) {
+            setDestinations(dData.map((d: any) => ({
+              id: d.id,
+              businessId: d.business_id,
+              platform: d.platform,
+              platformName: d.platform_name,
+              reviewUrl: d.review_url,
+              iconName: d.icon_name,
+              isPrimary: d.is_primary,
+              isActive: d.is_active,
+              displayOrder: d.display_order,
+              createdAt: d.created_at,
+            })));
+          }
+
+          // 6. Private Feedbacks
+          const { data: fbData } = await supabase
+            .from('private_feedbacks')
+            .select('*')
+            .eq('business_id', bId)
+            .order('created_at', { ascending: false });
+
+          if (fbData) {
+            setPrivateFeedbacks(fbData.map((f: any) => ({
+              id: f.id,
+              businessId: f.business_id,
+              campaignId: f.campaign_id,
+              customerName: f.customer_name,
+              customerPhone: f.customer_phone,
+              customerEmail: f.customer_email,
+              feedbackText: f.feedback_text,
+              sentiment: f.sentiment,
+              status: f.status,
+              resolutionNotes: f.resolution_notes,
+              createdAt: f.created_at,
+              updatedAt: f.updated_at,
+            })));
+          }
+
+          // 7. Synced Reviews
+          const { data: srData } = await supabase
+            .from('synced_reviews')
+            .select('*')
+            .eq('business_id', bId)
+            .order('review_date', { ascending: false });
+
+          if (srData) {
+            setSyncedReviews(srData.map((r: any) => ({
+              id: r.id,
+              businessId: r.business_id,
+              platform: r.platform,
+              externalReviewId: r.external_review_id,
+              reviewerName: r.reviewer_name,
+              reviewerAvatarUrl: r.reviewer_avatar_url,
+              starRating: r.star_rating,
+              comment: r.comment,
+              reviewDate: r.review_date,
+              replyComment: r.reply_comment,
+              replyDate: r.reply_date,
+              replyStatus: r.reply_status,
+              sentiment: r.sentiment,
+              createdAt: r.created_at,
+              updatedAt: r.updated_at,
+            })));
+          }
           return;
         } catch (err) {
           console.warn('Error fetching business relations:', err);
@@ -207,6 +354,10 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setSettings(localStore.getSettings(bId));
         setQuestions(localStore.getQuestions(bId));
         setCampaigns(localStore.getCampaigns(bId));
+        setStaff(localStore.getStaff(bId));
+        setDestinations(localStore.getReviewDestinations(bId));
+        setPrivateFeedbacks(localStore.getPrivateFeedbacks(bId));
+        setSyncedReviews(localStore.getSyncedReviews(bId));
       }
     }
 
@@ -635,7 +786,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
-  const addCampaign = async (name: string, locationTag?: string): Promise<QrCampaign> => {
+  const addCampaign = async (name: string, locationTag?: string, staffId?: string): Promise<QrCampaign> => {
     if (!currentBusiness) throw new Error('No business selected');
     const code = `QR-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
     const qrPayloadUrl = `${window.location.origin}/review/${currentBusiness.slug}?campaign=${code}`;
@@ -647,6 +798,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         code,
         qr_payload_url: qrPayloadUrl,
         location_tag: locationTag,
+        staff_id: staffId || null,
       }).select('*').single();
 
       if (error) throw error;
@@ -658,6 +810,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         code: newC.code,
         qrPayloadUrl: newC.qr_payload_url,
         locationTag: newC.location_tag,
+        staffId: newC.staff_id,
         scansCount: 0,
         sessionsStarted: 0,
         reviewsGenerated: 0,
@@ -678,6 +831,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       code,
       qrPayloadUrl,
       locationTag,
+      staffId,
       scansCount: 0,
       sessionsStarted: 0,
       reviewsGenerated: 0,
@@ -694,6 +848,156 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return newCamp;
   };
 
+  // --- Staff Actions ---
+  const addStaff = async (name: string, roleTitle: string, email?: string, phone?: string): Promise<BusinessStaff> => {
+    if (!currentBusiness) throw new Error('No business selected');
+    const newStaff: BusinessStaff = {
+      id: `staff_${Date.now()}`,
+      businessId: currentBusiness.id,
+      name,
+      roleTitle,
+      email,
+      phone,
+      isActive: true,
+      reviewsCount: 0,
+      positiveReviewsCount: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    const updated = [newStaff, ...staff];
+    setStaff(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.saveStaff(currentBusiness.id, updated);
+    }
+    return newStaff;
+  };
+
+  const updateStaff = async (staffMember: BusinessStaff): Promise<void> => {
+    if (!currentBusiness) return;
+    const updated = staff.map(s => s.id === staffMember.id ? staffMember : s);
+    setStaff(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.saveStaff(currentBusiness.id, updated);
+    }
+  };
+
+  const deleteStaff = async (id: string): Promise<void> => {
+    if (!currentBusiness) return;
+    const updated = staff.filter(s => s.id !== id);
+    setStaff(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.saveStaff(currentBusiness.id, updated);
+    }
+  };
+
+  // --- Review Destinations Actions ---
+  const addDestination = async (platform: ReviewPlatform, platformName: string, reviewUrl: string, isPrimary = false): Promise<ReviewDestination> => {
+    if (!currentBusiness) throw new Error('No business selected');
+    const newDest: ReviewDestination = {
+      id: `dest_${Date.now()}`,
+      businessId: currentBusiness.id,
+      platform,
+      platformName,
+      reviewUrl,
+      isPrimary,
+      isActive: true,
+      displayOrder: destinations.length + 1,
+      createdAt: new Date().toISOString(),
+    };
+    const updated = [...destinations, newDest];
+    setDestinations(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.saveReviewDestinations(currentBusiness.id, updated);
+    }
+    return newDest;
+  };
+
+  const updateDestination = async (destination: ReviewDestination): Promise<void> => {
+    if (!currentBusiness) return;
+    const updated = destinations.map(d => d.id === destination.id ? destination : d);
+    setDestinations(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.saveReviewDestinations(currentBusiness.id, updated);
+    }
+  };
+
+  const deleteDestination = async (id: string): Promise<void> => {
+    if (!currentBusiness) return;
+    const updated = destinations.filter(d => d.id !== id);
+    setDestinations(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.saveReviewDestinations(currentBusiness.id, updated);
+    }
+  };
+
+  // --- Private Feedback Deflection Actions ---
+  const submitPrivateFeedback = async (feedback: Omit<PrivateFeedback, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<PrivateFeedback> => {
+    const newFb: PrivateFeedback = {
+      ...feedback,
+      id: `fb_${Date.now()}`,
+      status: 'UNRESOLVED',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    const updated = [newFb, ...privateFeedbacks];
+    setPrivateFeedbacks(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.savePrivateFeedback(newFb);
+    }
+    return newFb;
+  };
+
+  const updateFeedbackStatus = async (feedbackId: string, status: 'UNRESOLVED' | 'CONTACTED' | 'RESOLVED', notes?: string): Promise<void> => {
+    if (!currentBusiness) return;
+    const updated = privateFeedbacks.map(f => f.id === feedbackId ? {
+      ...f,
+      status,
+      resolutionNotes: notes !== undefined ? notes : f.resolutionNotes,
+      updatedAt: new Date().toISOString()
+    } : f);
+    setPrivateFeedbacks(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.updatePrivateFeedback(feedbackId, { status, resolutionNotes: notes }, currentBusiness.id);
+    }
+  };
+
+  // --- Synced Reviews & AI Replies Actions ---
+  const replyToSyncedReview = async (reviewId: string, replyComment: string): Promise<void> => {
+    if (!currentBusiness) return;
+    const updated = syncedReviews.map(r => r.id === reviewId ? {
+      ...r,
+      replyComment,
+      replyDate: new Date().toISOString(),
+      replyStatus: 'REPLIED' as const,
+      updatedAt: new Date().toISOString()
+    } : r);
+    setSyncedReviews(updated);
+    if (isLocalFallbackAllowed) {
+      localStore.updateSyncedReviewReply(currentBusiness.id, reviewId, replyComment);
+    }
+  };
+
+  // --- Subscription Actions ---
+  const upgradeSubscription = async (tier: SubscriptionTier): Promise<void> => {
+    if (!user?.id) return;
+    const limit = tier === 'AGENCY' ? 2000 : tier === 'PRO' ? 500 : 30;
+    const newSub: UserSubscription = {
+      id: subscription?.id || `sub_${user.id}`,
+      ownerId: user.id,
+      planTier: tier,
+      status: 'ACTIVE',
+      monthlyReviewLimit: limit,
+      monthlyReviewsUsed: subscription?.monthlyReviewsUsed || 0,
+      currentPeriodEnd: new Date(Date.now() + 30 * 86400000).toISOString(),
+      createdAt: subscription?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    setSubscription(newSub);
+    if (isLocalFallbackAllowed) {
+      localStore.saveSubscription(newSub);
+    }
+  };
+
   const reloadBusinessData = () => {
     loadBusinesses();
   };
@@ -706,6 +1010,11 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         settings,
         questions,
         campaigns,
+        staff,
+        destinations,
+        privateFeedbacks,
+        syncedReviews,
+        subscription,
         setCurrentBusinessId,
         addBusiness,
         updateBusiness,
@@ -717,6 +1026,16 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateQuestion,
         deleteQuestion,
         addCampaign,
+        addStaff,
+        updateStaff,
+        deleteStaff,
+        addDestination,
+        updateDestination,
+        deleteDestination,
+        submitPrivateFeedback,
+        updateFeedbackStatus,
+        replyToSyncedReview,
+        upgradeSubscription,
         reloadBusinessData,
       }}
     >
