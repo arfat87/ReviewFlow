@@ -25,6 +25,7 @@ import { LiveReviewsPage } from './features/reviews-manager/LiveReviewsPage';
 import { BillingPage } from './features/billing/BillingPage';
 import { InvitePage } from './features/omnichannel/InvitePage';
 import { EmbedWidgetPage } from './features/widgets/EmbedWidgetPage';
+import { SeoKeywordsPage } from './features/seo/SeoKeywordsPage';
 import { ConfigurationErrorScreen } from './components/ConfigurationErrorScreen';
 import { isProduction, isSupabaseConfigured } from './lib/supabase';
 
@@ -291,6 +292,26 @@ export const App: React.FC = () => {
                 <ProtectedRoute>
                   <DashboardLayout>
                     <EmbedWidgetPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/seo-keywords"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <SeoKeywordsPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/business/:businessId/seo"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <SeoKeywordsPage />
                   </DashboardLayout>
                 </ProtectedRoute>
               }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useBusiness } from '../context/BusinessContext';
-import { Settings, Check, ExternalLink, Save, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Settings, Check, ExternalLink, Save, RefreshCw, AlertTriangle, Zap } from 'lucide-react';
 import { ReviewTone, ReviewLength, SupportedLanguage } from '../types';
 import { validateGoogleReviewUrl } from '../lib/validation';
 import { initiateGoogleBusinessOAuth } from '../lib/googleBusiness';
@@ -12,7 +13,8 @@ export const SettingsPage: React.FC = () => {
     updateBusiness, 
     updateSettings, 
     disconnectGoogleLocation, 
-    refreshGoogleLocationData 
+    refreshGoogleLocationData,
+    searchKeywords
   } = useBusiness();
 
   // Business form state
@@ -28,13 +30,17 @@ export const SettingsPage: React.FC = () => {
   const [showDisconnectModal, setShowDisconnectModal] = useState(false);
   const [actionSuccessMsg, setActionSuccessMsg] = useState('');
 
-
   // Settings form state
   const [defaultTone, setDefaultTone] = useState<ReviewTone>('NATURAL');
   const [defaultLength, setDefaultLength] = useState<ReviewLength>('MEDIUM');
   const [defaultLanguage, setDefaultLanguage] = useState<SupportedLanguage>('en');
   const [allowToneSelection, setAllowToneSelection] = useState(true);
   const [allowLanguageSelection, setAllowLanguageSelection] = useState(true);
+
+  // Auto-Reply & SEO Search Keywords State
+  const [enableAutoReply, setEnableAutoReply] = useState(true);
+  const [includeSeoKeywords, setIncludeSeoKeywords] = useState(true);
+  const [customSignature, setCustomSignature] = useState('Warmly, Chef & Management Team');
 
   const [saved, setSaved] = useState(false);
   const [urlError, setUrlError] = useState('');
@@ -54,6 +60,9 @@ export const SettingsPage: React.FC = () => {
       setDefaultLanguage(settings.defaultLanguage);
       setAllowToneSelection(settings.allowToneSelection);
       setAllowLanguageSelection(settings.allowLanguageSelection);
+      setEnableAutoReply(settings.enableAutoReply ?? true);
+      setIncludeSeoKeywords(settings.includeSeoKeywordsInReply ?? true);
+      setCustomSignature(settings.autoReplyCustomSignature || 'Warmly, Chef & Management Team');
     }
   }, [currentBusiness, settings]);
 
@@ -96,6 +105,9 @@ export const SettingsPage: React.FC = () => {
         defaultLanguage,
         allowToneSelection,
         allowLanguageSelection,
+        enableAutoReply,
+        includeSeoKeywordsInReply: includeSeoKeywords,
+        autoReplyCustomSignature: customSignature.trim(),
       });
     }
 
@@ -435,6 +447,70 @@ export const SettingsPage: React.FC = () => {
               <label htmlFor="langCheck" className="text-xs text-slate-700 font-medium">
                 Allow customers to switch language on the review page
               </label>
+            </div>
+          </div>
+        </div>
+
+        {/* AI Auto-Reply & Search Keywords SEO Settings */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center space-x-2">
+              <Zap className="w-4 h-4 text-indigo-600" />
+              <span>AI Review Auto-Reply & SEO Keywords Controls</span>
+            </h2>
+            <Link
+              to="/seo-keywords"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1"
+            >
+              <span>Manage Dish & Search Keywords ({searchKeywords.length})</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="space-y-3.5 text-xs">
+            <div className="flex items-start space-x-3">
+              <input
+                type="checkbox"
+                id="autoReplyCheck"
+                checked={enableAutoReply}
+                onChange={(e) => setEnableAutoReply(e.target.checked)}
+                className="mt-0.5 w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
+              />
+              <label htmlFor="autoReplyCheck" className="cursor-pointer">
+                <span className="font-bold text-slate-800">Always-On AI Auto-Pilot for Incoming Reviews</span>
+                <p className="text-slate-500 text-[11px] mt-0.5">
+                  Automatically generates and publishes personalized responses to Google reviews, saving time and keeping customers engaged.
+                </p>
+              </label>
+            </div>
+
+            <div className="flex items-start space-x-3">
+              <input
+                type="checkbox"
+                id="seoKeywordsCheck"
+                checked={includeSeoKeywords}
+                onChange={(e) => setIncludeSeoKeywords(e.target.checked)}
+                className="mt-0.5 w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500"
+              />
+              <label htmlFor="seoKeywordsCheck" className="cursor-pointer">
+                <span className="font-bold text-slate-800">Weave Search Keywords into AI Replies</span>
+                <p className="text-slate-500 text-[11px] mt-0.5">
+                  Naturally mentions your target dish and atmosphere keywords (e.g. signature Biryani, Butter Chicken, Family Dining) in owner responses to maximize Google Maps ranking.
+                </p>
+              </label>
+            </div>
+
+            <div className="pt-2">
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Owner / Chef Signature on Replies
+              </label>
+              <input
+                type="text"
+                value={customSignature}
+                onChange={(e) => setCustomSignature(e.target.value)}
+                placeholder="e.g. Warmly, Chef Farhan & Limra Team"
+                className="w-full sm:w-96 text-xs border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none font-medium"
+              />
             </div>
           </div>
         </div>

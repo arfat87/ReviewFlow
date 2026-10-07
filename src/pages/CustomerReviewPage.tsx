@@ -27,10 +27,12 @@ import {
   CheckCircle2,
   Loader2,
   FileEdit,
-  RotateCcw
+  RotateCcw,
+  TrendingUp
 } from 'lucide-react';
 import { validateGoogleReviewUrl, MAX_REGENERATIONS_PER_SESSION, isValidUuid, generateSecureUuid } from '../lib/validation';
 import { isLocalFallbackAllowed } from '../lib/supabase';
+import { extractKeywordsFromCustomerAnswers } from '../lib/seoKeywords';
 
 type CustomerStep = 'QUESTIONS' | 'CONFIRM_FACTS' | 'DRAFT_EDIT' | 'COMPLETED';
 
@@ -39,7 +41,16 @@ export const CustomerReviewPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const campaignTag = campaign || searchParams.get('campaign') || undefined;
 
-  const { businesses, currentBusiness, questions: contextQuestions, settings, destinations, submitPrivateFeedback } = useBusiness();
+  const { 
+    businesses, 
+    currentBusiness, 
+    questions: contextQuestions, 
+    settings, 
+    destinations, 
+    submitPrivateFeedback,
+    autoExtractAndSaveKeywords,
+    triggerInstantCustomerReply
+  } = useBusiness();
 
   const [biz, setBiz] = useState<Business | null>(null);
   const [bizLoading, setBizLoading] = useState(true);
@@ -52,6 +63,10 @@ export const CustomerReviewPage: React.FC = () => {
 
   // Customer Journey State Machine
   const [currentStep, setCurrentStep] = useState<CustomerStep>('QUESTIONS');
+
+  // Auto-Reply & Extracted Keywords State
+  const [instantReplyText, setInstantReplyText] = useState<string>('');
+  const [extractedKeywords, setExtractedKeywords] = useState<string[]>([]);
 
   // Generation state
   const [sessionId] = useState<string>(() => {
@@ -380,6 +395,21 @@ export const CustomerReviewPage: React.FC = () => {
       setGenerationCount(nextCount);
       setReviewResult(result);
       setEditedText(result.reviewText);
+
+      // 1. Auto-extract search keywords from customer answers to boost restaurant Google ranking
+      const extracted = extractKeywordsFromCustomerAnswers(answeredList, activeBiz.category);
+      setExtractedKeywords(extracted);
+      if (extracted.length > 0) {
+        autoExtractAndSaveKeywords(extracted);
+      }
+
+      // 2. Generate instant personalized auto-reply from the restaurant for the customer
+      const orderedItemsList = answeredList
+        .filter(a => /order|dish|bought|item|food|drink/i.test(a.questionText))
+        .map(a => a.answerText);
+      const autoReply = triggerInstantCustomerReply(orderedItemsList, result.sentiment);
+      setInstantReplyText(autoReply);
+
       setCurrentStep('DRAFT_EDIT');
 
       localStore.recordCampaignMetric(activeBiz.id, campaignTag, 'reviewsGenerated');
@@ -401,6 +431,9 @@ export const CustomerReviewPage: React.FC = () => {
         factsConfirmedAt: new Date().toISOString(),
         draftGeneratedAt: new Date().toISOString(),
         regenerationCount: nextCount,
+        instantOwnerReply: autoReply,
+        instantOwnerReplyAt: new Date().toISOString(),
+        extractedKeywords: extracted,
         createdAt: new Date().toISOString(),
       };
       localStore.saveReviewSession(sessionObj);
@@ -1010,10 +1043,10 @@ export const CustomerReviewPage: React.FC = () => {
         )}
 
         {/* ==================================================================== */}
-        {/* STEP 4: COMPLETED / THANK YOU                                        */}
+        {/* STEP 4: COMPLETED / THANK YOU & INSTANT RESTAURANT AUTO-REPLY        */}
         {/* ==================================================================== */}
         {currentStep === 'COMPLETED' && (
-          <div className="p-8 text-center space-y-4 animate-in zoom-in-95">
+          <div className="p-6 sm:p-8 text-center space-y-4 animate-in zoom-in-95">
             <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
               <Check className="w-8 h-8" />
             </div>
@@ -1023,6 +1056,45 @@ export const CustomerReviewPage: React.FC = () => {
               <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
                 Your draft has been copied to your clipboard. Simply paste it into the Google Reviews box, pick your rating, and submit!
               </p>
+            </div>
+
+            {/* Instant Restaurant Auto-Reply Delivered Directly to Customer */}
+            <div className="bg-gradient-to-br from-indigo-50/80 via-white to-violet-50/80 border border-indigo-200/80 rounded-2xl p-4 sm:p-5 text-left space-y-2.5 shadow-xs">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                  <div className="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-black text-xs shadow-xs">
+                    {activeBiz.name.charAt(0)}
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
+                      <span>Message from {activeBiz.name}</span>
+                    </h3>
+                    <p className="text-[10px] text-slate-500 font-medium">Instant Chef & Management Auto-Reply</p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  <Check className="w-3 h-3" />
+                  <span>Auto-Replied</span>
+                </span>
+              </div>
+
+              <div className="bg-white/80 rounded-xl p-3 border border-indigo-100 text-xs text-slate-700 italic leading-relaxed">
+                "{instantReplyText || `Thank you so much for visiting ${activeBiz.name}! We truly appreciate your feedback and look forward to welcoming you back soon! - Culinary & Management Team`}"
+              </div>
+
+              {extractedKeywords.length > 0 && (
+                <div className="pt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-semibold text-slate-500 flex items-center space-x-1">
+                    <TrendingUp className="w-3 h-3 text-indigo-600" />
+                    <span>Discovered Keywords:</span>
+                  </span>
+                  {extractedKeywords.slice(0, 3).map((kw, i) => (
+                    <span key={i} className="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-md">
+                      #{kw.replace(/\s+/g, '')}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Manual Instructions Box */}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useBusiness } from '../../context/BusinessContext';
 import { useToast } from '../../context/NotificationContext';
 import { SyncedReview } from '../../types';
@@ -8,16 +9,29 @@ import {
   Send, 
   ExternalLink, 
   Search, 
-  Bot
+  Bot,
+  Zap,
+  TrendingUp,
+  Check,
+  Loader2
 } from 'lucide-react';
 
 export const LiveReviewsPage: React.FC = () => {
-  const { currentBusiness, syncedReviews, replyToSyncedReview } = useBusiness();
+  const { 
+    currentBusiness, 
+    syncedReviews, 
+    replyToSyncedReview, 
+    searchKeywords, 
+    runAutoPilotReplies, 
+    settings, 
+    updateSettings 
+  } = useBusiness();
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<'SYNCED_REVIEWS' | 'CUSTOMER_DRAFTS'>('SYNCED_REVIEWS');
   const [filterRating, setFilterRating] = useState<'ALL' | 'POSITIVE' | 'CRITICAL'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [isRunningAutoPilot, setIsRunningAutoPilot] = useState(false);
 
   // Replying state
   const [replyingReviewId, setReplyingReviewId] = useState<string | null>(null);
@@ -31,6 +45,34 @@ export const LiveReviewsPage: React.FC = () => {
     );
   }
 
+  const pendingReviewsCount = syncedReviews.filter(r => r.replyStatus === 'PENDING_REPLY').length;
+  const isAutoPilotActive = settings?.enableAutoReply ?? true;
+  const targetKeywords = searchKeywords.filter(k => k.isTargetRanking);
+
+  const handleToggleAutoPilot = async () => {
+    if (!settings) return;
+    const newState = !isAutoPilotActive;
+    await updateSettings({
+      ...settings,
+      enableAutoReply: newState,
+    });
+    showToast(`AI Auto-Pilot is now ${newState ? 'Active & Ready' : 'Paused'}.`, 'info');
+  };
+
+  const handleRunAutoPilotNow = async () => {
+    setIsRunningAutoPilot(true);
+    try {
+      const count = await runAutoPilotReplies();
+      if (count > 0) {
+        showToast(`⚡ AI Auto-Pilot automatically replied to ${count} review(s) with SEO search keywords!`, 'success');
+      } else {
+        showToast('All reviews already have replies! Auto-Pilot will reply to new reviews automatically.', 'info');
+      }
+    } finally {
+      setIsRunningAutoPilot(false);
+    }
+  };
+
   const filteredSynced = syncedReviews.filter(r => {
     const matchRating = filterRating === 'ALL' || (filterRating === 'POSITIVE' ? r.starRating >= 4 : r.starRating <= 3);
     const matchSearch = searchTerm === '' ||
@@ -42,16 +84,17 @@ export const LiveReviewsPage: React.FC = () => {
   const handleGenerateAiReply = (review: SyncedReview) => {
     setReplyingReviewId(review.id);
 
-    // AI synthesis tailored to sentiment & rating
+    // AI synthesis tailored to sentiment & rating with search keyword injection
     setTimeout(() => {
       let draft = '';
+      const topKeyword = targetKeywords.length > 0 ? targetKeywords[0].keyword : 'authentic dishes';
       if (review.starRating >= 4) {
-        draft = `Hi ${review.reviewerName}, thank you so much for the wonderful ${review.starRating}-star review! We are delighted that you enjoyed your experience with us at ${currentBusiness.name}. We look forward to welcoming you back soon!`;
+        draft = `Hi ${review.reviewerName}, thank you so much for the wonderful ${review.starRating}-star review! We take huge pride in serving our signature ${topKeyword} at ${currentBusiness.name}. We look forward to welcoming you back soon! - ${settings?.autoReplyCustomSignature || 'Chef & Team'}`;
       } else {
-        draft = `Dear ${review.reviewerName}, thank you for your candid feedback. We sincerely apologize that your visit did not meet our usual high standards. We take this seriously and would love the chance to make things right. Please feel free to reach out to our management directly.`;
+        draft = `Dear ${review.reviewerName}, thank you for your candid feedback. We sincerely apologize that your visit did not meet our usual high standards. We take this seriously and would love the chance to make things right. Please feel free to reach out to our management directly. - ${settings?.autoReplyCustomSignature || 'Management Team'}`;
       }
       setReplyText(draft);
-      showToast('AI reply drafted! You can review or edit before submitting.', 'success');
+      showToast('AI reply drafted with SEO search keywords! You can review or edit before submitting.', 'success');
     }, 400);
   };
 
@@ -103,6 +146,87 @@ export const LiveReviewsPage: React.FC = () => {
 
       {activeTab === 'SYNCED_REVIEWS' ? (
         <>
+          {/* AI Review Auto-Pilot Controller Banner */}
+          <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-4 sm:p-5 text-white border border-indigo-900/50 shadow-md space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center space-x-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                  isAutoPilotActive ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'
+                }`}>
+                  <Zap className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <h2 className="text-sm sm:text-base font-bold text-white">AI Auto-Pilot Mode</h2>
+                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                      isAutoPilotActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-700 text-slate-300'
+                    }`}>
+                      {isAutoPilotActive ? 'Active (Auto-Reply ON)' : 'Paused'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-indigo-200/80 mt-0.5">
+                    Automatically responds to new customer reviews using warm phrasing and high-ranking SEO search keywords.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={handleToggleAutoPilot}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                    isAutoPilotActive 
+                      ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700' 
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-500'
+                  }`}
+                >
+                  {isAutoPilotActive ? 'Pause Auto-Pilot' : 'Enable Auto-Pilot'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isRunningAutoPilot || pendingReviewsCount === 0}
+                  onClick={handleRunAutoPilotNow}
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition flex items-center space-x-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isRunningAutoPilot ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Zap className="w-3.5 h-3.5 text-amber-300" />
+                  )}
+                  <span>Auto-Reply to Pending ({pendingReviewsCount})</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Target Keywords Strip */}
+            <div className="pt-2 border-t border-indigo-900/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-indigo-300 font-semibold flex items-center space-x-1 text-[11px]">
+                  <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Rank Boosting Keywords:</span>
+                </span>
+                {targetKeywords.length > 0 ? (
+                  targetKeywords.slice(0, 4).map(k => (
+                    <span key={k.id} className="bg-indigo-900/60 text-indigo-200 border border-indigo-700/50 px-2 py-0.5 rounded-md text-[10px] font-medium">
+                      #{k.keyword.replace(/\s+/g, '')}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-slate-400 text-[10px]">No target keywords set yet</span>
+                )}
+              </div>
+
+              <Link
+                to="/seo-keywords"
+                className="text-indigo-300 hover:text-white font-semibold text-[11px] flex items-center space-x-1"
+              >
+                <span>Manage Search Keywords Hub</span>
+                <ExternalLink className="w-3 h-3" />
+              </Link>
+            </div>
+          </div>
+
           {/* Filter Bar */}
           <div className="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-xs">
             <div className="relative w-full sm:w-80">
@@ -175,12 +299,28 @@ export const LiveReviewsPage: React.FC = () => {
 
                 {/* Published Reply */}
                 {review.replyComment && replyingReviewId !== review.id && (
-                  <div className="bg-indigo-50/50 p-3.5 rounded-xl border border-indigo-100 space-y-1">
-                    <div className="text-[11px] font-bold text-indigo-900 flex items-center space-x-1.5">
-                      <Bot className="w-3.5 h-3.5 text-indigo-600" />
-                      <span>Your Published Reply ({new Date(review.replyDate || '').toLocaleDateString()}):</span>
+                  <div className="bg-indigo-50/50 p-3.5 rounded-xl border border-indigo-100 space-y-2">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <div className="font-bold text-indigo-900 flex items-center space-x-1.5">
+                        <Bot className="w-3.5 h-3.5 text-indigo-600" />
+                        <span>Your Reply ({new Date(review.replyDate || '').toLocaleDateString()}):</span>
+                      </div>
+                      <span className="inline-flex items-center space-x-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">
+                        <Check className="w-2.5 h-2.5" />
+                        <span>{review.isAutoReplied ? 'AI Auto-Pilot Replied' : 'Published Reply'}</span>
+                      </span>
                     </div>
                     <p className="text-xs text-slate-700 italic">"{review.replyComment}"</p>
+                    {review.replyKeywordsUsed && review.replyKeywordsUsed.length > 0 && (
+                      <div className="pt-1 flex flex-wrap items-center gap-1 border-t border-indigo-100/60">
+                        <span className="text-[10px] text-slate-500 font-semibold">SEO Search Keywords Inserted:</span>
+                        {review.replyKeywordsUsed.map((kw, i) => (
+                          <span key={i} className="text-[10px] font-bold bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded">
+                            #{kw.replace(/\s+/g, '')}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -199,6 +339,27 @@ export const LiveReviewsPage: React.FC = () => {
                         <span>Regenerate Phrasing</span>
                       </button>
                     </div>
+
+                    {/* Quick SEO Keyword Insertion Chips */}
+                    {targetKeywords.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 text-[11px]">
+                        <span className="text-[10px] font-semibold text-slate-500">Insert SEO Keyword:</span>
+                        {targetKeywords.slice(0, 4).map(kw => (
+                          <button
+                            key={kw.id}
+                            type="button"
+                            onClick={() => {
+                              if (!replyText.includes(kw.keyword)) {
+                                setReplyText(prev => `${prev} We take great pride in our signature ${kw.keyword}!`);
+                              }
+                            }}
+                            className="text-[10px] font-semibold bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 px-2 py-0.5 rounded-md transition"
+                          >
+                            + {kw.keyword}
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
                     <textarea
                       rows={3}

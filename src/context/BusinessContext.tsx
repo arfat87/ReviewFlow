@@ -9,15 +9,18 @@ import {
   BusinessStaff,
   ReviewDestination,
   PrivateFeedback,
-  SyncedReview,
+  SyncedReview, 
   UserSubscription,
   SubscriptionTier,
-  ReviewPlatform
+  ReviewPlatform,
+  SearchKeyword,
+  KeywordSource
 } from '../types';
 import { localStore, isSupabaseConfigured, supabase, isLocalFallbackAllowed } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { INDUSTRY_QUESTION_PRESETS } from '../data/questionPresets';
 import { generateGoogleReviewUrl, mapGoogleCategoryToBusinessCategory, disconnectGoogleBusiness } from '../lib/googleBusiness';
+import { generateAutoReplyForReview, generateInstantCustomerReply } from '../lib/seoKeywords';
 
 interface BusinessContextType {
   businesses: Business[];
@@ -29,6 +32,7 @@ interface BusinessContextType {
   destinations: ReviewDestination[];
   privateFeedbacks: PrivateFeedback[];
   syncedReviews: SyncedReview[];
+  searchKeywords: SearchKeyword[];
   subscription: UserSubscription | null;
   setCurrentBusinessId: (id: string) => void;
   addBusiness: (business: Omit<Business, 'id' | 'createdAt' | 'updatedAt'>) => Promise<Business>;
@@ -50,6 +54,12 @@ interface BusinessContextType {
   submitPrivateFeedback: (feedback: Omit<PrivateFeedback, 'id' | 'createdAt' | 'updatedAt' | 'status'>) => Promise<PrivateFeedback>;
   updateFeedbackStatus: (feedbackId: string, status: 'UNRESOLVED' | 'CONTACTED' | 'RESOLVED', notes?: string) => Promise<void>;
   replyToSyncedReview: (reviewId: string, replyComment: string) => Promise<void>;
+  addSearchKeyword: (keyword: string, source?: KeywordSource, isTarget?: boolean) => Promise<SearchKeyword>;
+  deleteSearchKeyword: (keywordId: string) => Promise<void>;
+  toggleKeywordTarget: (keywordId: string) => Promise<void>;
+  autoExtractAndSaveKeywords: (keywords: string[]) => Promise<SearchKeyword[]>;
+  runAutoPilotReplies: () => Promise<number>;
+  triggerInstantCustomerReply: (itemsMentioned?: string[], sentiment?: string, customerName?: string) => string;
   upgradeSubscription: (tier: SubscriptionTier) => Promise<void>;
   reloadBusinessData: () => void;
 }
@@ -92,6 +102,10 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [syncedReviews, setSyncedReviews] = useState<SyncedReview[]>(() => {
     const list = isLocalFallbackAllowed ? localStore.getBusinesses() : [];
     return list.length > 0 ? localStore.getSyncedReviews(list[0].id) : [];
+  });
+  const [searchKeywords, setSearchKeywords] = useState<SearchKeyword[]>(() => {
+    const list = isLocalFallbackAllowed ? localStore.getBusinesses() : [];
+    return list.length > 0 ? localStore.getSearchKeywords(list[0].id) : [];
   });
   const [subscription, setSubscription] = useState<UserSubscription | null>(() => {
     return user?.id ? localStore.getSubscription(user.id) : null;
@@ -358,6 +372,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setDestinations(localStore.getReviewDestinations(bId));
         setPrivateFeedbacks(localStore.getPrivateFeedbacks(bId));
         setSyncedReviews(localStore.getSyncedReviews(bId));
+        setSearchKeywords(localStore.getSearchKeywords(bId));
       }
     }
 
@@ -977,6 +992,86 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   };
 
+  // --- Search Keywords & SEO Booster Actions ---
+  const addSearchKeyword = async (keyword: string, source: KeywordSource = 'MANUAL', isTarget = true): Promise<SearchKeyword> => {
+    if (!currentBusiness) throw new Error('No business selected');
+    const created = localStore.addSearchKeyword(currentBusiness.id, keyword, source, isTarget);
+    setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+    return created;
+  };
+
+  const deleteSearchKeyword = async (keywordId: string): Promise<void> => {
+    if (!currentBusiness) return;
+    localStore.deleteSearchKeyword(currentBusiness.id, keywordId);
+    setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+  };
+
+  const toggleKeywordTarget = async (keywordId: string): Promise<void> => {
+    if (!currentBusiness) return;
+    localStore.toggleKeywordTarget(currentBusiness.id, keywordId);
+    setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+  };
+
+  const autoExtractAndSaveKeywords = async (keywords: string[]): Promise<SearchKeyword[]> => {
+    if (!currentBusiness || !keywords || keywords.length === 0) return [];
+    const added = localStore.autoExtractAndSaveKeywords(currentBusiness.id, keywords);
+    setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+    return added;
+  };
+
+  const runAutoPilotReplies = async (): Promise<number> => {
+    if (!currentBusiness) return 0;
+    const targetKws = searchKeywords
+      .filter(k => k.isTargetRanking)
+      .map(k => k.keyword);
+
+    const pending = syncedReviews.filter(r => r.replyStatus === 'PENDING_REPLY');
+    if (pending.length === 0) return 0;
+
+    let count = 0;
+    const updated = syncedReviews.map(r => {
+      if (r.replyStatus === 'PENDING_REPLY') {
+        const result = generateAutoReplyForReview({
+          review: r,
+          businessName: currentBusiness.name,
+          targetKeywords: targetKws,
+          signature: settings?.autoReplyCustomSignature || 'Management & Culinary Team',
+          tone: settings?.autoReplyTone || 'NATURAL',
+          includeKeywords: settings?.includeSeoKeywordsInReply ?? true,
+        });
+
+        count++;
+        localStore.updateSyncedReviewReply(currentBusiness.id, r.id, result.replyText);
+
+        return {
+          ...r,
+          replyComment: result.replyText,
+          replyDate: new Date().toISOString(),
+          replyStatus: 'REPLIED' as const,
+          isAutoReplied: true,
+          replyKeywordsUsed: result.keywordsUsed,
+          updatedAt: new Date().toISOString()
+        };
+      }
+      return r;
+    });
+
+    setSyncedReviews(updated);
+    return count;
+  };
+
+  const triggerInstantCustomerReply = (itemsMentioned: string[] = [], sentiment = 'positive', customerName?: string): string => {
+    if (!currentBusiness) return '';
+    return generateInstantCustomerReply({
+      businessName: currentBusiness.name,
+      itemsMentioned,
+      sentiment,
+      customerName,
+      signature: settings?.autoReplyCustomSignature || 'Chef & The Limra Team',
+      language: settings?.defaultLanguage || 'en',
+    });
+  };
+
   // --- Subscription Actions ---
   const upgradeSubscription = async (tier: SubscriptionTier): Promise<void> => {
     if (!user?.id) return;
@@ -1014,6 +1109,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         destinations,
         privateFeedbacks,
         syncedReviews,
+        searchKeywords,
         subscription,
         setCurrentBusinessId,
         addBusiness,
@@ -1035,6 +1131,12 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         submitPrivateFeedback,
         updateFeedbackStatus,
         replyToSyncedReview,
+        addSearchKeyword,
+        deleteSearchKeyword,
+        toggleKeywordTarget,
+        autoExtractAndSaveKeywords,
+        runAutoPilotReplies,
+        triggerInstantCustomerReply,
         upgradeSubscription,
         reloadBusinessData,
       }}

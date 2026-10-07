@@ -9,7 +9,9 @@ import type {
   BusinessStaff, 
   ReviewDestination, 
   SyncedReview, 
-  UserSubscription 
+  UserSubscription,
+  SearchKeyword,
+  KeywordSource
 } from '../types/index.ts';
 
 const env = (typeof import.meta !== 'undefined' && (import.meta as any)?.env) ? (import.meta as any).env : {};
@@ -67,6 +69,19 @@ const DEMO_SETTINGS: BusinessSettings = {
   thankYouMessage: 'Your feedback means the world to our kitchen and service team!',
   enableDirectGoogleRedirect: false,
   minQuestionsRequired: 2,
+  enableAutoReply: true,
+  autoReplyMode: 'ALL',
+  autoReplyTone: 'NATURAL',
+  autoReplyCustomSignature: 'Warmly, Chef & Limra Team',
+  includeSeoKeywordsInReply: true,
+  enableInstantCustomerReply: true,
+  targetSearchKeywords: [
+    'Best Dum Biryani',
+    'Authentic Butter Chicken',
+    'Family Friendly Dining',
+    'Crispy Garlic Naan',
+    'Late Night Cafe'
+  ],
 };
 
 const DEMO_QUESTIONS: ReviewQuestion[] = [
@@ -199,6 +214,59 @@ const DEMO_SESSIONS: ReviewSession[] = [
   }
 ];
 
+const DEMO_SEARCH_KEYWORDS: SearchKeyword[] = [
+  {
+    id: 'kw_001',
+    businessId: 'biz_limra_001',
+    keyword: 'Best Dum Biryani',
+    source: 'MANUAL',
+    occurrences: 48,
+    isTargetRanking: true,
+    lastSeenAt: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+  },
+  {
+    id: 'kw_002',
+    businessId: 'biz_limra_001',
+    keyword: 'Authentic Butter Chicken',
+    source: 'AUTO_EXTRACTED',
+    occurrences: 35,
+    isTargetRanking: true,
+    lastSeenAt: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),
+  },
+  {
+    id: 'kw_003',
+    businessId: 'biz_limra_001',
+    keyword: 'Family Friendly Dining',
+    source: 'MANUAL',
+    occurrences: 29,
+    isTargetRanking: true,
+    lastSeenAt: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
+  },
+  {
+    id: 'kw_004',
+    businessId: 'biz_limra_001',
+    keyword: 'Crispy Garlic Naan',
+    source: 'AUTO_EXTRACTED',
+    occurrences: 22,
+    isTargetRanking: true,
+    lastSeenAt: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 15 * 86400000).toISOString(),
+  },
+  {
+    id: 'kw_005',
+    businessId: 'biz_limra_001',
+    keyword: 'Late Night Cafe',
+    source: 'MANUAL',
+    occurrences: 14,
+    isTargetRanking: false,
+    lastSeenAt: new Date().toISOString(),
+    createdAt: new Date(Date.now() - 10 * 86400000).toISOString(),
+  },
+];
+
 // Safe storage wrapper to prevent iframe sandboxing or SecurityError crashes
 const memoryStore: Record<string, string> = {};
 
@@ -247,6 +315,7 @@ const STORAGE_KEYS = {
   DESTINATIONS: 'air_review_destinations',
   SYNCED_REVIEWS: 'air_synced_reviews',
   SUBSCRIPTIONS: 'air_subscriptions',
+  KEYWORDS: 'air_search_keywords',
 };
 
 export const localStore = {
@@ -613,6 +682,72 @@ export const localStore = {
   },
   saveSubscription(sub: UserSubscription) {
     safeStorage.setItem(`${STORAGE_KEYS.SUBSCRIPTIONS}_${sub.ownerId}`, JSON.stringify(sub));
+  },
+
+  // --- Search Keywords & SEO Booster ---
+  getSearchKeywords(businessId: string): SearchKeyword[] {
+    const raw = safeStorage.getItem(`${STORAGE_KEYS.KEYWORDS}_${businessId}`);
+    if (!raw) {
+      if (isLocalFallbackAllowed) {
+        safeStorage.setItem(`${STORAGE_KEYS.KEYWORDS}_${businessId}`, JSON.stringify(DEMO_SEARCH_KEYWORDS));
+        return DEMO_SEARCH_KEYWORDS;
+      }
+      return [];
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  },
+  saveSearchKeywords(businessId: string, keywords: SearchKeyword[]) {
+    safeStorage.setItem(`${STORAGE_KEYS.KEYWORDS}_${businessId}`, JSON.stringify(keywords));
+  },
+  addSearchKeyword(businessId: string, keyword: string, source: KeywordSource = 'MANUAL', isTarget = true): SearchKeyword {
+    const list = this.getSearchKeywords(businessId);
+    const trimmed = keyword.trim();
+    const existing = list.find(k => k.keyword.toLowerCase() === trimmed.toLowerCase());
+    if (existing) {
+      existing.occurrences += 1;
+      existing.lastSeenAt = new Date().toISOString();
+      if (isTarget) existing.isTargetRanking = true;
+      this.saveSearchKeywords(businessId, list);
+      return existing;
+    }
+    const newKw: SearchKeyword = {
+      id: `kw_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      businessId,
+      keyword: trimmed,
+      source,
+      occurrences: 1,
+      isTargetRanking: isTarget,
+      lastSeenAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    const updated = [newKw, ...list];
+    this.saveSearchKeywords(businessId, updated);
+    return newKw;
+  },
+  deleteSearchKeyword(businessId: string, keywordId: string) {
+    const list = this.getSearchKeywords(businessId);
+    const updated = list.filter(k => k.id !== keywordId);
+    this.saveSearchKeywords(businessId, updated);
+  },
+  toggleKeywordTarget(businessId: string, keywordId: string) {
+    const list = this.getSearchKeywords(businessId);
+    const updated = list.map(k => k.id === keywordId ? { ...k, isTargetRanking: !k.isTargetRanking } : k);
+    this.saveSearchKeywords(businessId, updated);
+  },
+  autoExtractAndSaveKeywords(businessId: string, extractedKeywords: string[]): SearchKeyword[] {
+    if (!extractedKeywords || extractedKeywords.length === 0) return [];
+    const addedOrUpdated: SearchKeyword[] = [];
+    for (const kw of extractedKeywords) {
+      if (kw && kw.trim().length >= 3) {
+        const item = this.addSearchKeyword(businessId, kw, 'AUTO_EXTRACTED', true);
+        addedOrUpdated.push(item);
+      }
+    }
+    return addedOrUpdated;
   }
 };
 

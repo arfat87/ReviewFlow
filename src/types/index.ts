@@ -91,6 +91,19 @@ export interface Business {
   updatedAt: string;
 }
 
+export type KeywordSource = 'AUTO_EXTRACTED' | 'MANUAL' | 'SUGGESTED';
+
+export interface SearchKeyword {
+  id: string;
+  businessId: string;
+  keyword: string;
+  source: KeywordSource;
+  occurrences: number;
+  isTargetRanking: boolean;
+  lastSeenAt: string;
+  createdAt: string;
+}
+
 export interface BusinessSettings {
   id: string;
   businessId: string;
@@ -112,6 +125,14 @@ export interface BusinessSettings {
   customStandeeTitle?: string;
   customStandeeSubtitle?: string;
   allowMultiPlatformChoice?: boolean;
+  // Auto-Reply & SEO Keyword Boosting
+  enableAutoReply?: boolean;
+  autoReplyMode?: 'ALL' | 'POSITIVE_ONLY' | 'MIN_4_STARS';
+  autoReplyTone?: ReviewTone;
+  autoReplyCustomSignature?: string;
+  includeSeoKeywordsInReply?: boolean;
+  enableInstantCustomerReply?: boolean;
+  targetSearchKeywords?: string[];
 }
 
 export interface ReviewQuestion {
@@ -225,6 +246,9 @@ export interface ReviewSession {
   copiedAt?: string;
   googleClickedAt?: string;
   regenerationCount?: number;
+  instantOwnerReply?: string;
+  instantOwnerReplyAt?: string;
+  extractedKeywords?: string[];
   createdAt: string;
 }
 
@@ -325,6 +349,8 @@ export interface SyncedReview {
   replyComment?: string;
   replyDate?: string;
   replyStatus: 'PENDING_REPLY' | 'REPLIED' | 'DISMISSED';
+  isAutoReplied?: boolean;
+  replyKeywordsUsed?: string[];
   sentiment: 'positive' | 'neutral' | 'mixed' | 'critical';
   createdAt: string;
   updatedAt: string;

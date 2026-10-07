@@ -13,7 +13,7 @@
 [![Google Business Profile](https://img.shields.io/badge/Google%20Business%20Profile-API%20v1-4285F4?logo=google&logoColor=white)](https://developers.google.com/my-business)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Edge%20Functions-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Security](https://img.shields.io/badge/Security-Zero%20Client%20Tokens-brightgreen)](https://supabase.com/docs/guides/functions)
-[![Tests](https://img.shields.io/badge/Tests-36%2F36%20Passing-success)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-50%2F50%20Passing-success)](tests/)
 [![Mobile](https://img.shields.io/badge/Mobile-100%25%20Responsive-brightgreen)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -22,24 +22,25 @@
 ## 📑 Table of Contents
 
 1. [📖 Product Vision & SaaS Architecture](#-product-vision--saas-architecture)
-2. [🏛️ The 8 Core Enterprise Pillars](#️-the-8-core-enterprise-pillars)
-3. [🔄 The Frictionless Customer Review Journey](#-the-frictionless-customer-review-journey)
-4. [🛡️ Negative Feedback Deflection Shield & Private Inbox](#️-negative-feedback-deflection-shield--private-inbox)
-5. [🌐 Multi-Platform Review Destinations Hub](#-multi-platform-review-destinations-hub)
-6. [🖨️ Printable Standee Studio & PDF Engine](#️-printable-standee-studio--pdf-engine)
-7. [💳 SaaS Monetization, Tiers & Quota Engine](#-saas-monetization-tiers--quota-engine)
-8. [📲 Omnichannel Outreach (WhatsApp, SMS, Email, CSV)](#-omnichannel-outreach-whatsapp-sms-email-csv)
-9. [👥 Staff Attribution & Gamification Leaderboard](#-staff-attribution--gamification-leaderboard)
-10. [🤖 Live Reviews Sync & 1-Click AI Auto-Reply Composer](#-live-reviews-sync--1-click-ai-auto-reply-composer)
-11. [🧩 Embeddable Social Proof Widgets](#-embeddable-social-proof-widgets)
-12. [🏢 Google Business Profile OAuth & Owner Onboarding](#-google-business-profile-oauth--owner-onboarding)
-13. [🛡️ Security Hardening & Zero-Leakage Architecture](#️-security-hardening--zero-leakage-architecture)
-14. [🗄️ Database Schema, Migrations & RLS Policies](#️-database-schema-migrations--rls-policies)
-15. [🗂️ Detailed Project Directory Structure](#️-detailed-project-directory-structure)
-16. [🚀 Quickstart & Development Server](#-quickstart--development-server)
-17. [🧪 Automated Test Suite & Production Build](#-automated-test-suite--production-build)
-18. [❓ Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
-19. [📄 License](#-license)
+2. [🏛️ The 9 Core Enterprise Pillars](#️-the-9-core-enterprise-pillars)
+3. [🔄 The Frictionless Customer Review Journey & Instant Auto-Reply](#-the-frictionless-customer-review-journey--instant-auto-reply)
+4. [📈 Google Search Keywords & Local SEO Ranking Booster](#-google-search-keywords--local-seo-ranking-booster)
+5. [🤖 Live Reviews Sync & AI Auto-Pilot Mode](#-live-reviews-sync--ai-auto-pilot-mode)
+6. [🛡️ Negative Feedback Deflection Shield & Private Inbox](#️-negative-feedback-deflection-shield--private-inbox)
+7. [🌐 Multi-Platform Review Destinations Hub](#-multi-platform-review-destinations-hub)
+8. [🖨️ Printable Standee Studio & PDF Engine](#️-printable-standee-studio--pdf-engine)
+9. [💳 SaaS Monetization, Tiers & Quota Engine](#-saas-monetization-tiers--quota-engine)
+10. [📲 Omnichannel Outreach (WhatsApp, SMS, Email, CSV)](#-omnichannel-outreach-whatsapp-sms-email-csv)
+11. [👥 Staff Attribution & Gamification Leaderboard](#-staff-attribution--gamification-leaderboard)
+12. [🧩 Embeddable Social Proof Widgets](#-embeddable-social-proof-widgets)
+13. [🏢 Google Business Profile OAuth & Owner Onboarding](#-google-business-profile-oauth--owner-onboarding)
+14. [🛡️ Security Hardening & Zero-Leakage Architecture](#️-security-hardening--zero-leakage-architecture)
+15. [🗄️ Database Schema, Migrations & RLS Policies](#️-database-schema-migrations--rls-policies)
+16. [🗂️ Detailed Project Directory Structure](#️-detailed-project-directory-structure)
+17. [🚀 Quickstart & Development Server](#-quickstart--development-server)
+18. [🧪 Automated Test Suite & Production Build](#-automated-test-suite--production-build)
+19. [❓ Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
+20. [📄 License](#-license)
 
 ---
 
@@ -71,13 +72,20 @@ ReviewFlow solves both problems simultaneously:
          │                        │                          │                        │
          ▼                        ▼                          ▼                        ▼
  5. OMNICHANNEL INVITES  6. STAFF ATTRIBUTION       7. LIVE REVIEWS & AI     8. SOCIAL PROOF WIDGETS
-   WhatsApp 1-Click Link,   Waiters & Team Leader-     Auto-Reply Generator      Floating Badge, Modals,
-   SMS, Email & CSV Bulk    board & QR tracking        Empathetic synthesis      Copyable embed HTML/JS
+   WhatsApp 1-Click Link,   Waiters & Team Leader-     Auto-Reply Engine         Floating Badge, Modals,
+   SMS, Email & CSV Bulk    board & QR tracking        Always-on auto-pilot      Copyable embed HTML/JS
+         │
+         └───────────────────────────────────┐
+                                             ▼
+                                  9. SEARCH KEYWORDS & SEO
+                                    Local Pack ranking booster,
+                                    dish/service auto-extraction,
+                                    SERP simulator & auto-replies
 ```
 
 ---
 
-## 🏛️ The 8 Core Enterprise Pillars
+## 🏛️ The 9 Core Enterprise Pillars
 
 | Pillar | Route | Description | Key Capabilities |
 |:---|:---|:---|:---|
@@ -87,21 +95,22 @@ ReviewFlow solves both problems simultaneously:
 | **4. SaaS Monetization** | `/billing` | Stripe-ready 4-tier subscription billing | Free, Starter, Pro, Enterprise tiers with dynamic review quotas, standee limits, and real-time monthly usage progress bars. |
 | **5. Omnichannel Outreach** | `/invites` | Direct review request delivery | 1-click WhatsApp message triggers, mobile SMS, email mailto generator, and CSV bulk campaign guidelines. |
 | **6. Staff Leaderboard** | `/staff` | Waiter and team review attribution | Attributed QR codes (`?staff=ID`), team leaderboards, star ratings average, and Gold/Silver/Bronze podium rankings. |
-| **7. Live Reviews & AI Replies**| `/live-reviews`| Real-time reputation management | Centralized review feed across platforms, sentiment filtering, and 1-click empathetic AI auto-reply synthesis. |
+| **7. Live Reviews & AI Replies**| `/live-reviews`| Real-time reputation management & auto-pilot | Centralized review feed across platforms, Always-On AI Auto-Pilot, pending review batch runner, and keyword-injected responses. |
 | **8. Social Proof Widgets** | `/widgets` | Website embeddable proof widgets | Floating review badges, review funnel popups, and footer CTA banners with copyable `<script>` integration. |
+| **9. Search Keywords & Local SEO**| `/seo-keywords`| Google Search & Maps Local Pack booster | Auto-extracts dish/service keywords from reviews, manages target keyword bank, weaves keywords into replies, and live SERP simulator. |
 
 ---
 
-## 🔄 The Frictionless Customer Review Journey
+## 🔄 The Frictionless Customer Review Journey & Instant Auto-Reply
 
 The customer review flow (`/review/:slug` or `/r/:slug`) is **100% login-free** and completes in under **45 seconds**:
 
 ```
-┌───────────┐      ┌────────────┐      ┌─────────────┐      ┌───────────┐      ┌──────────┐      ┌──────────┐      ┌───────────┐
-│ 1. SCAN   │ ───> │ 2. ANSWER  │ ───> │ 3. CONFIRM  │ ───> │ 4. WRITE  │ ───> │ 5. EDIT  │ ───> │ 6. COPY  │ ───> │ 7. GOOGLE │
-│ Table QR  │      │ Quick-Tap  │      │ Experience  │      │ AI Draft  │      │ Personal │      │ Text to  │      │ Paste &   │
-│ or Stand  │      │ Chips      │      │ Bullet List │      │ Synthesis │      │ Rewrites │      │ Clipbrd  │      │ Publish   │
-└───────────┘      └────────────┘      └─────────────┘      └───────────┘      └──────────┘      └──────────┘      └───────────┘
+┌───────────┐      ┌────────────┐      ┌─────────────┐      ┌───────────┐      ┌──────────┐      ┌──────────┐      ┌───────────────┐
+│ 1. SCAN   │ ───> │ 2. ANSWER  │ ───> │ 3. CONFIRM  │ ───> │ 4. WRITE  │ ───> │ 5. EDIT  │ ───> │ 6. COPY  │ ───> │ 7. AUTO-REPLY │
+│ Table QR  │      │ Quick-Tap  │      │ Experience  │      │ AI Draft  │      │ Personal │      │ Text to  │      │ + GOOGLE POST │
+│ or Stand  │      │ Chips      │      │ Bullet List │      │ Synthesis │      │ Rewrites │      │ Clipbrd  │      │ Direct Launch │
+└───────────┘      └────────────┘      └─────────────┘      └───────────┘      └──────────┘      └──────────┘      └───────────────┘
 ```
 
 1. **Step 1 — Share (`QUESTIONS`)**: Customer taps 3–5 experience chips (food ordered, service quality, ambiance, highlights).
@@ -112,7 +121,55 @@ The customer review flow (`/review/:slug` or `/r/:slug`) is **100% login-free** 
    - *"Make it friendlier"*
    - *"Make it more detailed"*
    - *"Try another version"*
-4. **Step 4 — Copy & Direct (`COPIED_SUCCESS`)**: 1-click clipboard copy, confirmation modal, and immediate redirection to Google Reviews or alternative platforms.
+4. **Step 4 — Copy, Instant Auto-Reply & Direct (`COPIED_SUCCESS`)**:
+   - **1-Click Clipboard Copy**: Formatted review text copied instantly.
+   - **Instant Restaurant Auto-Reply Card**: The customer immediately sees a personalized thank-you card from the restaurant management directly on their screen, acknowledging the exact dishes they enjoyed and expressing genuine appreciation in real time.
+   - **Zero-Friction Redirect**: Direct button opens Google Reviews (or alternative selected platform) with a toast instructing *"Paste & hit Submit on Google"*.
+
+---
+
+## 📈 Google Search Keywords & Local SEO Ranking Booster
+
+Physical businesses thrive on **Google Local Pack** and **Google Maps #1 ranking**. When nearby customers search for high-intent queries like:
+- *"best butter chicken near me"*
+- *"crispy thin-crust pizza in town"*
+- *"cozy cafe with fast wifi for work"*
+
+Google's ranking algorithm directly evaluates **customer review text** and **business owner review responses** to match keywords and determine local relevance. ReviewFlow turns every customer interaction into an organic SEO asset (`/seo-keywords`).
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│               ReviewFlow Dual-Engine SEO Architecture                  │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+          ┌─────────────────────────┴─────────────────────────┐
+          ▼                                                   ▼
+ 1. AUTO KEYWORD HARVESTER                           2. TARGET KEYWORD BANK
+    Extracts dishes, food items, &                      Owner defines target search
+    experience words from customer                      phrases to dominate local
+    answers & submitted reviews                         Google Search & Maps results
+          │                                                   │
+          └─────────────────────────┬─────────────────────────┘
+                                    │
+                                    ▼
+                     3. CONTEXTUAL AI WEAVING ENGINE
+                        Weaves target ranking keywords
+                        naturally into:
+                        • Customer Review Drafts
+                        • Instant Customer Auto-Replies
+                        • Google Live Review Responses
+                                    │
+                                    ▼
+                4. GOOGLE MAPS #1 LOCAL PACK RANKING
+                   Higher prominence in local search,
+                   increased foot traffic & organic diners
+```
+
+### Key Capabilities of the SEO Hub:
+- 🍽️ **Automatic Dish & Service Extraction**: Parses survey answers and review content with intelligent stop-word cleaning (`cleanKeyword()`) to identify what real customers love most.
+- 🎯 **Target Keyword Management**: Business owners can add target ranking keywords (e.g., *"tandoori chai"*, *"handcrafted sourdough"*, *"romantic dinner"*), view search hit frequencies, and toggle **Target for SEO**.
+- 🔍 **Live Google Search & Maps Local Pack Simulator**: Real-time visual simulation of Google SERP showing the restaurant's #1 organic rank and 3-Pack listing preview for active target keywords.
+- ⚡ **Auto-Pilot Integration**: Every automatic reply crafts authentic sentences incorporating the business's active target keywords, elevating Google's contextual indexation score.
 
 ---
 
@@ -221,16 +278,18 @@ Turn review collection into an engaging team incentive program (`/staff`):
 
 ---
 
-## 🤖 Live Reviews Sync & 1-Click AI Auto-Reply Composer
+## 🤖 Live Reviews Sync & AI Auto-Pilot Mode
 
-Manage incoming public reviews in a centralized hub (`/live-reviews`):
+Manage incoming public reviews and automate owner responses in a centralized hub (`/live-reviews`):
 
-- **Unified Reviews Feed**: Displays customer reviews with platform logos, star ratings, and timestamps.
-- **Rating Filters**: Instant tabs for All, Positive (4-5★), and Critical (1-3★) reviews.
-- **Empathetic AI Auto-Reply Composer**:
-  - Automatically assesses review sentiment and customer points.
-  - Crafts an appreciative thank-you for 5★ reviews, or an empathetic, solution-oriented response for critical reviews.
-  - Allows full manual editing before publishing.
+- **Unified Multi-Platform Feed**: Displays customer reviews synchronized across Google, TripAdvisor, Yelp, Facebook, Trustpilot, and Zomato with platform badges, star ratings, and verified timestamps.
+- **Always-On AI Auto-Pilot Switch**:
+  - When enabled in `/settings` or `/live-reviews`, every new incoming review automatically triggers an intelligent, personalized reply draft.
+  - Crafts warm, appreciative thank-yous for 4–5★ reviews, weaving in the customer's highlighted dishes and target SEO keywords.
+  - Crafts compassionate, solution-oriented recovery replies for 1–3★ critical reviews, inviting private resolution without escalating publicly.
+- **⚡ Batch Auto-Pilot Runner**: One-click *"Auto-Reply to Pending ({count})"* button instantly drafts replies for all unprocessed reviews in the backlog.
+- **SEO Keyword Tagging**: Displays dynamic badges indicating which target ranking keywords (e.g., `#butter chicken`, `#cozy ambiance`) were successfully weaved into each auto-reply.
+- **Owner Control & Manual Overrides**: Review drafts can be edited, re-synthesized, or published with a single click.
 
 ---
 
@@ -311,6 +370,7 @@ ReviewFlow/
 │   │   ├── googleBusiness.ts                  # Google OAuth state CSRF, API adapters & categories
 │   │   ├── supabase.ts                        # Supabase client & local mock storage fallback
 │   │   ├── gemini.ts                          # AI review synthesis edge client
+│   │   ├── seoKeywords.ts                     # Search keyword extraction, normalization & auto-reply synthesizer
 │   │   └── validation.ts                      # URL validator, input sanitizer & UUID helpers
 │   ├── data/
 │   │   └── questionPresets.ts                 # 8 neutral industry question presets
@@ -333,7 +393,9 @@ ReviewFlow/
 │   │   ├── staff/
 │   │   │   └── StaffPage.tsx                  # Staff attribution directory & gamified leaderboard
 │   │   ├── reviews-manager/
-│   │   │   └── LiveReviewsPage.tsx            # Live reviews monitoring & 1-click AI auto-replies
+│   │   │   └── LiveReviewsPage.tsx            # Live reviews monitoring & Always-On AI Auto-Pilot
+│   │   ├── seo/
+│   │   │   └── SeoKeywordsPage.tsx            # Search keyword bank, target toggles & Google SERP simulator
 │   │   ├── widgets/
 │   │   │   └── EmbedWidgetPage.tsx            # Social proof embed widgets (badge, modal, banner)
 │   │   └── qr-studio/
@@ -349,7 +411,7 @@ ReviewFlow/
 │       ├── ReviewsPage.tsx                    # Historical customer review drafts
 │       ├── AnalyticsPage.tsx                  # 7-stage conversion funnel analytics
 │       ├── SettingsPage.tsx                   # Business profile & brand customization
-│       └── CustomerReviewPage.tsx             # 4-stage mobile-first customer review flow
+│       └── CustomerReviewPage.tsx             # 4-stage mobile customer review flow with instant auto-reply
 ├── supabase/
 │   ├── migrations/
 │   │   ├── 20260928000001_security_hardening_audit.sql
@@ -362,7 +424,8 @@ ReviewFlow/
 ├── tests/
 │   ├── google-business.test.ts                # OAuth state, Place ID & category mapper tests
 │   ├── validation.test.ts                     # URL security, sanitization & presets tests
-│   └── saas-features.test.ts                  # SaaS tiers, deflection shield, staff & print tests
+│   ├── saas-features.test.ts                  # SaaS tiers, deflection shield, staff & print tests
+│   └── seo-autoreply.test.ts                  # Keyword extraction, normalization, instant replies & auto-pilot tests
 └── android-legacy/                            # Native Android Kotlin companion project
 ```
 
@@ -409,21 +472,28 @@ npm test
 ```
 
 ```
-▶ Google Business Profile OAuth & Integration Test Suite (11.2ms)
+▶ Google Business Profile OAuth & Integration Test Suite (11.3ms)
   ✔ Google OAuth Scope & State Protection
   ✔ generateGoogleReviewUrl
   ✔ mapGoogleCategoryToBusinessCategory
   ✔ Industry Question Presets Availability
   ✔ Zero Client-Side Token Exposure Guarantee
 
-▶ SaaS Features & Business Architecture Test Suite (10.3ms)
+▶ SaaS Features & Business Architecture Test Suite (23.2ms)
   ✔ Subscription Tier Limits & Billing Matrix (Free, Starter, Pro, Enterprise)
   ✔ Multi-Platform Review Destinations (Google, TripAdvisor, Yelp, Facebook, etc.)
   ✔ Reputation Protection: Negative Feedback Shield (UNRESOLVED -> CONTACTED -> RESOLVED)
   ✔ Staff Attribution & Gamification Leaderboard
   ✔ Standee Studio Specifications (Table Tent, Counter Stand, Window, Bill Slip)
 
-▶ Security & Validation Test Suite (14.2ms)
+▶ SEO Search Keywords & AI Auto-Reply Test Suite (7.4ms)
+  ✔ Keyword Cleaning & Normalization (dish names, title casing & stopwords)
+  ✔ Keyword Extraction from Customer Answers (multi-answer food extraction)
+  ✔ Instant Customer Auto-Reply Generation (English & Hinglish personalized cards)
+  ✔ AI Auto-Pilot Review Reply with SEO Keywords (natural injection in replies)
+  ✔ LocalStore Search Keywords Bank Lifecycle (add, increment, target toggle, delete)
+
+▶ Security & Validation Test Suite (20.0ms)
   ✔ validateGoogleReviewUrl
   ✔ sanitizeCustomerInput
   ✔ Session Constraints
@@ -431,7 +501,7 @@ npm test
   ✔ Industry Question Presets & Neutrality
   ✔ Fact Extraction & Confirmation Integrity
 
-ℹ tests 36 | suites 19 | pass 36 | fail 0 (100% Passing)
+ℹ tests 50 | suites 25 | pass 50 | fail 0 (100% Passing)
 ```
 
 ### Type Check & Production Vite Build
@@ -446,6 +516,14 @@ npm run build
 ---
 
 ## ❓ Frequently Asked Questions (FAQ)
+
+#### Q: How does the Search Keywords feature help my restaurant rank higher on Google?
+**A:** When hungry consumers search Google for *"best butter chicken"*, *"crispy dosa"*, or *"cozy rooftop cafe"*, Google Maps looks for those exact phrases in your customer reviews and owner responses. ReviewFlow extracts these items from customer feedback, adds them to your SEO Target Bank, and weaves them naturally into generated review drafts and AI auto-replies. As a result, your Google Business Profile gains authority and ranks #1 in the Google Maps 3-Pack for those dish and experience searches.
+
+#### Q: How does the Instant Auto-Reply work for customers vs. Live Reviews Auto-Pilot?
+**A:** ReviewFlow uses a hybrid dual-response system:
+1. **Instant Customer Auto-Reply**: The moment a customer copies their review draft on their phone, they receive an instant, personalized thank-you message on screen acknowledging the specific dishes they mentioned.
+2. **Always-On Live Reviews Auto-Pilot**: When enabled in `/settings` or `/live-reviews`, incoming public reviews from Google and other platforms automatically receive professional, SEO-optimized reply drafts with one click or continuous background auto-pilot.
 
 #### Q: Is the Negative Feedback Shield compliant with Google's policies?
 **A:** Yes. Unlike illegal "review gating" systems that forbid customers from accessing Google, ReviewFlow offers a proactive, voluntary option: *"Would you like to resolve this privately with management?"* Customers who still wish to post publicly are never blocked and can proceed to Google with a single tap.

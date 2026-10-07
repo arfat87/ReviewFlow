@@ -22,7 +22,8 @@ import {
   Users,
   Globe,
   Code2,
-  CreditCard
+  CreditCard,
+  TrendingUp
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -88,6 +89,7 @@ export const Navbar: React.FC = () => {
   ];
 
   const secondaryNavLinks = [
+    { name: 'SEO & Keywords', path: '/seo-keywords', icon: TrendingUp, desc: 'Google search keywords & ranking' },
     { name: 'Review Platforms', path: '/destinations', icon: Globe, desc: 'TripAdvisor, Yelp, Facebook, etc.' },
     { name: 'Embed Widgets', path: '/widgets', icon: Code2, desc: 'Social proof badges & modals' },
     { name: 'Question Flow', path: '/questions', icon: HelpCircle, desc: 'AI customer prompt flow' },

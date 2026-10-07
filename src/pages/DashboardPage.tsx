@@ -11,11 +11,12 @@ import {
   AlertCircle, 
   Sparkles, 
   ArrowUpRight,
-  MessageSquareText
+  MessageSquareText,
+  Search
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
-  const { currentBusiness, campaigns, questions } = useBusiness();
+  const { currentBusiness, campaigns, questions, searchKeywords, settings } = useBusiness();
 
   if (!currentBusiness) {
     return (
@@ -198,6 +199,67 @@ export const DashboardPage: React.FC = () => {
               ></div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Google Search Keywords & AI Auto-Reply Booster Widget */}
+      <div className="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-white shadow-xl shadow-indigo-100/30 border border-indigo-800/40 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center space-x-3">
+            <div className="w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+              <TrendingUp className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center space-x-2">
+                <h3 className="text-base sm:text-lg font-bold text-white">Google Search Keywords & AI Auto-Reply</h3>
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  {settings?.enableAutoReply ? '⚡ Auto-Pilot Active' : 'SEO Ready'}
+                </span>
+              </div>
+              <p className="text-xs text-indigo-200 mt-0.5 max-w-xl">
+                When people search for these dishes and terms, Google indexes your customer reviews and auto-replies to rank your restaurant at the top.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Link
+              to="/seo-keywords"
+              className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition flex items-center space-x-1.5"
+            >
+              <span>Manage Search Keywords</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              to="/live-reviews"
+              className="bg-white/10 hover:bg-white/20 text-white font-semibold text-xs px-3.5 py-2 rounded-xl transition flex items-center space-x-1.5"
+            >
+              <span>Auto-Reply Inbox</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Live Search Keywords Chips */}
+        <div className="pt-3 border-t border-indigo-800/50 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-indigo-300 font-semibold flex items-center space-x-1 text-[11px]">
+            <Search className="w-3.5 h-3.5 text-amber-400" />
+            <span>Target Search Keywords:</span>
+          </span>
+          {searchKeywords.slice(0, 6).map((kw) => (
+            <span
+              key={kw.id}
+              className="bg-indigo-900/60 hover:bg-indigo-800/60 text-indigo-100 border border-indigo-700/50 px-2.5 py-1 rounded-lg text-xs font-medium flex items-center space-x-1"
+            >
+              <span>#{kw.keyword.replace(/\s+/g, '')}</span>
+              <span className="text-[10px] text-indigo-300">({kw.occurrences})</span>
+            </span>
+          ))}
+          <Link
+            to="/seo-keywords"
+            className="text-[11px] font-bold text-indigo-300 hover:text-white underline ml-1"
+          >
+            + Add more keywords
+          </Link>
         </div>
       </div>
 
