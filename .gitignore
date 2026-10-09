@@ -1,12 +1,15 @@
 # Dependencies
 node_modules/
+web/node_modules/
 .pnp
 .pnp.js
 
 # Production build outputs
 dist/
+web/dist/
 build/
 /build
+app/**/build/
 
 # Environment & local secrets
 .env
@@ -30,4 +33,4 @@ yarn-error.log*
 .externalNativeBuild
 .cxx
 debug.keystore
-
+app/**/.gradle/

@@ -27,7 +27,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         // Make status bar icons dark on light background
+        @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        window.statusBarColor = android.graphics.Color.parseColor("#F7F9FB")
 
         webView = WebView(this).apply {
             settings.apply {
@@ -46,8 +48,24 @@ class MainActivity : AppCompatActivity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val url = request?.url?.toString() ?: return false
+                    
+                    if (url.startsWith("tel:")) {
+                        val intent = Intent(Intent.ACTION_DIAL, Uri.parse(url))
+                        startActivity(intent)
+                        return true
+                    }
+                    if (url.startsWith("mailto:")) {
+                        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse(url))
+                        startActivity(intent)
+                        return true
+                    }
+                    if (url.startsWith("whatsapp:") || url.contains("api.whatsapp.com") || url.contains("wa.me")) {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        startActivity(intent)
+                        return true
+                    }
                     if (url.startsWith("http://") || url.startsWith("https://")) {
-                        if (url.contains("whatsapp.com") || url.contains("wa.me") || url.contains("maps.google") || url.contains("yelp.com") || url.contains("tripadvisor.com")) {
+                        if (url.contains("maps.google") || url.contains("yelp.com") || url.contains("tripadvisor.com")) {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                             startActivity(intent)
                             return true
@@ -62,7 +80,7 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
 
-        // Handle Back button
+        // Handle Back button gracefully
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 webView.evaluateJavascript("window.handleAndroidBack ? window.handleAndroidBack() : false") { result ->
@@ -79,7 +97,7 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        // Load unified Stitch mobile experience
+        // Load unified ReviewFlow mobile experience
         webView.loadUrl("file:///android_asset/index.html")
     }
 
@@ -107,6 +125,34 @@ class MainActivity : AppCompatActivity() {
                 context.startActivity(intent)
             } catch (e: Exception) {
                 shareText("ReviewFlow WhatsApp Invite", message)
+            }
+        }
+
+        @JavascriptInterface
+        fun openWhatsAppWithPhone(phone: String, message: String) {
+            try {
+                val cleanPhone = phone.replace(Regex("[^0-9+]"), "")
+                val uri = if (cleanPhone.isNotEmpty()) {
+                    Uri.parse("https://api.whatsapp.com/send?phone=" + cleanPhone + "&text=" + Uri.encode(message))
+                } else {
+                    Uri.parse("https://api.whatsapp.com/send?text=" + Uri.encode(message))
+                }
+                val intent = Intent(Intent.ACTION_VIEW, uri)
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                openWhatsApp(message)
+            }
+        }
+
+        @JavascriptInterface
+        fun dialPhone(phoneNumber: String) {
+            try {
+                val intent = Intent(Intent.ACTION_DIAL).apply {
+                    data = Uri.parse("tel:" + phoneNumber.replace(Regex("[^0-9+]"), ""))
+                }
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                showToast("Cannot dial: $phoneNumber")
             }
         }
 

@@ -350,98 +350,107 @@ ReviewFlow includes 4 production SQL migrations located in `supabase/migrations/
 
 ```
 ReviewFlow/
-├── index.html                                 # Root HTML with Google Fonts Plus Jakarta Sans
-├── package.json                               # Dependencies & scripts
-├── vite.config.ts                             # Vite build configuration with manual chunk splitting
-├── tsconfig.json                              # Strict TypeScript configuration
-├── tailwind.config.js                         # Tailwind theme & design tokens
-├── README.md                                  # Complete product & architecture documentation
-├── src/
-│   ├── main.tsx                               # React DOM root entry point
-│   ├── App.tsx                                # Central routing, layout wrapper & toast provider
-│   ├── index.css                              # Plus Jakarta Sans typography & global CSS rules
-│   ├── types/
-│   │   └── index.ts                           # Comprehensive TypeScript domain models & types
-│   ├── context/
-│   │   ├── AuthContext.tsx                    # Supabase Auth & Google OAuth provider
-│   │   ├── BusinessContext.tsx                # Master multi-location business & SaaS state
-│   │   └── NotificationContext.tsx            # Global toast notification system
-│   ├── lib/
-│   │   ├── googleBusiness.ts                  # Google OAuth state CSRF, API adapters & categories
-│   │   ├── supabase.ts                        # Supabase client & local mock storage fallback
-│   │   ├── gemini.ts                          # AI review synthesis edge client
-│   │   ├── seoKeywords.ts                     # Search keyword extraction, normalization & auto-reply synthesizer
-│   │   └── validation.ts                      # URL validator, input sanitizer & UUID helpers
-│   ├── data/
-│   │   └── questionPresets.ts                 # 8 neutral industry question presets
-│   ├── components/
-│   │   ├── Navbar.tsx                         # Header with location switcher, badges & dropdowns
-│   │   ├── Footer.tsx                         # Semantic accessible footer
-│   │   ├── ProtectedRoute.tsx                 # Route guard for owner dashboard pages
-│   │   ├── ErrorBoundary.tsx                  # React error boundary
-│   │   ├── QrCodeCard.tsx                     # Standee card with SVG download & print
-│   │   └── ConfigurationErrorScreen.tsx       # Production missing-config guidance
-│   ├── features/
-│   │   ├── private-feedback/
-│   │   │   └── PrivateFeedbackInbox.tsx       # Negative feedback interception & WhatsApp resolver
-│   │   ├── destinations/
-│   │   │   └── DestinationsPage.tsx           # Multi-platform review destinations manager
-│   │   ├── billing/
-│   │   │   └── BillingPage.tsx                # 4-tier SaaS pricing cards & quota tracking
-│   │   ├── omnichannel/
-│   │   │   └── InvitePage.tsx                 # WhatsApp, SMS, Email & CSV review invites
-│   │   ├── staff/
-│   │   │   └── StaffPage.tsx                  # Staff attribution directory & gamified leaderboard
-│   │   ├── reviews-manager/
-│   │   │   └── LiveReviewsPage.tsx            # Live reviews monitoring & Always-On AI Auto-Pilot
-│   │   ├── seo/
-│   │   │   └── SeoKeywordsPage.tsx            # Search keyword bank, target toggles & Google SERP simulator
-│   │   ├── widgets/
-│   │   │   └── EmbedWidgetPage.tsx            # Social proof embed widgets (badge, modal, banner)
-│   │   └── qr-studio/
-│   │       └── StandeeStudioModal.tsx         # Print-ready Standee Studio (Table Tent, Acrylic, etc.)
-│   └── pages/
-│       ├── LandingPage.tsx                    # Public marketing homepage
-│       ├── AuthPage.tsx                       # Login & signup
-│       ├── GoogleOAuthCallbackPage.tsx        # Google OAuth callback & CSRF verification
-│       ├── OnboardingPage.tsx                 # 5-step Google location discovery wizard
-│       ├── DashboardPage.tsx                  # Multi-location owner metrics overview
-│       ├── QrStudioPage.tsx                   # QR Campaign generator & Standee trigger
-│       ├── QuestionBuilderPage.tsx            # Custom question prompt editor
-│       ├── ReviewsPage.tsx                    # Historical customer review drafts
-│       ├── AnalyticsPage.tsx                  # 7-stage conversion funnel analytics
-│       ├── SettingsPage.tsx                   # Business profile & brand customization
-│       └── CustomerReviewPage.tsx             # 4-stage mobile customer review flow with instant auto-reply
+├── web/                                       # SaaS Web Application (React 19 + TypeScript + Vite + Tailwind)
+│   ├── index.html                             # Root HTML with Google Fonts Plus Jakarta Sans
+│   ├── package.json                           # Dependencies & scripts
+│   ├── vite.config.ts                         # Vite build configuration with manual chunk splitting
+│   ├── tsconfig.json                          # Strict TypeScript configuration
+│   ├── tailwind.config.js                     # Tailwind theme & design tokens
+│   ├── src/
+│   │   ├── main.tsx                           # React DOM root entry point
+│   │   ├── App.tsx                            # Central routing, layout wrapper & toast provider
+│   │   ├── index.css                          # Plus Jakarta Sans typography & global CSS rules
+│   │   ├── types/
+│   │   │   └── index.ts                       # Comprehensive TypeScript domain models & types
+│   │   ├── context/
+│   │   │   ├── AuthContext.tsx                # Supabase Auth & Google OAuth provider
+│   │   │   ├── BusinessContext.tsx            # Master multi-location business & SaaS state
+│   │   │   └── NotificationContext.tsx        # Global toast notification system
+│   │   ├── lib/
+│   │   │   ├── googleBusiness.ts              # Google OAuth state CSRF, API adapters & categories
+│   │   │   ├── supabase.ts                    # Supabase client & local mock storage fallback
+│   │   │   ├── gemini.ts                      # AI review synthesis edge client
+│   │   │   ├── seoKeywords.ts                 # Search keyword extraction, normalization & auto-reply synthesizer
+│   │   │   └── validation.ts                  # URL validator, input sanitizer & UUID helpers
+│   │   ├── data/
+│   │   │   └── questionPresets.ts             # 8 neutral industry question presets
+│   │   ├── components/
+│   │   │   ├── Navbar.tsx                     # Header with location switcher, badges & dropdowns
+│   │   │   ├── Footer.tsx                     # Semantic accessible footer
+│   │   │   ├── ProtectedRoute.tsx             # Route guard for owner dashboard pages
+│   │   │   ├── ErrorBoundary.tsx              # React error boundary
+│   │   │   ├── QrCodeCard.tsx                 # Standee card with SVG download & print
+│   │   │   └── ConfigurationErrorScreen.tsx   # Production missing-config guidance
+│   │   ├── features/
+│   │   │   ├── private-feedback/
+│   │   │   │   └── PrivateFeedbackInbox.tsx   # Negative feedback interception & WhatsApp resolver
+│   │   │   ├── destinations/
+│   │   │   │   └── DestinationsPage.tsx       # Multi-platform review destinations manager
+│   │   │   ├── billing/
+│   │   │   │   └── BillingPage.tsx            # 4-tier SaaS pricing cards & quota tracking
+│   │   │   ├── omnichannel/
+│   │   │   │   └── InvitePage.tsx             # WhatsApp, SMS, Email & CSV review invites
+│   │   │   ├── staff/
+│   │   │   │   └── StaffPage.tsx              # Staff attribution directory & gamified leaderboard
+│   │   │   ├── reviews-manager/
+│   │   │   │   └── LiveReviewsPage.tsx        # Live reviews monitoring & Always-On AI Auto-Pilot
+│   │   │   ├── seo/
+│   │   │   │   └── SeoKeywordsPage.tsx        # Search keyword bank, target toggles & Google SERP simulator
+│   │   │   ├── widgets/
+│   │   │   │   └── EmbedWidgetPage.tsx        # Social proof embed widgets (badge, modal, banner)
+│   │   │   └── qr-studio/
+│   │   │       └── StandeeStudioModal.tsx     # Print-ready Standee Studio (Table Tent, Acrylic, etc.)
+│   │   └── pages/
+│   │       ├── LandingPage.tsx                # Public marketing homepage
+│   │       ├── AuthPage.tsx                   # Login & signup
+│   │       ├── GoogleOAuthCallbackPage.tsx    # Google OAuth callback & CSRF verification
+│   │       ├── OnboardingPage.tsx             # 5-step Google location discovery wizard
+│   │       ├── DashboardPage.tsx              # Multi-location owner metrics overview
+│   │       ├── QrStudioPage.tsx               # QR Campaign generator & Standee trigger
+│   │       ├── QuestionBuilderPage.tsx        # Custom question prompt editor
+│   │       ├── ReviewsPage.tsx                # Historical customer review drafts
+│   │       ├── AnalyticsPage.tsx              # 7-stage conversion funnel analytics
+│   │       ├── SettingsPage.tsx               # Business profile & brand customization
+│   │       └── CustomerReviewPage.tsx         # 4-stage mobile customer review flow with instant auto-reply
+│   └── tests/
+│       ├── google-business.test.ts            # OAuth state, Place ID & category mapper tests
+│       ├── validation.test.ts                 # URL security, sanitization & presets tests
+│       ├── saas-features.test.ts              # SaaS tiers, deflection shield, staff & print tests
+│       └── seo-autoreply.test.ts              # Keyword extraction, normalization, instant replies & auto-pilot tests
+├── app/                                       # Native Android Mobile Application
+│   ├── app/
+│   │   ├── src/main/
+│   │   │   ├── java/com/reviewflow/app/
+│   │   │   │   └── MainActivity.kt            # AndroidBridge, native intent routing & WebView
+│   │   │   └── assets/
+│   │   │       └── index.html                 # Complete mobile client app (Shield, AI Auto-Pilot, Standee QR)
+│   │   └── build.gradle.kts                   # Gradle app build script (Target & Compile SDK 34)
+│   ├── stitch_screens/                        # Stitch design system reference screens & HTML
+│   └── build.gradle.kts                       # Root Gradle project build script
 ├── supabase/
-│   ├── migrations/
-│   │   ├── 20260928000001_security_hardening_audit.sql
-│   │   ├── 20260928000002_fix_rls_recursion.sql
-│   │   ├── 20260928000003_google_business_profile.sql
-│   │   └── 20261006000004_pro_saas_expansion.sql
-│   └── functions/
-│       ├── generate-review/                   # Gemini 2.5 Flash review synthesis Edge Function
-│       └── google-business/                   # Google My Business API Edge Function
-├── tests/
-│   ├── google-business.test.ts                # OAuth state, Place ID & category mapper tests
-│   ├── validation.test.ts                     # URL security, sanitization & presets tests
-│   ├── saas-features.test.ts                  # SaaS tiers, deflection shield, staff & print tests
-│   └── seo-autoreply.test.ts                  # Keyword extraction, normalization, instant replies & auto-pilot tests
-└── android-legacy/                            # Native Android Kotlin companion project
+│   ├── migrations/                            # PostgreSQL migrations & RLS policies
+│   └── functions/                             # Gemini & Google Business Edge Functions
+├── PROJECT_DOCUMENTATION.md                   # Full technical & feature documentation
+└── README.md                                  # Complete product & architecture overview
 ```
 
 ---
 
 ## 🚀 Quickstart & Development Server
 
-### 1. Prerequisites
-- **Node.js**: v20 or v22+ (tested on Node v24)
-- **npm**: v10+
-
-### 2. Installation
+### 1. Web Application (`web/`)
 ```bash
-git clone https://github.com/arfat87/ReviewFlow.git
-cd ReviewFlow
+cd web
 npm install
+npm run dev
+npm test
+npm run build
+```
+
+### 2. Android Mobile Application (`app/`)
+```bash
+cd app
+./gradlew.bat assembleDebug
 ```
 
 ### 3. Environment Setup (Optional for Local Dev)
