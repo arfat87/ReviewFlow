@@ -1,0 +1,28 @@
+{
+  "id": 1791542247389,
+  "jsonrpc": "2.0",
+  "result": {
+    "content": [
+      {
+        "text": "{\"name\":\"projects/15227433803190571090/screens/b7b12a50ffdb454da526032562866735\",\"title\":\"Live Reviews & AI\",\"screenshot\":{\"name\":\"projects/15227433803190571090/screens/b7b12a50ffdb454da526032562866735/fileEntries/screenshot\",\"downloadUrl\":\"https://lh3.googleusercontent.com/aida/AEtjO1VPVg51vlP0o6uxdgIBZ8LOzOkNKnhmnHmiyu31ugohvbX2exCB-ouQgKOZUyeH4XoKWeHOmq-oZDzAAYnswu0O4GUl87QZIFNJYDWeTBbS14aHKr5LTgCV-YWVCEwzmhYWgaGjq4QRFyk0eqvPd81iJIT7giyRs0LJAlQUPTJ3eIHHBAaPQQ137fcaw6mMeJVUjn6EzFLavDeMWcTw1Y1iFB0obY8jzbjvawX2PlIkNBXQomsQTwPN4P06\"},\"htmlCode\":{\"name\":\"projects/15227433803190571090/screens/b7b12a50ffdb454da526032562866735/fileEntries/html\",\"downloadUrl\":\"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZDY1YTc4YjJiYWIwNzc5ODM4Y2FmMmQ4MDAxEgsSBxCql_i99gQYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTIyNzQzMzgwMzE5MDU3MTA5MA&filename=&opi=89354086\",\"mimeType\":\"text/html\"},\"width\":\"780\",\"height\":\"5372\",\"deviceType\":\"MOBILE\"}",
+        "type": "text"
+      }
+    ],
+    "structuredContent": {
+      "deviceType": "MOBILE",
+      "height": "5372",
+      "htmlCode": {
+        "downloadUrl": "https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzAwMDY1ZDY1YTc4YjJiYWIwNzc5ODM4Y2FmMmQ4MDAxEgsSBxCql_i99gQYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTIyNzQzMzgwMzE5MDU3MTA5MA&filename=&opi=89354086",
+        "mimeType": "text/html",
+        "name": "projects/15227433803190571090/screens/b7b12a50ffdb454da526032562866735/fileEntries/html"
+      },
+      "name": "projects/15227433803190571090/screens/b7b12a50ffdb454da526032562866735",
+      "screenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/AEtjO1VPVg51vlP0o6uxdgIBZ8LOzOkNKnhmnHmiyu31ugohvbX2exCB-ouQgKOZUyeH4XoKWeHOmq-oZDzAAYnswu0O4GUl87QZIFNJYDWeTBbS14aHKr5LTgCV-YWVCEwzmhYWgaGjq4QRFyk0eqvPd81iJIT7giyRs0LJAlQUPTJ3eIHHBAaPQQ137fcaw6mMeJVUjn6EzFLavDeMWcTw1Y1iFB0obY8jzbjvawX2PlIkNBXQomsQTwPN4P06",
+        "name": "projects/15227433803190571090/screens/b7b12a50ffdb454da526032562866735/fileEntries/screenshot"
+      },
+      "title": "Live Reviews & AI",
+      "width": "780"
+    }
+  }
+}

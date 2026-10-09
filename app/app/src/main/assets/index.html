@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <title>ReviewFlow Mobile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#191c1e",
+            secondary: "#006c4a",
+            "secondary-container": "#82f5c1",
+            surface: "#f7f9fb",
+            "surface-container": "#eceef0",
+            "surface-container-low": "#f2f4f6",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#191c1e",
+            "on-surface-variant": "#45464d",
+            outline: "#76777d",
+            "outline-variant": "#e0e3e5",
+            error: "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a"
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { display: none; }
+    .tab-content { display: none; }
+    .tab-content.active { display: flex; }
+    .glass-nav {
+      background: rgba(247, 249, 251, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col relative select-none">
+
+  <!-- Fixed Top Header -->
+  <header class="fixed top-0 inset-x-0 z-50 glass-nav border-b border-outline-variant/60">
+    <div class="h-16 px-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-secondary text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+          RF
+        </div>
+        <div class="flex flex-col">
+          <span class="text-[10px] uppercase tracking-wider font-semibold text-on-surface-variant">Location</span>
+          <span class="text-xs text-on-surface font-semibold flex items-center gap-1 cursor-pointer">
+            Downtown SF <span class="material-symbols-outlined text-[16px] text-secondary">expand_more</span>
+          </span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="triggerToast('Notifications checked')" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant bg-surface-container border border-outline-variant hover:bg-outline-variant transition-all relative">
+          <span class="material-symbols-outlined text-[18px]">notifications</span>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary"></span>
+        </button>
+        <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-white text-[16px]">person</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Content Area -->
+  <main class="flex-1 w-full pt-16 pb-24 overflow-y-auto">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <div id="tab-dashboard" class="tab-content active flex-col px-4 pt-4 gap-4 animate-fade">
+      
+      <!-- Urgent Grievance Shield Alert Banner -->
+      <div class="flex flex-col gap-3 bg-[#fff8f6] p-4 rounded-2xl border border-error-container shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-error-container text-error flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">shield_locked</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-bold text-on-surface">Grievance Shield Active</h2>
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span>
+                </span>
+              </div>
+              <p class="text-[11px] text-on-surface-variant">2 pending private reviews need resolution</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-error-container text-error text-[10px] font-bold uppercase tracking-wider">Urgent</span>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-error-container/60">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center text-[10px] font-bold">SJ</div>
+            <span class="text-xs font-medium text-on-surface truncate max-w-[170px]">Sarah J. • 2★ Wait Time</span>
+          </div>
+          <button onclick="switchTab('inbox')" class="px-3 py-1.5 rounded-lg bg-error text-white text-xs font-semibold hover:opacity-90 flex items-center gap-1 shadow-sm">
+            Resolve <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Actions Grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="switchTab('counter-qr')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-outline-variant shadow-sm hover:border-secondary/50 transition-all text-left">
+          <div class="w-10 h-10 rounded-xl bg-surface-container text-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs font-bold text-on-surface truncate">Counter QR</span>
+            <span class="text-[11px] text-on-surface-variant truncate">Display standee</span>
+          </div>
+        </button>
+        <button onclick="triggerWhatsAppInvite()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-outline-variant shadow-sm hover:border-secondary/50 transition-all text-left">
+          <div class="w-10 h-10 rounded-xl bg-surface-container text-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">chat</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs font-bold text-on-surface truncate">WhatsApp Invite</span>
+            <span class="text-[11px] text-on-surface-variant truncate">Dispatch link</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Metrics Summary Cards Grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col p-4 rounded-2xl bg-white border border-outline-variant shadow-sm gap-2">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-[10px] uppercase tracking-wider font-semibold">Average Rating</span>
+            <div class="w-6 h-6 rounded-md bg-surface-container flex items-center justify-center text-secondary">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-extrabold text-on-surface">4.8</span>
+            <span class="text-xs text-secondary font-semibold">+0.3 mo</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col p-4 rounded-2xl bg-white border border-outline-variant shadow-sm gap-2">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="text-[10px] uppercase tracking-wider font-semibold">Weekly Reviews</span>
+            <div class="w-6 h-6 rounded-md bg-surface-container flex items-center justify-center text-secondary">
+              <span class="material-symbols-outlined text-[14px]">trending_up</span>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-extrabold text-on-surface">142</span>
+            <span class="text-xs text-secondary font-semibold">+18%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Live Activity Header -->
+      <div class="flex items-center justify-between pt-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Live Customer Activity</h3>
+        <button onclick="switchTab('reviews')" class="text-xs text-secondary font-semibold flex items-center gap-0.5">
+          View All <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+        </button>
+      </div>
+
+      <!-- Review Card 1 -->
+      <div class="flex flex-col p-4 rounded-2xl bg-white border border-outline-variant shadow-sm gap-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-secondary-container/40 text-secondary flex items-center justify-center font-bold text-xs">
+              JD
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-on-surface">James Dalton</h4>
+              <span class="text-[10px] text-on-surface-variant">2 hours ago • Google Maps</span>
+            </div>
+          </div>
+          <div class="flex items-center text-amber-500">
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          </div>
+        </div>
+        <p class="text-xs text-on-surface-variant leading-relaxed italic">"Absolute masterclass in customer service! The espresso was brilliant and the staff made my morning seamless."</p>
+        <div class="flex items-center justify-between pt-2 border-t border-outline-variant/60">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container/30 text-secondary text-[10px] font-semibold">
+            <span class="material-symbols-outlined text-[12px]">sentiment_very_satisfied</span> Positive
+          </span>
+          <button onclick="openAiReplyModal('James Dalton', 'Google Maps', 'Absolute masterclass in customer service! The espresso was brilliant...')" class="px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant text-[11px] text-on-surface font-medium flex items-center gap-1 hover:bg-secondary/10">
+            AI Reply <span class="material-symbols-outlined text-[13px] text-secondary">auto_awesome</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== TAB 2: INBOX (REPUTATION SHIELD) ==================== -->
+    <div id="tab-inbox" class="tab-content flex-col px-4 pt-4 gap-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-on-surface tracking-tight">Reputation Shield</h2>
+          <p class="text-xs text-on-surface-variant">Private feedback intercepted before Google</p>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-secondary-container/40 text-secondary text-xs font-bold border border-secondary/20">
+          Shield Active
+        </span>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white border border-outline-variant p-3 rounded-2xl flex flex-col items-center justify-center text-center shadow-sm">
+          <span class="text-secondary text-lg font-bold">12</span>
+          <span class="text-[10px] text-on-surface-variant">Intercepted</span>
+        </div>
+        <div class="bg-white border border-outline-variant p-3 rounded-2xl flex flex-col items-center justify-center text-center shadow-sm">
+          <span class="text-on-surface text-lg font-bold">85%</span>
+          <span class="text-[10px] text-on-surface-variant">Saved</span>
+        </div>
+        <div class="bg-white border border-outline-variant p-3 rounded-2xl flex flex-col items-center justify-center text-center shadow-sm">
+          <span class="text-on-surface text-lg font-bold">14m</span>
+          <span class="text-[10px] text-on-surface-variant">Avg Reply</span>
+        </div>
+      </div>
+
+      <!-- Grievance Card 1: Urgent -->
+      <div onclick="openGrievanceModal('Marcus Vance', '1 Star • Google Intercept', 'Customer waited 45 minutes for a cold entree during peak rush. Demanded manager.', '12 mins ago', 'UNRESOLVED')" class="bg-white border border-outline-variant p-4 rounded-2xl cursor-pointer hover:border-error/40 transition-all relative overflow-hidden shadow-sm">
+        <div class="absolute left-0 top-0 bottom-0 w-1 bg-error"></div>
+        <div class="flex items-start justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-xs font-bold">MV</div>
+            <div>
+              <h3 class="text-xs font-bold text-on-surface">Marcus Vance</h3>
+              <span class="text-[10px] text-on-surface-variant">12 mins ago</span>
+            </div>
+          </div>
+          <span class="bg-error-container text-on-error-container px-2 py-0.5 rounded-full text-[10px] font-bold">UNRESOLVED</span>
+        </div>
+        <div class="flex items-center gap-1 mb-2 text-error">
+          <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          <span class="material-symbols-outlined text-[15px]">star</span>
+          <span class="material-symbols-outlined text-[15px]">star</span>
+          <span class="material-symbols-outlined text-[15px]">star</span>
+          <span class="material-symbols-outlined text-[15px]">star</span>
+          <span class="text-[11px] text-on-surface-variant ml-2 font-medium">Google Intercept</span>
+        </div>
+        <p class="text-xs text-on-surface-variant line-clamp-2 mb-3">Customer waited 45 minutes for a cold entree during peak rush. Demanded manager and left abruptly.</p>
+        <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+          <span class="text-xs text-secondary flex items-center gap-1 font-semibold">
+            <span class="material-symbols-outlined text-[14px]">bolt</span> Quick WhatsApp Action
+          </span>
+          <span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+        </div>
+      </div>
+
+      <!-- Grievance Card 2: Contacted -->
+      <div onclick="openGrievanceModal('Sarah Jenkins', '2 Stars • Yelp Intercept', 'Found hair in artisan salad. Waiter was apologetic but bill was not discounted.', '1 hour ago', 'CONTACTED')" class="bg-white border border-outline-variant p-4 rounded-2xl cursor-pointer hover:border-amber-400 transition-all relative overflow-hidden shadow-sm">
+        <div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-500"></div>
+        <div class="flex items-start justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-xs font-bold">SJ</div>
+            <div>
+              <h3 class="text-xs font-bold text-on-surface">Sarah Jenkins</h3>
+              <span class="text-[10px] text-on-surface-variant">1 hour ago</span>
+            </div>
+          </div>
+          <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full text-[10px] font-bold">CONTACTED</span>
+        </div>
+        <div class="flex items-center gap-1 mb-2 text-amber-500">
+          <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          <span class="material-symbols-outlined text-[15px]">star</span>
+          <span class="material-symbols-outlined text-[15px]">star</span>
+          <span class="material-symbols-outlined text-[15px]">star</span>
+          <span class="text-[11px] text-on-surface-variant ml-2 font-medium">Yelp Intercept</span>
+        </div>
+        <p class="text-xs text-on-surface-variant line-clamp-2 mb-3">Found hair in artisan salad. Waiter was apologetic but bill was not discounted.</p>
+        <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+          <span class="text-xs text-secondary flex items-center gap-1 font-semibold">
+            <span class="material-symbols-outlined text-[14px]">chat</span> Chat Ongoing
+          </span>
+          <span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: REVIEWS (LIVE REVIEWS & AI) ==================== -->
+    <div id="tab-reviews" class="tab-content flex-col px-4 pt-4 gap-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-outline-variant shadow-sm">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span>
+          </span>
+          <span class="text-xs font-bold text-on-surface uppercase tracking-wider">AI Auto-Pilot Live</span>
+        </div>
+        <div class="flex items-center gap-1 text-secondary text-xs font-semibold">
+          <span class="material-symbols-outlined text-[16px]">bolt</span> 98.4% Auto-Reply Rate
+        </div>
+      </div>
+
+      <!-- Review Card 1 -->
+      <div class="flex flex-col p-4 rounded-2xl bg-white border border-outline-variant shadow-sm gap-3">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center font-bold text-secondary text-sm">
+              SJ
+            </div>
+            <div>
+              <h4 class="text-xs font-bold text-on-surface flex items-center gap-1">
+                Sarah Jenkins <span class="material-symbols-outlined text-secondary text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+              </h4>
+              <span class="text-[10px] text-on-surface-variant">2 minutes ago • Downtown SF</span>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface text-[10px] font-semibold border border-outline-variant">
+            Google
+          </span>
+        </div>
+
+        <div class="flex text-amber-500">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+        </div>
+
+        <p class="text-xs text-on-surface-variant leading-relaxed">
+          "The truffle risotto was out of this world! Chef came by our table to say hello. Exceptional wine pairing recommendations from our server. 10/10."
+        </p>
+
+        <!-- AI Reply Preview Box -->
+        <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant/60 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[11px] font-bold text-secondary">
+            <span class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">auto_awesome</span> Gemini AI Drafted Reply
+            </span>
+            <span class="text-[10px] text-on-surface-variant font-normal">Ready to send</span>
+          </div>
+          <p class="text-[11px] text-on-surface italic">
+            "Thank you Sarah! We are thrilled you enjoyed the truffle risotto and wine pairings. Looking forward to welcoming you back soon!"
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button onclick="triggerToast('Reply edited')" class="px-3 py-1.5 rounded-lg bg-surface-container text-xs font-semibold text-on-surface hover:bg-outline-variant">
+            Edit
+          </button>
+          <button onclick="triggerToast('AI Reply approved & posted to Google!')" class="px-3 py-1.5 rounded-lg bg-secondary text-white text-xs font-semibold flex items-center gap-1 shadow-sm">
+            Approve & Send <span class="material-symbols-outlined text-[14px]">send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: STANDEE & COUNTER QR ==================== -->
+    <div id="tab-counter-qr" class="tab-content flex-col px-4 pt-4 gap-4 animate-fade">
+      <div class="flex items-center justify-between bg-white p-3 rounded-2xl border border-outline-variant shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
+          <span class="text-xs font-bold text-on-surface uppercase tracking-wider">Counter Mode Active</span>
+        </div>
+        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-semibold">Live Sync</span>
+      </div>
+
+      <!-- Attributed Staff Card -->
+      <div class="flex items-center justify-between bg-surface-container-low p-3 rounded-2xl border border-outline-variant">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm">M</div>
+          <div class="flex flex-col">
+            <span class="text-[10px] text-on-surface-variant uppercase font-semibold">Attributed Staff</span>
+            <span class="text-xs font-bold text-on-surface">Marco (Table 4)</span>
+          </div>
+        </div>
+        <button onclick="triggerToast('Staff switcher: Marco selected')" class="px-3 py-1 rounded-lg bg-white border border-outline-variant text-xs font-semibold text-on-surface shadow-sm">
+          Switch
+        </button>
+      </div>
+
+      <!-- Big Standee Card -->
+      <div class="flex flex-col items-center justify-center p-6 bg-white rounded-3xl border border-outline-variant shadow-sm text-center gap-3">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Tabletop Standee Display</span>
+        <h2 class="text-xl font-extrabold text-on-surface tracking-tight">Scan to Rate Us</h2>
+        <p class="text-xs text-on-surface-variant max-w-[240px]">Point your camera to leave a 5-star Google review instantly</p>
+        
+        <!-- Big QR Box -->
+        <div class="p-4 bg-surface-container-low rounded-2xl border border-outline-variant shadow-inner flex flex-col items-center gap-2">
+          <span class="material-symbols-outlined text-[80px] text-primary" style="font-variation-settings: 'FILL' 1;">qr_code_2</span>
+          <span class="text-xs font-bold text-on-surface">reviewflow.me/downtown</span>
+          <span class="text-[10px] text-secondary font-semibold bg-secondary/10 px-2.5 py-0.5 rounded-full">Instant 5-Star Funnel</span>
+        </div>
+
+        <!-- NFC Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant text-xs mt-1">
+          <span class="material-symbols-outlined text-primary text-[16px]">contactless</span>
+          <span class="text-on-surface text-[11px] font-medium">Tap phone on standee for NFC open</span>
+        </div>
+      </div>
+
+      <!-- Scans Counter Grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col p-3.5 bg-white rounded-2xl border border-outline-variant shadow-sm">
+          <span class="text-[10px] uppercase font-semibold text-on-surface-variant mb-1">Scans Today</span>
+          <div class="flex items-baseline gap-2">
+            <span class="text-xl font-extrabold text-on-surface">42</span>
+            <span class="text-[11px] text-secondary font-semibold">+12%</span>
+          </div>
+        </div>
+        <div class="flex flex-col p-3.5 bg-white rounded-2xl border border-outline-variant shadow-sm">
+          <span class="text-[10px] uppercase font-semibold text-on-surface-variant mb-1">Reviews Submitted</span>
+          <div class="flex items-baseline gap-2">
+            <span class="text-xl font-extrabold text-on-surface">28</span>
+            <span class="text-[11px] text-secondary font-semibold">66% conv.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Share Triggers -->
+      <div class="flex flex-col gap-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Quick Send Review Link</h3>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="triggerWhatsAppInvite()" class="flex flex-col items-center justify-center p-3 bg-white rounded-2xl border border-outline-variant shadow-sm hover:bg-surface-container transition-all">
+            <span class="material-symbols-outlined text-secondary text-[22px] mb-1">chat</span>
+            <span class="text-xs font-semibold">WhatsApp</span>
+          </button>
+          <button onclick="triggerSmsInvite()" class="flex flex-col items-center justify-center p-3 bg-white rounded-2xl border border-outline-variant shadow-sm hover:bg-surface-container transition-all">
+            <span class="material-symbols-outlined text-primary text-[22px] mb-1">sms</span>
+            <span class="text-xs font-semibold">SMS Link</span>
+          </button>
+          <button onclick="copyReviewLink()" class="flex flex-col items-center justify-center p-3 bg-white rounded-2xl border border-outline-variant shadow-sm hover:bg-surface-container transition-all">
+            <span class="material-symbols-outlined text-on-surface-variant text-[22px] mb-1">link</span>
+            <span class="text-xs font-semibold">Copy Link</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Grievance Resolution Modal -->
+  <div id="grievance-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl animate-slide-up">
+      <div class="flex items-start justify-between">
+        <div>
+          <span id="modal-tag" class="text-[10px] font-bold text-error uppercase tracking-wider">UNRESOLVED GRIEVANCE</span>
+          <h3 id="modal-name" class="text-base font-bold text-on-surface">Customer Name</h3>
+        </div>
+        <button onclick="closeGrievanceModal()" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="bg-surface-container-low p-3.5 rounded-2xl border border-outline-variant text-xs text-on-surface-variant" id="modal-complaint">
+        Complaint details...
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <button onclick="resolveViaWhatsApp()" class="w-full py-3 rounded-2xl bg-secondary text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm hover:opacity-95">
+          <span class="material-symbols-outlined text-[16px]">chat</span> Chat Privately on WhatsApp
+        </button>
+        <button onclick="markResolved()" class="w-full py-2.5 rounded-2xl bg-surface-container border border-outline-variant text-xs font-semibold text-on-surface hover:bg-outline-variant">
+          Mark as Resolved
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar (Matching Stitch Design) -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 glass-nav border-t border-outline-variant/60">
+    <div class="flex justify-around items-center h-16 px-2">
+      <button onclick="switchTab('dashboard')" id="nav-btn-dashboard" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl transition-all text-secondary bg-secondary-container/30 font-semibold">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+        <span class="text-[10px]">Dashboard</span>
+      </button>
+      <button onclick="switchTab('inbox')" id="nav-btn-inbox" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
+        <span class="material-symbols-outlined text-[20px]">shield</span>
+        <span class="text-[10px]">Inbox</span>
+      </button>
+      <button onclick="switchTab('reviews')" id="nav-btn-reviews" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
+        <span class="material-symbols-outlined text-[20px]">star</span>
+        <span class="text-[10px]">Reviews</span>
+      </button>
+      <button onclick="switchTab('counter-qr')" id="nav-btn-counter-qr" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
+        <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+        <span class="text-[10px]">Standee</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    let activeTabId = 'dashboard';
+    const tabList = ['dashboard', 'inbox', 'reviews', 'counter-qr'];
+
+    function switchTab(targetId) {
+      activeTabId = targetId;
+      tabList.forEach(id => {
+        const content = document.getElementById('tab-' + id);
+        const btn = document.getElementById('nav-btn-' + id);
+        if (id === targetId) {
+          content.classList.add('active');
+          btn.className = "flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl transition-all text-secondary bg-secondary-container/30 font-semibold";
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.style.fontVariationSettings = "'FILL' 1";
+        } else {
+          content.classList.remove('active');
+          btn.className = "flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all";
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.style.fontVariationSettings = "'FILL' 0";
+        }
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function triggerToast(message) {
+      if (window.AndroidBridge && window.AndroidBridge.showToast) {
+        window.AndroidBridge.showToast(message);
+      } else {
+        alert(message);
+      }
+    }
+
+    function triggerWhatsAppInvite() {
+      const text = "Hi! We'd love your quick feedback on your recent visit to Downtown SF: https://reviewflow.me/downtown";
+      if (window.AndroidBridge && window.AndroidBridge.openWhatsApp) {
+        window.AndroidBridge.openWhatsApp(text);
+      } else {
+        window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text), "_blank");
+      }
+    }
+
+    function triggerSmsInvite() {
+      const text = "Hi! Please rate your experience at ReviewFlow Downtown: https://reviewflow.me/downtown";
+      if (window.AndroidBridge && window.AndroidBridge.shareText) {
+        window.AndroidBridge.shareText("Send SMS Review Link", text);
+      } else {
+        triggerToast("SMS Link: " + text);
+      }
+    }
+
+    function copyReviewLink() {
+      const link = "https://reviewflow.me/downtown";
+      if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) {
+        window.AndroidBridge.copyToClipboard("Review URL", link);
+      } else {
+        navigator.clipboard.writeText(link);
+        triggerToast("Review URL copied to clipboard!");
+      }
+    }
+
+    function openGrievanceModal(name, tag, complaint, time, status) {
+      document.getElementById('modal-name').innerText = name;
+      document.getElementById('modal-tag').innerText = tag;
+      document.getElementById('modal-complaint').innerText = complaint;
+      const modal = document.getElementById('grievance-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGrievanceModal() {
+      const modal = document.getElementById('grievance-modal');
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+    }
+
+    function resolveViaWhatsApp() {
+      const name = document.getElementById('modal-name').innerText;
+      const msg = "Hi " + name + ", this is the manager from ReviewFlow Downtown SF. We saw your feedback and wanted to personally apologize and make it right for you.";
+      closeGrievanceModal();
+      if (window.AndroidBridge && window.AndroidBridge.openWhatsApp) {
+        window.AndroidBridge.openWhatsApp(msg);
+      } else {
+        window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
+      }
+    }
+
+    function markResolved() {
+      closeGrievanceModal();
+      triggerToast("Grievance marked as resolved!");
+    }
+
+    function openAiReplyModal(author, platform, reviewText) {
+      triggerToast("Opening AI Auto-Pilot composer for " + author);
+      switchTab('reviews');
+    }
+
+    // Android Hardware Back button hook
+    window.handleAndroidBack = function() {
+      const modal = document.getElementById('grievance-modal');
+      if (!modal.classList.contains('hidden')) {
+        closeGrievanceModal();
+        return true;
+      }
+      if (activeTabId !== 'dashboard') {
+        switchTab('dashboard');
+        return true;
+      }
+      return false; // let Android minimize app
+    };
+  </script>
+</body>
+</html>
