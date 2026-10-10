@@ -24,7 +24,9 @@ export const EmbedWidgetPage: React.FC = () => {
     );
   }
 
-  const reviewUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://reviewflow.app'}/review/${currentBusiness.slug}`;
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://reviewflow.app';
+  const reviewUrl = `${origin}/review/${currentBusiness.slug}`;
+  const embedUrl = `${origin}/embed/${currentBusiness.slug}?theme=${theme}`;
 
   const getEmbedCode = () => {
     if (widgetType === 'FLOATING_BADGE') {
@@ -40,13 +42,13 @@ export const EmbedWidgetPage: React.FC = () => {
     }
 
     if (widgetType === 'CAROUSEL') {
-      return `<!-- ReviewFlow Review Carousel Widget -->
+      return `<!-- ReviewFlow Dedicated Social Proof Widget -->
 <iframe 
-  src="${reviewUrl}" 
+  src="${embedUrl}" 
   width="100%" 
   height="480" 
   frameborder="0" 
-  style="border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);max-width:600px;margin:0 auto;display:block;"
+  style="border-radius:16px;border:none;box-shadow:0 4px 20px rgba(0,0,0,0.06);max-width:540px;margin:0 auto;display:block;"
   title="Customer Reviews for ${currentBusiness.name}">
 </iframe>`;
     }
@@ -204,15 +206,29 @@ export const EmbedWidgetPage: React.FC = () => {
           )}
 
           {widgetType === 'CAROUSEL' && (
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xl max-w-md w-full space-y-3">
+            <div className={`p-5 rounded-2xl border shadow-xl max-w-md w-full space-y-3 transition-colors ${
+              theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}>
               <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-slate-800">{currentBusiness.name} Reviews</span>
+                <span className="font-bold text-xs">{currentBusiness.name} Reviews</span>
                 <span className="text-amber-400 text-xs font-bold">★★★★★ 4.9</span>
               </div>
-              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-700 italic">
+              <div className={`p-3 rounded-xl border text-xs italic ${
+                theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-100 text-slate-700'
+              }`}>
                 "The dum biryani was mouth-watering and service was polite and warm. Definitely recommended!"
               </div>
-              <div className="text-[11px] text-right text-slate-400 font-semibold">— Verified Google Review</div>
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Verified Google Review</span>
+                <a
+                  href={embedUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-indigo-500 font-bold hover:underline"
+                >
+                  Test Embed Route ↗
+                </a>
+              </div>
             </div>
           )}
         </div>

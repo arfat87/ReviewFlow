@@ -751,3 +751,41 @@ export const localStore = {
   }
 };
 
+/**
+ * Generates a guaranteed unique slug by checking against both local cache and global Supabase database
+ */
+export async function generateGloballyUniqueSlug(baseName: string, existingLocalSlugs: string[] = []): Promise<string> {
+  const baseSlug = baseName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '') || 'business';
+
+  const existingSlugs = new Set<string>(existingLocalSlugs.map(s => s.toLowerCase()));
+
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data } = await supabase
+        .from('businesses')
+        .select('slug')
+        .ilike('slug', `${baseSlug}%`);
+      if (data && Array.isArray(data)) {
+        data.forEach((row: { slug: string }) => {
+          if (row?.slug) existingSlugs.add(row.slug.toLowerCase());
+        });
+      }
+    } catch (err) {
+      console.warn('Error checking global slug uniqueness in Supabase:', err);
+    }
+  }
+
+  if (!existingSlugs.has(baseSlug)) {
+    return baseSlug;
+  }
+
+  let counter = 1;
+  while (existingSlugs.has(`${baseSlug}-${counter}`)) {
+    counter++;
+  }
+  return `${baseSlug}-${counter}`;
+}

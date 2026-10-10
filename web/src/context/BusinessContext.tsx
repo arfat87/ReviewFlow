@@ -16,7 +16,7 @@ import {
   SearchKeyword,
   KeywordSource
 } from '../types';
-import { localStore, isSupabaseConfigured, supabase, isLocalFallbackAllowed } from '../lib/supabase';
+import { localStore, isSupabaseConfigured, supabase, isLocalFallbackAllowed, generateGloballyUniqueSlug } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { INDUSTRY_QUESTION_PRESETS } from '../data/questionPresets';
 import { generateGoogleReviewUrl, mapGoogleCategoryToBusinessCategory, disconnectGoogleBusiness } from '../lib/googleBusiness';
@@ -358,6 +358,34 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               updatedAt: r.updated_at,
             })));
           }
+
+          // 8. Search Keywords (SEO Booster)
+          const { data: kwData } = await supabase
+            .from('business_search_keywords')
+            .select('*')
+            .eq('business_id', bId)
+            .order('occurrences', { ascending: false });
+
+          const fallbackKwData = !kwData ? (await supabase
+            .from('search_keywords')
+            .select('*')
+            .eq('business_id', bId)
+            .order('occurrences', { ascending: false })).data : null;
+
+          const combinedKws = kwData || fallbackKwData;
+
+          if (combinedKws) {
+            setSearchKeywords(combinedKws.map((k: any) => ({
+              id: k.id,
+              businessId: k.business_id,
+              keyword: k.keyword,
+              source: k.source,
+              occurrences: k.occurrences || 1,
+              isTargetRanking: k.is_target ?? k.is_target_ranking ?? true,
+              lastSeenAt: k.last_seen_at || k.created_at,
+              createdAt: k.created_at,
+            })));
+          }
           return;
         } catch (err) {
           console.warn('Error fetching business relations:', err);
@@ -602,18 +630,11 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return updatedBiz;
     }
 
-    // Create new business connected to this Google location
-    const baseSlug = location.title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '') || 'business';
-
-    let slug = baseSlug;
-    let counter = 1;
-    while (businesses.some(b => b.slug === slug)) {
-      slug = `${baseSlug}-${counter}`;
-      counter++;
-    }
+    // Create new business connected to this Google location with guaranteed unique slug
+    const slug = await generateGloballyUniqueSlug(
+      location.title,
+      businesses.map(b => b.slug)
+    );
 
     const newBizData: Omit<Business, 'id' | 'createdAt' | 'updatedAt'> = {
       ownerId: user?.id || 'dev_owner',
@@ -866,6 +887,41 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // --- Staff Actions ---
   const addStaff = async (name: string, roleTitle: string, email?: string, phone?: string): Promise<BusinessStaff> => {
     if (!currentBusiness) throw new Error('No business selected');
+
+    if (isSupabaseConfigured && supabase) {
+      const { data: inserted, error } = await supabase.from('business_staff').insert({
+        business_id: currentBusiness.id,
+        name,
+        role_title: roleTitle,
+        email: email || null,
+        phone: phone || null,
+        is_active: true,
+      }).select('*').single();
+
+      if (error) throw error;
+
+      const newStaff: BusinessStaff = {
+        id: inserted.id,
+        businessId: inserted.business_id,
+        name: inserted.name,
+        roleTitle: inserted.role_title,
+        email: inserted.email || undefined,
+        phone: inserted.phone || undefined,
+        isActive: inserted.is_active,
+        reviewsCount: inserted.reviews_count || 0,
+        positiveReviewsCount: inserted.positive_reviews_count || 0,
+        createdAt: inserted.created_at,
+        updatedAt: inserted.updated_at,
+      };
+
+      const updated = [newStaff, ...staff];
+      setStaff(updated);
+      if (isLocalFallbackAllowed) {
+        localStore.saveStaff(currentBusiness.id, updated);
+      }
+      return newStaff;
+    }
+
     const newStaff: BusinessStaff = {
       id: `staff_${Date.now()}`,
       businessId: currentBusiness.id,
@@ -889,6 +945,22 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const updateStaff = async (staffMember: BusinessStaff): Promise<void> => {
     if (!currentBusiness) return;
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('business_staff').update({
+        name: staffMember.name,
+        role_title: staffMember.roleTitle,
+        email: staffMember.email || null,
+        phone: staffMember.phone || null,
+        is_active: staffMember.isActive,
+        reviews_count: staffMember.reviewsCount,
+        positive_reviews_count: staffMember.positiveReviewsCount,
+        updated_at: new Date().toISOString(),
+      }).eq('id', staffMember.id);
+
+      if (error) throw error;
+    }
+
     const updated = staff.map(s => s.id === staffMember.id ? staffMember : s);
     setStaff(updated);
     if (isLocalFallbackAllowed) {
@@ -898,6 +970,12 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const deleteStaff = async (id: string): Promise<void> => {
     if (!currentBusiness) return;
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('business_staff').delete().eq('id', id);
+      if (error) throw error;
+    }
+
     const updated = staff.filter(s => s.id !== id);
     setStaff(updated);
     if (isLocalFallbackAllowed) {
@@ -908,6 +986,41 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // --- Review Destinations Actions ---
   const addDestination = async (platform: ReviewPlatform, platformName: string, reviewUrl: string, isPrimary = false): Promise<ReviewDestination> => {
     if (!currentBusiness) throw new Error('No business selected');
+
+    if (isSupabaseConfigured && supabase) {
+      const { data: inserted, error } = await supabase.from('business_review_destinations').insert({
+        business_id: currentBusiness.id,
+        platform,
+        platform_name: platformName,
+        review_url: reviewUrl,
+        is_primary: isPrimary,
+        is_active: true,
+        display_order: destinations.length + 1,
+      }).select('*').single();
+
+      if (error) throw error;
+
+      const newDest: ReviewDestination = {
+        id: inserted.id,
+        businessId: inserted.business_id,
+        platform: inserted.platform,
+        platformName: inserted.platform_name,
+        reviewUrl: inserted.review_url,
+        iconName: inserted.icon_name || undefined,
+        isPrimary: inserted.is_primary,
+        isActive: inserted.is_active,
+        displayOrder: inserted.display_order,
+        createdAt: inserted.created_at,
+      };
+
+      const updated = [...destinations, newDest];
+      setDestinations(updated);
+      if (isLocalFallbackAllowed) {
+        localStore.saveReviewDestinations(currentBusiness.id, updated);
+      }
+      return newDest;
+    }
+
     const newDest: ReviewDestination = {
       id: `dest_${Date.now()}`,
       businessId: currentBusiness.id,
@@ -929,6 +1042,20 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const updateDestination = async (destination: ReviewDestination): Promise<void> => {
     if (!currentBusiness) return;
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('business_review_destinations').update({
+        platform: destination.platform,
+        platform_name: destination.platformName,
+        review_url: destination.reviewUrl,
+        is_primary: destination.isPrimary,
+        is_active: destination.isActive,
+        display_order: destination.displayOrder,
+      }).eq('id', destination.id);
+
+      if (error) throw error;
+    }
+
     const updated = destinations.map(d => d.id === destination.id ? destination : d);
     setDestinations(updated);
     if (isLocalFallbackAllowed) {
@@ -938,6 +1065,12 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const deleteDestination = async (id: string): Promise<void> => {
     if (!currentBusiness) return;
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('business_review_destinations').delete().eq('id', id);
+      if (error) throw error;
+    }
+
     const updated = destinations.filter(d => d.id !== id);
     setDestinations(updated);
     if (isLocalFallbackAllowed) {
@@ -947,6 +1080,61 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // --- Private Feedback Deflection Actions ---
   const submitPrivateFeedback = async (feedback: Omit<PrivateFeedback, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<PrivateFeedback> => {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data: inserted, error } = await supabase.from('private_feedbacks').insert({
+          business_id: feedback.businessId,
+          campaign_id: feedback.campaignId || null,
+          customer_name: feedback.customerName || null,
+          customer_phone: feedback.customerPhone || null,
+          customer_email: feedback.customerEmail || null,
+          feedback_text: feedback.feedbackText,
+          sentiment: feedback.sentiment || 'critical',
+          status: 'UNRESOLVED',
+        }).select('*').single();
+
+        if (!error && inserted) {
+          const newFb: PrivateFeedback = {
+            id: inserted.id,
+            businessId: inserted.business_id,
+            campaignId: inserted.campaign_id,
+            customerName: inserted.customer_name,
+            customerPhone: inserted.customer_phone,
+            customerEmail: inserted.customer_email,
+            feedbackText: inserted.feedback_text,
+            sentiment: inserted.sentiment,
+            status: inserted.status,
+            resolutionNotes: inserted.resolution_notes,
+            createdAt: inserted.created_at,
+            updatedAt: inserted.updated_at,
+          };
+          setPrivateFeedbacks(prev => [newFb, ...prev]);
+          if (isLocalFallbackAllowed) {
+            localStore.savePrivateFeedback(newFb);
+          }
+
+          // Trigger instant manager alert webhook via Supabase Edge Function
+          supabase.functions.invoke('notify-manager-feedback', {
+            body: {
+              businessId: feedback.businessId,
+              customerName: feedback.customerName,
+              customerPhone: feedback.customerPhone,
+              customerEmail: feedback.customerEmail,
+              feedbackText: feedback.feedbackText,
+              campaignTag: feedback.campaignId || 'Dining Standee QR',
+              sentiment: feedback.sentiment || 'critical',
+            }
+          }).catch(err => console.warn('Manager webhook notice:', err));
+
+          return newFb;
+        } else if (error) {
+          console.warn('Supabase private feedback insert error, falling back to localStore:', error);
+        }
+      } catch (err) {
+        console.warn('Network error submitting private feedback to Supabase:', err);
+      }
+    }
+
     const newFb: PrivateFeedback = {
       ...feedback,
       id: `fb_${Date.now()}`,
@@ -964,6 +1152,17 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const updateFeedbackStatus = async (feedbackId: string, status: 'UNRESOLVED' | 'CONTACTED' | 'RESOLVED', notes?: string): Promise<void> => {
     if (!currentBusiness) return;
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('private_feedbacks').update({
+        status,
+        resolution_notes: notes !== undefined ? notes : null,
+        updated_at: new Date().toISOString(),
+      }).eq('id', feedbackId);
+
+      if (error) console.warn('Error updating feedback status in Supabase:', error);
+    }
+
     const updated = privateFeedbacks.map(f => f.id === feedbackId ? {
       ...f,
       status,
@@ -979,6 +1178,18 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // --- Synced Reviews & AI Replies Actions ---
   const replyToSyncedReview = async (reviewId: string, replyComment: string): Promise<void> => {
     if (!currentBusiness) return;
+
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('synced_reviews').update({
+        reply_comment: replyComment,
+        reply_date: new Date().toISOString(),
+        reply_status: 'REPLIED',
+        updated_at: new Date().toISOString(),
+      }).eq('id', reviewId);
+
+      if (error) console.warn('Error replying to review in Supabase:', error);
+    }
+
     const updated = syncedReviews.map(r => r.id === reviewId ? {
       ...r,
       replyComment,
@@ -995,6 +1206,76 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // --- Search Keywords & SEO Booster Actions ---
   const addSearchKeyword = async (keyword: string, source: KeywordSource = 'MANUAL', isTarget = true): Promise<SearchKeyword> => {
     if (!currentBusiness) throw new Error('No business selected');
+    const trimmed = keyword.trim();
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        // 1. Try business_search_keywords table
+        const { data: existingBizKw } = await supabase
+          .from('business_search_keywords')
+          .select('*')
+          .eq('business_id', currentBusiness.id)
+          .ilike('keyword', trimmed)
+          .maybeSingle();
+
+        if (existingBizKw) {
+          const { data: updatedKw } = await supabase
+            .from('business_search_keywords')
+            .update({
+              occurrences: (existingBizKw.occurrences || 1) + 1,
+              is_target: isTarget ? true : existingBizKw.is_target,
+            })
+            .eq('id', existingBizKw.id)
+            .select('*')
+            .single();
+
+          if (updatedKw) {
+            const mapped: SearchKeyword = {
+              id: updatedKw.id,
+              businessId: updatedKw.business_id,
+              keyword: updatedKw.keyword,
+              source: updatedKw.source,
+              occurrences: updatedKw.occurrences,
+              isTargetRanking: updatedKw.is_target ?? true,
+              lastSeenAt: updatedKw.created_at,
+              createdAt: updatedKw.created_at,
+            };
+            setSearchKeywords(prev => prev.map(k => k.id === mapped.id ? mapped : k));
+            return mapped;
+          }
+        } else {
+          const { data: newKw } = await supabase
+            .from('business_search_keywords')
+            .insert({
+              business_id: currentBusiness.id,
+              keyword: trimmed,
+              source,
+              occurrences: 1,
+              is_target: isTarget,
+            })
+            .select('*')
+            .maybeSingle();
+
+          if (newKw) {
+            const mapped: SearchKeyword = {
+              id: newKw.id,
+              businessId: newKw.business_id,
+              keyword: newKw.keyword,
+              source: newKw.source,
+              occurrences: newKw.occurrences,
+              isTargetRanking: newKw.is_target ?? true,
+              lastSeenAt: newKw.created_at,
+              createdAt: newKw.created_at,
+            };
+            setSearchKeywords(prev => [mapped, ...prev]);
+            return mapped;
+          }
+        }
+      } catch (err) {
+        console.warn('Network error interacting with search keywords on Supabase:', err);
+      }
+    }
+
     const created = localStore.addSearchKeyword(currentBusiness.id, keyword, source, isTarget);
     setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
     return created;
@@ -1002,21 +1283,52 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const deleteSearchKeyword = async (keywordId: string): Promise<void> => {
     if (!currentBusiness) return;
+
+    if (isSupabaseConfigured && supabase) {
+      await supabase.from('business_search_keywords').delete().eq('id', keywordId);
+      await supabase.from('search_keywords').delete().eq('id', keywordId);
+      setSearchKeywords(prev => prev.filter(k => k.id !== keywordId));
+    }
+
     localStore.deleteSearchKeyword(currentBusiness.id, keywordId);
-    setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+    if (!isSupabaseConfigured) {
+      setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+    }
   };
 
   const toggleKeywordTarget = async (keywordId: string): Promise<void> => {
     if (!currentBusiness) return;
+    const current = searchKeywords.find(k => k.id === keywordId);
+
+    if (isSupabaseConfigured && supabase && current) {
+      await supabase
+        .from('business_search_keywords')
+        .update({ is_target: !current.isTargetRanking })
+        .eq('id', keywordId);
+      await supabase
+        .from('search_keywords')
+        .update({ is_target_ranking: !current.isTargetRanking })
+        .eq('id', keywordId);
+
+      setSearchKeywords(prev => prev.map(k => k.id === keywordId ? { ...k, isTargetRanking: !k.isTargetRanking } : k));
+    }
+
     localStore.toggleKeywordTarget(currentBusiness.id, keywordId);
-    setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+    if (!isSupabaseConfigured) {
+      setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
+    }
   };
 
   const autoExtractAndSaveKeywords = async (keywords: string[]): Promise<SearchKeyword[]> => {
     if (!currentBusiness || !keywords || keywords.length === 0) return [];
-    const added = localStore.autoExtractAndSaveKeywords(currentBusiness.id, keywords);
-    setSearchKeywords(localStore.getSearchKeywords(currentBusiness.id));
-    return added;
+    const addedList: SearchKeyword[] = [];
+    for (const kw of keywords) {
+      if (kw && kw.trim().length >= 3) {
+        const item = await addSearchKeyword(kw.trim(), 'AUTO_EXTRACTED', true);
+        addedList.push(item);
+      }
+    }
+    return addedList;
   };
 
   const runAutoPilotReplies = async (): Promise<number> => {
@@ -1087,6 +1399,25 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       createdAt: subscription?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { error } = await supabase.from('subscriptions').upsert({
+          owner_id: user.id,
+          plan_tier: tier,
+          status: 'ACTIVE',
+          monthly_review_limit: limit,
+          monthly_reviews_used: newSub.monthlyReviewsUsed,
+          current_period_end: newSub.currentPeriodEnd,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'owner_id' });
+
+        if (error) console.warn('Supabase subscriptions upsert warning:', error);
+      } catch (err) {
+        console.warn('Network error updating subscription in Supabase:', err);
+      }
+    }
+
     setSubscription(newSub);
     if (isLocalFallbackAllowed) {
       localStore.saveSubscription(newSub);

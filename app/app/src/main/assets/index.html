@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
   <title>ReviewFlow Mobile App</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="qr-gen.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <script>
@@ -29,17 +30,32 @@
             "on-error-container": "#93000a"
           },
           fontFamily: {
-            sans: ['Inter', 'sans-serif']
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
           }
         }
       }
     }
   </script>
   <style>
+    /* Robust Fallback Styles in case Tailwind CDN is offline */
+    :root {
+      --primary: #191c1e;
+      --secondary: #006c4a;
+      --secondary-container: #82f5c1;
+      --surface: #f7f9fb;
+      --surface-container: #eceef0;
+      --on-surface: #191c1e;
+      --on-surface-variant: #45464d;
+      --outline-variant: #e0e3e5;
+    }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overscroll-behavior: none;
       -webkit-tap-highlight-color: transparent;
+      background-color: #f7f9fb;
+      color: #191c1e;
+      margin: 0;
+      padding: 0;
     }
     ::-webkit-scrollbar { display: none; }
     .tab-content { display: none; }
@@ -49,6 +65,22 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
+    /* Fallback CSS utility classes */
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .grid { display: grid; }
+    .hidden { display: none !important; }
+    .w-full { width: 100%; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+    .bg-white { background-color: #ffffff; }
+    .bg-surface { background-color: #f7f9fb; }
+    .cursor-pointer { cursor: pointer; }
   </style>
 </head>
 <body class="bg-surface text-on-surface min-h-screen flex flex-col relative select-none">
@@ -68,6 +100,10 @@
         </div>
       </div>
       <div class="flex items-center gap-2">
+        <button onclick="openSyncModal()" title="Sync with Cloud Server" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant bg-surface-container border border-outline-variant hover:bg-outline-variant transition-all relative">
+          <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500" id="header-sync-dot"></span>
+        </button>
         <button onclick="triggerToast('Notifications checked: All systems operational')" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant bg-surface-container border border-outline-variant hover:bg-outline-variant transition-all relative">
           <span class="material-symbols-outlined text-[18px]">notifications</span>
           <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary" id="header-notif-dot"></span>
@@ -408,6 +444,47 @@
       </div>
       <div id="staff-list-container" class="flex flex-col gap-2 max-h-64 overflow-y-auto">
         <!-- Dynamically rendered -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Database Sync Modal -->
+  <div id="sync-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl animate-fade">
+      <div class="flex items-center justify-between border-b border-outline-variant/60 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-on-surface">Cloud Database Sync</h3>
+            <span class="text-[10px] text-on-surface-variant" id="sync-modal-status">Offline / Local Cache</span>
+          </div>
+        </div>
+        <button onclick="closeSyncModal()" class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="text-[11px] font-bold text-on-surface">Supabase Project URL</label>
+          <input type="text" id="sync-input-url" placeholder="https://your-app.supabase.co" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono"/>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-on-surface">Supabase Anon Key</label>
+          <input type="password" id="sync-input-key" placeholder="eyJhbGciOi..." class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono"/>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-on-surface">Business ID / Slug (Optional)</label>
+          <input type="text" id="sync-input-biz" placeholder="biz_limra_001" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono"/>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2 border-t border-outline-variant/60">
+        <button onclick="saveSyncSettingsAndFetch()" class="flex-1 py-3 rounded-xl bg-secondary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all">
+          <span class="material-symbols-outlined text-[16px]">sync</span> Sync Live Database
+        </button>
       </div>
     </div>
   </div>
@@ -792,50 +869,24 @@
       `).join('');
     }
 
-    // Dynamic QR Code Drawer on Canvas
+    // Dynamic Real ISO-Compliant QR Code Drawer on Canvas
     function drawQrCode(url) {
       const canvas = document.getElementById('standee-qr-canvas');
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
 
-      // Background
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, w, h);
+      const fullUrl = url.startsWith('http') ? url : `https://${url}`;
 
-      // Generate consistent pseudo-matrix based on URL
-      ctx.fillStyle = "#191C1E";
-      const modules = 21;
-      const cellSize = Math.floor(w / modules);
-      const offset = Math.floor((w - cellSize * modules) / 2);
-
-      // Finder patterns (top-left, top-right, bottom-left)
-      function drawFinder(r, c) {
-        ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize * 7, cellSize * 7);
+      if (window.ReviewFlowQR && window.ReviewFlowQR.drawToCanvas) {
+        window.ReviewFlowQR.drawToCanvas(canvas, fullUrl, {
+          fgColor: '#191C1E',
+          bgColor: '#FFFFFF',
+          margin: 2
+        });
+      } else {
+        // Fallback simple clean rendering if script not ready
+        const ctx = canvas.getContext('2d');
         ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(offset + (c + 1) * cellSize, offset + (r + 1) * cellSize, cellSize * 5, cellSize * 5);
-        ctx.fillStyle = "#191C1E";
-        ctx.fillRect(offset + (c + 2) * cellSize, offset + (r + 2) * cellSize, cellSize * 3, cellSize * 3);
-      }
-      drawFinder(0, 0);
-      drawFinder(0, 14);
-      drawFinder(14, 0);
-
-      // Deterministic data cells
-      let hash = 0;
-      for (let i = 0; i < url.length; i++) hash = (hash << 5) - hash + url.charCodeAt(i);
-
-      for (let r = 0; r < modules; r++) {
-        for (let c = 0; c < modules; c++) {
-          // Skip finder patterns
-          if ((r < 8 && c < 8) || (r < 8 && c > 12) || (r > 12 && c < 8)) continue;
-          const val = Math.abs(Math.sin((r * 29 + c * 31 + hash) * 0.1));
-          if (val > 0.45) {
-            ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize - 0.5, cellSize - 0.5);
-          }
-        }
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
     }
 
@@ -1067,8 +1118,124 @@
       }
     }
 
+    // Cloud Sync Modal & Backend Connection
+    function openSyncModal() {
+      const url = localStorage.getItem('rf_cloud_url') || '';
+      const key = localStorage.getItem('rf_cloud_key') || '';
+      const biz = localStorage.getItem('rf_cloud_biz') || state.currentBusinessId || '';
+      document.getElementById('sync-input-url').value = url;
+      document.getElementById('sync-input-key').value = key;
+      document.getElementById('sync-input-biz').value = biz;
+      document.getElementById('sync-modal').classList.remove('hidden');
+      document.getElementById('sync-modal').classList.add('flex');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('sync-modal').classList.remove('flex');
+      document.getElementById('sync-modal').classList.add('hidden');
+    }
+
+    async function saveSyncSettingsAndFetch() {
+      const url = document.getElementById('sync-input-url').value.trim();
+      const key = document.getElementById('sync-input-key').value.trim();
+      const bizId = document.getElementById('sync-input-biz').value.trim();
+
+      if (!url) {
+        triggerToast('Please provide a valid backend / Supabase URL');
+        return;
+      }
+
+      localStorage.setItem('rf_cloud_url', url);
+      localStorage.setItem('rf_cloud_key', key);
+      localStorage.setItem('rf_cloud_biz', bizId);
+
+      document.getElementById('sync-modal-status').innerText = 'Fetching live data...';
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (key) {
+          headers['apikey'] = key;
+          headers['Authorization'] = `Bearer ${key}`;
+        }
+
+        // 1. Fetch businesses
+        const bRes = await fetch(`${url}/rest/v1/businesses?select=*`, { headers });
+        if (bRes.ok) {
+          const bData = await bRes.json();
+          if (Array.isArray(bData) && bData.length > 0) {
+            state.businesses = bData.map(b => ({
+              id: b.id,
+              name: b.name,
+              slug: b.slug,
+              category: b.category,
+              address: b.address || '',
+              phone: b.phone || '',
+              rating: 4.9,
+              totalReviews: 120
+            }));
+            if (bizId && state.businesses.some(b => b.id === bizId || b.slug === bizId)) {
+              state.currentBusinessId = state.businesses.find(b => b.id === bizId || b.slug === bizId).id;
+            } else {
+              state.currentBusinessId = state.businesses[0].id;
+            }
+          }
+        }
+
+        // 2. Fetch staff
+        const activeId = state.currentBusinessId;
+        const sRes = await fetch(`${url}/rest/v1/business_staff?business_id=eq.${activeId}&select=*`, { headers });
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          if (Array.isArray(sData) && sData.length > 0) {
+            state.staff = sData.map(s => ({
+              id: s.id,
+              name: s.name,
+              roleTitle: s.role_title || 'Staff',
+              avatar: s.name.charAt(0).toUpperCase()
+            }));
+            state.currentStaffId = state.staff[0].id;
+          }
+        }
+
+        // 3. Fetch private feedbacks
+        const pfRes = await fetch(`${url}/rest/v1/private_feedbacks?business_id=eq.${activeId}&order=created_at.desc&select=*`, { headers });
+        if (pfRes.ok) {
+          const pfData = await pfRes.json();
+          if (Array.isArray(pfData)) {
+            state.privateFeedbacks = pfData.map(f => ({
+              id: f.id,
+              businessId: f.business_id,
+              customerName: f.customer_name || 'Anonymous Customer',
+              customerPhone: f.customer_phone || '',
+              rating: f.sentiment === 'critical' ? 1 : 2,
+              complaint: f.feedback_text,
+              sourcePlatform: 'Private Shield',
+              status: f.status || 'UNRESOLVED',
+              createdAt: new Date(f.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            }));
+          }
+        }
+
+        saveAppData(state);
+        document.getElementById('sync-modal-status').innerText = '🟢 Connected & Live';
+        document.getElementById('header-sync-dot').className = 'absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500';
+        triggerToast('Cloud Database Sync Successful!');
+        closeSyncModal();
+        renderAll();
+      } catch (err) {
+        console.warn('Sync error:', err);
+        document.getElementById('sync-modal-status').innerText = 'Sync failed: Using local cache';
+        triggerToast('Offline mode: Using cached data');
+      }
+    }
+
     // Hardware Back Button Hook
     window.handleAndroidBack = function() {
+      const syncModal = document.getElementById('sync-modal');
+      if (syncModal && !syncModal.classList.contains('hidden')) {
+        closeSyncModal();
+        return true;
+      }
       const gModal = document.getElementById('grievance-modal');
       if (!gModal.classList.contains('hidden')) {
         closeGrievanceModal();

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { BusinessProvider } from './context/BusinessContext';
@@ -6,28 +6,38 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { LandingPage } from './pages/LandingPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { QrStudioPage } from './pages/QrStudioPage';
-import { QuestionBuilderPage } from './pages/QuestionBuilderPage';
-import { ReviewsPage } from './pages/ReviewsPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { OnboardingPage } from './pages/OnboardingPage';
-import { CustomerReviewPage } from './pages/CustomerReviewPage';
-import { AuthPage } from './pages/AuthPage';
-import { GoogleOAuthCallbackPage } from './pages/GoogleOAuthCallbackPage';
 import { NotificationProvider } from './context/NotificationContext';
-import { StaffPage } from './features/staff/StaffPage';
-import { DestinationsPage } from './features/destinations/DestinationsPage';
-import { PrivateFeedbackInbox } from './features/private-feedback/PrivateFeedbackInbox';
-import { LiveReviewsPage } from './features/reviews-manager/LiveReviewsPage';
-import { BillingPage } from './features/billing/BillingPage';
-import { InvitePage } from './features/omnichannel/InvitePage';
-import { EmbedWidgetPage } from './features/widgets/EmbedWidgetPage';
-import { SeoKeywordsPage } from './features/seo/SeoKeywordsPage';
 import { ConfigurationErrorScreen } from './components/ConfigurationErrorScreen';
 import { isProduction, isSupabaseConfigured } from './lib/supabase';
+
+// Code-split routes for optimal performance and ultra-fast mobile review funnel loading
+const LandingPage = lazy(() => import('./pages/LandingPage').then(m => ({ default: m.LandingPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then(m => ({ default: m.DashboardPage })));
+const QrStudioPage = lazy(() => import('./pages/QrStudioPage').then(m => ({ default: m.QrStudioPage })));
+const QuestionBuilderPage = lazy(() => import('./pages/QuestionBuilderPage').then(m => ({ default: m.QuestionBuilderPage })));
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage').then(m => ({ default: m.ReviewsPage })));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then(m => ({ default: m.AnalyticsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then(m => ({ default: m.OnboardingPage })));
+const CustomerReviewPage = lazy(() => import('./pages/CustomerReviewPage').then(m => ({ default: m.CustomerReviewPage })));
+const AuthPage = lazy(() => import('./pages/AuthPage').then(m => ({ default: m.AuthPage })));
+const GoogleOAuthCallbackPage = lazy(() => import('./pages/GoogleOAuthCallbackPage').then(m => ({ default: m.GoogleOAuthCallbackPage })));
+const StaffPage = lazy(() => import('./features/staff/StaffPage').then(m => ({ default: m.StaffPage })));
+const DestinationsPage = lazy(() => import('./features/destinations/DestinationsPage').then(m => ({ default: m.DestinationsPage })));
+const PrivateFeedbackInbox = lazy(() => import('./features/private-feedback/PrivateFeedbackInbox').then(m => ({ default: m.PrivateFeedbackInbox })));
+const LiveReviewsPage = lazy(() => import('./features/reviews-manager/LiveReviewsPage').then(m => ({ default: m.LiveReviewsPage })));
+const BillingPage = lazy(() => import('./features/billing/BillingPage').then(m => ({ default: m.BillingPage })));
+const InvitePage = lazy(() => import('./features/omnichannel/InvitePage').then(m => ({ default: m.InvitePage })));
+const EmbedWidgetPage = lazy(() => import('./features/widgets/EmbedWidgetPage').then(m => ({ default: m.EmbedWidgetPage })));
+const SeoKeywordsPage = lazy(() => import('./features/seo/SeoKeywordsPage').then(m => ({ default: m.SeoKeywordsPage })));
+const EmbedReviewWidgetPage = lazy(() => import('./pages/EmbedReviewWidgetPage').then(m => ({ default: m.EmbedReviewWidgetPage })));
+
+const PageLoadingFallback: React.FC = () => (
+  <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 space-y-3">
+    <div className="w-8 h-8 border-3 border-indigo-600/20 border-t-indigo-600 rounded-full animate-spin" />
+    <span className="text-xs font-semibold text-slate-400">Loading ReviewFlow...</span>
+  </div>
+);
 
 // Layout with SaaS dashboard navigation
 const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -52,7 +62,8 @@ export const App: React.FC = () => {
         <NotificationProvider>
           <BusinessProvider>
             <BrowserRouter>
-              <Routes>
+              <Suspense fallback={<PageLoadingFallback />}>
+                <Routes>
             {/* Public Marketing Landing */}
             <Route
               path="/"
@@ -323,10 +334,14 @@ export const App: React.FC = () => {
             <Route path="/r/:slug" element={<CustomerReviewPage />} />
             <Route path="/r/:slug/:campaign" element={<CustomerReviewPage />} />
 
+            {/* Public Dedicated Embed Route for WordPress/Shopify Websites */}
+            <Route path="/embed/:slug" element={<EmbedReviewWidgetPage />} />
+
             {/* Catch-all redirect */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </BrowserRouter>
+        </Suspense>
+      </BrowserRouter>
       </BusinessProvider>
       </NotificationProvider>
     </AuthProvider>

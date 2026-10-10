@@ -16,6 +16,7 @@ import {
   initiateGoogleBusinessOAuth
 } from '../lib/googleBusiness';
 import { INDUSTRY_QUESTION_PRESETS } from '../data/questionPresets';
+import { generateGloballyUniqueSlug } from '../lib/supabase';
 import { QrCodeCard } from '../components/QrCodeCard';
 import { 
   Building2, 
@@ -200,14 +201,11 @@ export const OnboardingPage: React.FC = () => {
           googleReviewUrl: reviewUrl.trim(),
         }, category);
       } else {
-        // Create manual business
-        const baseSlug = businessName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'business';
-        let slug = baseSlug;
-        let c = 1;
-        while (businesses.some(b => b.slug === slug)) {
-          slug = `${baseSlug}-${c}`;
-          c++;
-        }
+        // Create manual business with guaranteed globally unique slug
+        const slug = await generateGloballyUniqueSlug(
+          businessName,
+          businesses.map(b => b.slug)
+        );
 
         createdBiz = await addBusiness({
           ownerId: user?.id || 'dev_owner',

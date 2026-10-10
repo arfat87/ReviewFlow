@@ -91,6 +91,12 @@ export const StandeeStudioModal: React.FC<StandeeStudioModalProps> = ({ campaign
               border: 2px dashed #cbd5e1;
               border-radius: 20px;
             }
+            .qr-box svg {
+              width: 180px;
+              height: 180px;
+              display: block;
+              margin: 0 auto;
+            }
             .location-tag {
               font-size: 13px;
               font-weight: 700;
@@ -113,9 +119,7 @@ export const StandeeStudioModal: React.FC<StandeeStudioModalProps> = ({ campaign
             <h1>${headline}</h1>
             <p>${subHeadline}</p>
             <div class="qr-box">
-              <svg viewBox="0 0 200 200" width="180" height="180">
-                ${document.getElementById('standee-qr')?.innerHTML || ''}
-              </svg>
+              ${document.getElementById('standee-qr')?.innerHTML || ''}
             </div>
             ${campaign.locationTag ? `<div class="location-tag">📍 ${campaign.locationTag}</div>` : ''}
             <div class="footer">Takes less than 30 seconds • No app download required</div>
