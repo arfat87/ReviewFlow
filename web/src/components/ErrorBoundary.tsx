@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { reportSystemError, installGlobalErrorListeners } from '../lib/errorReporter';
 
 interface Props {
   children: ReactNode;
@@ -20,8 +21,28 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
+  private teardownGlobalListeners: (() => void) | null = null;
+
+  public componentDidMount() {
+    this.teardownGlobalListeners = installGlobalErrorListeners();
+  }
+
+  public componentWillUnmount() {
+    if (this.teardownGlobalListeners) {
+      this.teardownGlobalListeners();
+      this.teardownGlobalListeners = null;
+    }
+  }
+
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error caught by ErrorBoundary:', error, errorInfo);
+    void reportSystemError({
+      source: 'WEB_FRONTEND',
+      severity: 'CRITICAL',
+      errorCode: 'REACT_ERROR_BOUNDARY',
+      message: error?.message || 'React ErrorBoundary caught unhandled render error',
+      stackTrace: `${error?.stack || ''}\n${errorInfo?.componentStack || ''}`.trim(),
+    });
   }
 
   private handleReset = () => {

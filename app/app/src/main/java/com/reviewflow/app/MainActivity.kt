@@ -5,8 +5,14 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -17,6 +23,7 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -48,7 +55,7 @@ class MainActivity : AppCompatActivity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                     val url = request?.url?.toString() ?: return false
-                    
+
                     if (url.startsWith("tel:")) {
                         val intent = Intent(Intent.ACTION_DIAL, Uri.parse(url))
                         startActivity(intent)
@@ -65,7 +72,14 @@ class MainActivity : AppCompatActivity() {
                         return true
                     }
                     if (url.startsWith("http://") || url.startsWith("https://")) {
-                        if (url.contains("maps.google") || url.contains("yelp.com") || url.contains("tripadvisor.com")) {
+                        if (
+                            url.contains("maps.google") ||
+                            url.contains("yelp.com") ||
+                            url.contains("tripadvisor.com") ||
+                            url.contains("instagram.com") ||
+                            url.contains("facebook.com") ||
+                            url.contains("fb.com")
+                        ) {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                             startActivity(intent)
                             return true
@@ -103,17 +117,23 @@ class MainActivity : AppCompatActivity() {
 
     class WebAppInterface(private val context: Context) {
 
+        private val mainHandler = Handler(Looper.getMainLooper())
+
         @JavascriptInterface
         fun showToast(message: String) {
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            mainHandler.post {
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
         }
 
         @JavascriptInterface
         fun copyToClipboard(label: String, text: String) {
-            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText(label, text)
-            clipboard.setPrimaryClip(clip)
-            Toast.makeText(context, "$label copied to clipboard!", Toast.LENGTH_SHORT).show()
+            mainHandler.post {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = ClipData.newPlainText(label, text)
+                clipboard.setPrimaryClip(clip)
+                Toast.makeText(context, "$label copied to clipboard!", Toast.LENGTH_SHORT).show()
+            }
         }
 
         @JavascriptInterface
@@ -166,6 +186,62 @@ class MainActivity : AppCompatActivity() {
             }
             val shareIntent = Intent.createChooser(sendIntent, title)
             context.startActivity(shareIntent)
+        }
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            try {
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    context.startActivity(intent)
+                }
+            } catch (e: Exception) {
+                showToast("Unable to open link")
+            }
+        }
+
+        @JavascriptInterface
+        fun getDeviceInfo(): String {
+            return try {
+                val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    context.packageManager.getPackageInfo(
+                        context.packageName,
+                        PackageManager.PackageInfoFlags.of(0)
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    context.packageManager.getPackageInfo(context.packageName, 0)
+                }
+
+                val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    pkgInfo.longVersionCode
+                } else {
+                    @Suppress("DEPRECATION")
+                    pkgInfo.versionCode.toLong()
+                }
+
+                val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
+                val isOnline = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+
+                JSONObject().apply {
+                    put("platform", "android")
+                    put("manufacturer", Build.MANUFACTURER ?: "unknown")
+                    put("model", Build.MODEL ?: "unknown")
+                    put("device", Build.DEVICE ?: "unknown")
+                    put("androidVersion", Build.VERSION.RELEASE ?: "unknown")
+                    put("sdkInt", Build.VERSION.SDK_INT)
+                    put("appVersion", pkgInfo.versionName ?: "1.0.0")
+                    put("appVersionCode", versionCode)
+                    put("packageName", context.packageName)
+                    put("networkOnline", isOnline)
+                }.toString()
+            } catch (e: Exception) {
+                JSONObject().apply {
+                    put("platform", "android")
+                    put("error", e.message ?: "device_info_unavailable")
+                }.toString()
+            }
         }
     }
 }

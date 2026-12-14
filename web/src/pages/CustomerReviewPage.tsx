@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useBusiness } from '../context/BusinessContext';
+import { useAuth } from '../context/AuthContext';
 import { generateCustomerReview } from '../lib/gemini';
-import { localStore, supabase, isSupabaseConfigured } from '../lib/supabase';
+import { localStore, supabase, isSupabaseConfigured, isLocalFallbackAllowed } from '../lib/supabase';
 import { 
   CustomerAnswer, 
   GeneratedReviewResult, 
@@ -12,6 +13,8 @@ import {
   ReviewQuestion,
   ReviewSession,
   Business,
+  BusinessSettings,
+  ReviewDestination,
   RewriteOption
 } from '../types';
 import { 
@@ -31,8 +34,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { validateGoogleReviewUrl, MAX_REGENERATIONS_PER_SESSION, isValidUuid, generateSecureUuid } from '../lib/validation';
-import { isLocalFallbackAllowed } from '../lib/supabase';
-import { extractKeywordsFromCustomerAnswers } from '../lib/seoKeywords';
+import { extractKeywordsFromCustomerAnswers, generateInstantCustomerReply } from '../lib/seoKeywords';
 
 type CustomerStep = 'QUESTIONS' | 'CONFIRM_FACTS' | 'DRAFT_EDIT' | 'COMPLETED';
 
@@ -40,19 +42,23 @@ export const CustomerReviewPage: React.FC = () => {
   const { slug, campaign } = useParams<{ slug: string; campaign?: string }>();
   const [searchParams] = useSearchParams();
   const campaignTag = campaign || searchParams.get('campaign') || undefined;
+  const staffTag = searchParams.get('staff') || undefined;
+  const staffUuid = staffTag && isValidUuid(staffTag) ? staffTag : undefined;
 
+  const { user } = useAuth();
   const { 
     businesses, 
     currentBusiness, 
     questions: contextQuestions, 
-    settings, 
-    destinations, 
+    settings: contextSettings, 
+    destinations: contextDestinations, 
     submitPrivateFeedback,
     autoExtractAndSaveKeywords,
-    triggerInstantCustomerReply
   } = useBusiness();
 
   const [biz, setBiz] = useState<Business | null>(null);
+  const [publicSettings, setPublicSettings] = useState<BusinessSettings | null>(null);
+  const [publicDestinations, setPublicDestinations] = useState<ReviewDestination[]>([]);
   const [bizLoading, setBizLoading] = useState(true);
 
   const [questions, setQuestions] = useState<ReviewQuestion[]>([]);
@@ -154,7 +160,7 @@ export const CustomerReviewPage: React.FC = () => {
               })));
             }
 
-            // Fetch settings
+            // Fetch full public settings
             const { data: sData } = await supabase
               .from('business_settings')
               .select('*')
@@ -162,8 +168,53 @@ export const CustomerReviewPage: React.FC = () => {
               .maybeSingle();
 
             if (sData && isMounted) {
+              const resolvedSettings: BusinessSettings = {
+                id: sData.id,
+                businessId: sData.business_id,
+                defaultTone: sData.default_tone || 'NATURAL',
+                defaultLength: sData.default_length || 'MEDIUM',
+                defaultLanguage: sData.default_language || 'en',
+                allowToneSelection: sData.allow_tone_selection ?? true,
+                allowLanguageSelection: sData.allow_language_selection ?? true,
+                allowLengthSelection: sData.allow_length_selection ?? true,
+                brandPrimaryColor: sData.brand_primary_color,
+                brandAccentColor: sData.brand_accent_color,
+                welcomeMessage: sData.welcome_message,
+                thankYouMessage: sData.thank_you_message,
+                enableDirectGoogleRedirect: sData.enable_direct_google_redirect ?? false,
+                minQuestionsRequired: sData.min_questions_required ?? 1,
+                enableNegativeFeedbackShield: sData.enable_negative_feedback_shield ?? true,
+                allowMultiPlatformChoice: sData.allow_multi_platform_choice ?? true,
+                enableAutoReply: sData.enable_auto_reply ?? true,
+                autoReplyCustomSignature: sData.auto_reply_custom_signature,
+                enableInstantCustomerReply: sData.enable_instant_customer_reply ?? true,
+              };
+              setPublicSettings(resolvedSettings);
               if (sData.default_tone) setTone(sData.default_tone);
               if (sData.default_language) setLanguage(sData.default_language);
+            }
+
+            // Publicly fetch active multi-platform destinations
+            const { data: dData } = await supabase
+              .from('business_review_destinations')
+              .select('*')
+              .eq('business_id', bData.id)
+              .eq('is_active', true)
+              .order('display_order', { ascending: true });
+
+            if (dData && isMounted) {
+              setPublicDestinations(dData.map((d: any) => ({
+                id: d.id,
+                businessId: d.business_id,
+                platform: d.platform,
+                platformName: d.platform_name,
+                reviewUrl: d.review_url,
+                iconName: d.icon_name,
+                isPrimary: d.is_primary,
+                isActive: d.is_active,
+                displayOrder: d.display_order,
+                createdAt: d.created_at,
+              })));
             }
 
             // Resolve campaign UUID if campaignTag was provided
@@ -198,10 +249,15 @@ export const CustomerReviewPage: React.FC = () => {
         if (fallbackBiz) {
           const qs = contextQuestions.filter(q => q.isActive);
           setQuestions(qs.length > 0 ? qs : localStore.getQuestions(fallbackBiz.id));
-          if (settings) {
-            if (settings.defaultTone) setTone(settings.defaultTone);
-            if (settings.defaultLanguage) setLanguage(settings.defaultLanguage);
-          }
+          const resolvedSettings = contextSettings || localStore.getSettings(fallbackBiz.id);
+          setPublicSettings(resolvedSettings);
+          if (resolvedSettings?.defaultTone) setTone(resolvedSettings.defaultTone);
+          if (resolvedSettings?.defaultLanguage) setLanguage(resolvedSettings.defaultLanguage);
+          const resolvedDests =
+            contextDestinations && contextDestinations.length > 0
+              ? contextDestinations
+              : localStore.getReviewDestinations(fallbackBiz.id);
+          setPublicDestinations(resolvedDests);
         }
       } else if (isMounted) {
         setBiz(null);
@@ -237,8 +293,9 @@ export const CustomerReviewPage: React.FC = () => {
             body: {
               businessId: biz.id,
               campaignCode: campaignTag || 'DIRECT',
+              staffId: staffTag,
               eventType: 'QR_SCANNED',
-              metadata: { sessionId },
+              metadata: { sessionId, staffId: staffTag },
             },
           }).catch(console.warn);
         }
@@ -280,6 +337,8 @@ export const CustomerReviewPage: React.FC = () => {
   }
 
   const activeBiz = biz;
+  const settings = publicSettings || contextSettings;
+  const destinations = publicDestinations.length > 0 ? publicDestinations : contextDestinations;
 
   // Active user answers list
   const answeredList: CustomerAnswer[] = questions
@@ -342,6 +401,7 @@ export const CustomerReviewPage: React.FC = () => {
         id: sessionId,
         business_id: activeBiz.id,
         campaign_id: campaignId || null,
+        staff_id: staffUuid || null,
         status: 'QUESTIONS_COMPLETED',
         selected_language: language,
         selected_tone: tone,
@@ -396,18 +456,37 @@ export const CustomerReviewPage: React.FC = () => {
       setReviewResult(result);
       setEditedText(result.reviewText);
 
-      // 1. Auto-extract search keywords from customer answers to boost restaurant Google ranking
+      // 1. Auto-extract search keywords from customer answers (works for unauthenticated public visitors via RPC!)
       const extracted = extractKeywordsFromCustomerAnswers(answeredList, activeBiz.category);
       setExtractedKeywords(extracted);
       if (extracted.length > 0) {
-        autoExtractAndSaveKeywords(extracted);
+        if (isSupabaseConfigured && supabase) {
+          for (const kw of extracted) {
+            supabase.rpc('record_extracted_keyword', {
+              p_business_id: activeBiz.id,
+              p_keyword: kw,
+            }).then(({ error }) => {
+              if (error) console.warn('record_extracted_keyword RPC warning:', error);
+            });
+          }
+        } else if (currentBusiness?.id === activeBiz.id) {
+          autoExtractAndSaveKeywords(extracted);
+        } else if (isLocalFallbackAllowed) {
+          localStore.autoExtractAndSaveKeywords(activeBiz.id, extracted);
+        }
       }
 
-      // 2. Generate instant personalized auto-reply from the restaurant for the customer
+      // 2. Generate instant personalized auto-reply directly from resolved business (works even when logged out!)
       const orderedItemsList = answeredList
-        .filter(a => /order|dish|bought|item|food|drink/i.test(a.questionText))
+        .filter(a => /order|dish|bought|item|food|drink|service|treatment/i.test(a.questionText))
         .map(a => a.answerText);
-      const autoReply = triggerInstantCustomerReply(orderedItemsList, result.sentiment);
+      const autoReply = generateInstantCustomerReply({
+        businessName: activeBiz.name,
+        itemsMentioned: orderedItemsList,
+        sentiment: result.sentiment,
+        signature: settings?.autoReplyCustomSignature || `${activeBiz.name} Team`,
+        language,
+      });
       setInstantReplyText(autoReply);
 
       setCurrentStep('DRAFT_EDIT');
@@ -417,7 +496,8 @@ export const CustomerReviewPage: React.FC = () => {
       const sessionObj: ReviewSession = {
         id: sessionId,
         businessId: activeBiz.id,
-        campaignId: campaignTag,
+        campaignId: campaignId || undefined,
+        staffId: staffTag,
         status: 'GENERATED',
         selectedLanguage: language,
         selectedTone: tone,
@@ -443,6 +523,7 @@ export const CustomerReviewPage: React.FC = () => {
           id: sessionId,
           business_id: activeBiz.id,
           campaign_id: campaignId || null,
+          staff_id: staffUuid || null,
           status: 'GENERATED',
           selected_language: language,
           selected_tone: tone,
@@ -462,8 +543,9 @@ export const CustomerReviewPage: React.FC = () => {
           body: {
             businessId: activeBiz.id,
             campaignCode: campaignTag || 'DIRECT',
+            staffId: staffTag,
             eventType: 'REVIEW_GENERATED',
-            metadata: { sessionId, generationCount: nextCount },
+            metadata: { sessionId, generationCount: nextCount, staffId: staffTag, sentiment: result.sentiment },
           },
         }).catch(console.warn);
       }
@@ -587,8 +669,9 @@ export const CustomerReviewPage: React.FC = () => {
         body: {
           businessId: activeBiz.id,
           campaignCode: campaignTag || 'DIRECT',
+          staffId: staffTag,
           eventType: 'GOOGLE_CLICKED',
-          metadata: { sessionId },
+          metadata: { sessionId, staffId: staffTag, sentiment: reviewResult?.sentiment || 'positive' },
         },
       }).catch(console.warn);
     }
@@ -612,7 +695,7 @@ export const CustomerReviewPage: React.FC = () => {
     if (!editedText.trim()) return;
     await submitPrivateFeedback({
       businessId: activeBiz.id,
-      campaignId: campaignTag,
+      campaignId: campaignId || undefined,
       customerName: complaintName.trim() || undefined,
       customerPhone: complaintPhone.trim() || undefined,
       customerEmail: complaintEmail.trim() || undefined,
@@ -631,19 +714,21 @@ export const CustomerReviewPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-start p-3 sm:p-6 antialiased">
-      {/* Quick Navigation Back to Business Dashboard */}
-      <div className="w-full max-w-lg mb-3 flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 px-1">
-        <Link
-          to="/dashboard"
-          className="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 bg-white/80 hover:bg-white px-3 py-1.5 rounded-lg border border-slate-200/80 shadow-xs transition shrink-0"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Exit to Owner Dashboard</span>
-        </Link>
-        <span className="text-[11px] font-medium text-slate-400 text-left xs:text-right">
-          ReviewFlow Customer Experience
-        </span>
-      </div>
+      {/* Quick Navigation Back to Business Dashboard — ONLY visible to authenticated owners */}
+      {user && (
+        <div className="w-full max-w-lg mb-3 flex flex-col xs:flex-row items-start xs:items-center justify-between gap-2 px-1">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center space-x-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 bg-white/80 hover:bg-white px-3 py-1.5 rounded-lg border border-slate-200/80 shadow-xs transition shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Exit to Owner Dashboard</span>
+          </Link>
+          <span className="text-[11px] font-medium text-slate-400 text-left xs:text-right">
+            Owner Preview Mode
+          </span>
+        </div>
+      )}
 
       {/* Main Experience Container */}
       <div className="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col">

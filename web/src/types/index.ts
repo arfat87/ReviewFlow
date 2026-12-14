@@ -91,7 +91,11 @@ export interface Business {
   updatedAt: string;
 }
 
-export type KeywordSource = 'AUTO_EXTRACTED' | 'MANUAL' | 'SUGGESTED';
+export type UserRole = 'CUSTOMER' | 'SUPPORT_AGENT' | 'SUPER_ADMIN';
+
+export type BadReviewAutoReplyMode = 'APPROVE_FIRST' | 'AUTO_POST' | 'OFF';
+
+export type KeywordSource = 'AUTO_EXTRACTED' | 'MANUAL' | 'SUGGESTED' | 'GOOGLE_MAPS_INSIGHTS';
 
 export interface SearchKeyword {
   id: string;
@@ -100,6 +104,9 @@ export interface SearchKeyword {
   source: KeywordSource;
   occurrences: number;
   isTargetRanking: boolean;
+  monthlyImpressions?: number;
+  googleMapsSynced?: boolean;
+  trendDelta?: number;
   lastSeenAt: string;
   createdAt: string;
 }
@@ -132,6 +139,7 @@ export interface BusinessSettings {
   autoReplyCustomSignature?: string;
   includeSeoKeywordsInReply?: boolean;
   enableInstantCustomerReply?: boolean;
+  badReviewAutoReplyMode?: BadReviewAutoReplyMode;
   targetSearchKeywords?: string[];
 }
 
@@ -216,6 +224,8 @@ export interface UserProfile {
   fullName?: string;
   avatarUrl?: string;
   phone?: string;
+  role?: UserRole;
+  isSuspended?: boolean;
   createdAt: string;
 }
 
@@ -231,6 +241,7 @@ export interface ReviewSession {
   id: string;
   businessId: string;
   campaignId?: string;
+  staffId?: string;
   status: ReviewSessionStatus;
   selectedLanguage: string;
   selectedTone: ReviewTone;
@@ -268,7 +279,7 @@ export interface SubscriptionPlan {
   features: string[];
 }
 
-export type SubscriptionTier = 'FREE' | 'PRO' | 'AGENCY';
+export type SubscriptionTier = 'FREE' | 'STARTER' | 'PRO' | 'ENTERPRISE';
 export type SubscriptionStatus = 'ACTIVE' | 'PAST_DUE' | 'CANCELLED';
 
 export interface UserSubscription {
@@ -362,5 +373,247 @@ export interface ToastMessage {
   title?: string;
   message: string;
   durationMs?: number;
+}
+
+// ============================================================================
+// GROWTH OS: SOCIAL AUTO-POSTING (INSTAGRAM & FACEBOOK)
+// ============================================================================
+
+export type SocialPlatform = 'INSTAGRAM' | 'FACEBOOK';
+
+export type SocialConnectionStatus =
+  | 'CONNECTED'
+  | 'DISCONNECTED'
+  | 'EXPIRED'
+  | 'REVOKED'
+  | 'NEEDS_ATTENTION';
+
+export type SocialPostFrequency = 'DAILY' | 'ALTERNATE_DAYS' | 'WEEKDAYS';
+
+export type SocialImageSource = 'AI_GENERATED' | 'BUSINESS_LIBRARY' | 'MIXED';
+
+export type SocialPostStatus = 'DRAFT' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'FAILED';
+
+export interface SocialOAuthConnection {
+  id: string;
+  businessId: string;
+  platform: SocialPlatform;
+  pageId?: string;
+  pageName?: string;
+  igBusinessAccountId?: string;
+  igUsername?: string;
+  tokenExpiresAt?: string;
+  connectionStatus: SocialConnectionStatus;
+  lastSyncedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SocialAutoPostSettings {
+  id: string;
+  businessId: string;
+  enabled: boolean;
+  postFrequency: SocialPostFrequency;
+  preferredPostTime: string;
+  timezone: string;
+  imageSource: SocialImageSource;
+  captionLanguage: 'en' | 'hi' | 'hinglish';
+  brandVoice?: string;
+  includeSeoKeywords: boolean;
+  include5StarReviews: boolean;
+  customHashtags: string[];
+  menuOrServiceHighlights: string[];
+  updatedAt: string;
+}
+
+export interface BusinessMediaAsset {
+  id: string;
+  businessId: string;
+  storagePath?: string;
+  publicUrl: string;
+  title: string;
+  categoryTag?: string;
+  usageCount: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface SocialPost {
+  id: string;
+  businessId: string;
+  platform: SocialPlatform | 'BOTH';
+  status: SocialPostStatus;
+  caption: string;
+  hashtags: string[];
+  imageUrl: string;
+  imagePrompt?: string;
+  imageSourceUsed?: 'AI_GENERATED' | 'BUSINESS_LIBRARY';
+  scheduledFor?: string;
+  publishedAt?: string;
+  externalPostId?: string;
+  externalPermalink?: string;
+  errorMessage?: string;
+  retryCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ============================================================================
+// GROWTH OS: SUPPORT TEAM TICKETING
+// ============================================================================
+
+export type SupportTicketCategory =
+  | 'GOOGLE_MAPS'
+  | 'SOCIAL_AUTOPOST'
+  | 'BILLING'
+  | 'QR_STANDEE'
+  | 'MOBILE_APP'
+  | 'BUG_REPORT'
+  | 'OTHER';
+
+export type SupportTicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+
+export type SupportTicketStatus =
+  | 'OPEN'
+  | 'IN_PROGRESS'
+  | 'WAITING_ON_CUSTOMER'
+  | 'RESOLVED'
+  | 'CLOSED';
+
+export interface SupportTicket {
+  id: string;
+  businessId: string;
+  businessName?: string;
+  ownerId: string;
+  ownerName?: string;
+  ownerEmail?: string;
+  assignedAgentId?: string;
+  assignedAgentName?: string;
+  subject: string;
+  category: SupportTicketCategory;
+  priority: SupportTicketPriority;
+  status: SupportTicketStatus;
+  errorLogId?: string;
+  diagnosticsSnapshot?: Record<string, any>;
+  createdAt: string;
+  updatedAt: string;
+  resolvedAt?: string;
+}
+
+export interface SupportTicketMessage {
+  id: string;
+  ticketId: string;
+  senderId: string;
+  senderName?: string;
+  senderRole: UserRole;
+  message: string;
+  isInternalNote: boolean;
+  attachmentUrl?: string;
+  createdAt: string;
+}
+
+// ============================================================================
+// GROWTH OS: COMPANY SYSTEM ERROR MONITORING & AUTOMATION JOBS
+// ============================================================================
+
+export type SystemErrorSource =
+  | 'WEB_FRONTEND'
+  | 'ANDROID_APP'
+  | 'EDGE_GENERATE_REVIEW'
+  | 'EDGE_GOOGLE_SYNC'
+  | 'EDGE_SOCIAL_AUTOPOST'
+  | 'EDGE_META_OAUTH'
+  | 'EDGE_STRIPE';
+
+export type SystemErrorSeverity = 'WARNING' | 'ERROR' | 'CRITICAL';
+
+export type SystemErrorStatus = 'OPEN' | 'INVESTIGATING' | 'RESOLVED' | 'IGNORED';
+
+export interface SystemErrorLog {
+  id: string;
+  businessId?: string;
+  businessName?: string;
+  userId?: string;
+  source: SystemErrorSource;
+  severity: SystemErrorSeverity;
+  errorCode?: string;
+  message: string;
+  stackTrace?: string;
+  contextPayload?: Record<string, any>;
+  status: SystemErrorStatus;
+  resolvedBy?: string;
+  resolutionNote?: string;
+  createdAt: string;
+  resolvedAt?: string;
+}
+
+export type AutomationJobType =
+  | 'DAILY_SOCIAL_POST'
+  | 'SYNC_GOOGLE_REVIEWS'
+  | 'SYNC_GOOGLE_KEYWORDS'
+  | 'AUTO_REPLY_REVIEWS';
+
+export type AutomationJobStatus = 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED';
+
+export interface AutomationJob {
+  id: string;
+  businessId: string;
+  businessName?: string;
+  jobType: AutomationJobType;
+  status: AutomationJobStatus;
+  payload?: Record<string, any>;
+  result?: Record<string, any>;
+  errorMessage?: string;
+  attempts: number;
+  scheduledAt: string;
+  completedAt?: string;
+  createdAt: string;
+}
+
+export interface PlatformConfig {
+  id: string;
+  maintenanceMode: boolean;
+  globalAutopostEnabled: boolean;
+  globalAutoreplyEnabled: boolean;
+  defaultGeminiModel: string;
+  maxDailyAiImagesPerBiz: number;
+  updatedAt: string;
+}
+
+export interface AdminCustomerSummary {
+  businessId: string;
+  ownerId: string;
+  ownerName: string;
+  ownerEmail: string;
+  businessName: string;
+  businessSlug: string;
+  category: BusinessCategory;
+  planTier: SubscriptionTier;
+  subscriptionStatus: SubscriptionStatus;
+  monthlyReviewsUsed: number;
+  monthlyReviewLimit: number;
+  googleStatus: GoogleConnectionStatus;
+  instagramStatus: SocialConnectionStatus;
+  facebookStatus: SocialConnectionStatus;
+  autopostEnabled: boolean;
+  isSuspended: boolean;
+  unresolvedErrorCount: number;
+  openTicketCount: number;
+  lastActivityAt: string;
+  createdAt: string;
+}
+
+export interface AdminOverviewStats {
+  totalBusinesses: number;
+  activePaidCustomers: number;
+  mrrUsd: number;
+  todayReviewsGenerated: number;
+  todaySocialPostsPublished: number;
+  todaySocialPostsFailed: number;
+  googleReviewsReplied: number;
+  unresolvedErrors: number;
+  criticalErrors: number;
+  openSupportTickets: number;
+  urgentSupportTickets: number;
 }
 

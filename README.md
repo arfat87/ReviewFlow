@@ -1,463 +1,258 @@
-# ReviewFlow 🌟 — Enterprise AI Review Assistant & Omnichannel SaaS Platform
+# ReviewFlow Growth OS 🌟 — 2-Tier AI Reputation, Daily Social Auto-Post & SaaS Operations Platform
 
-> **“Turn real experiences into genuine reviews while protecting your reputation.”**
+> **“Turn real experiences into genuine reviews, automate daily Instagram & Facebook marketing, dominate Google Maps search keywords, and run your entire SaaS operation from one unified platform.”**
 >
-> ReviewFlow is an all-in-one, multi-location AI review generation, private negative feedback deflection shield, printable standee design studio, omnichannel customer outreach, and native Android mobile operations SaaS platform.
+> **ReviewFlow Growth OS** is a complete **2-Tier Multi-Tenant SaaS Platform** combining a **Customer Ecosystem** (Business Web Portal + Native Android Operations App + Login-Free Public Funnel & Embeds) with an internal **Company Super-Admin Control Panel** (RBAC, Live Error Monitor, 1-Click Job Retry, Customer Overrides & Support Team Helpdesk).
 
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Android](https://img.shields.io/badge/Android-SDK%2034-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.9.24-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.4-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-1.9%20%2F%20JVM%2017-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%26%20RLS-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
 [![Google Business Profile](https://img.shields.io/badge/Google%20Business%20Profile-API%20v1-4285F4?logo=google&logoColor=white)](https://developers.google.com/my-business)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Edge%20Functions-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Security](https://img.shields.io/badge/Security-Zero%20Client%20Tokens-brightgreen)](https://supabase.com/docs/guides/functions)
-[![Tests](https://img.shields.io/badge/Tests-50%2F50%20Passing-success)](tests/)
+[![Meta Graph API](https://img.shields.io/badge/Meta%20Graph%20API-IG%20%26%20FB%20Auto--Post-0668E1?logo=meta&logoColor=white)](https://developers.facebook.com/)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Text%20%26%20Imagen%20AI-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
+[![Stripe](https://img.shields.io/badge/Stripe-Checkout%20%26%20Webhooks-635BFF?logo=stripe&logoColor=white)](https://stripe.com/)
+[![Security](https://img.shields.io/badge/Security-Column--Revoked%20Tokens%20%26%20RBAC-brightgreen)](supabase/migrations/20261211000006_growth_os_and_admin_panel.sql)
+[![Tests](https://img.shields.io/badge/Tests-62%2F62%20Passing-success)](web/tests/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
 
 ## 📑 Table of Contents
 
-1. [📖 Product Vision & SaaS Architecture](#-product-vision--saas-architecture)
-2. [🔗 Web (`web/`) & Mobile App (`app/`) Dual-Platform Relationship & Connection Logic](#-web-web-mobile-app-app-dual-platform-relationship--connection-logic)
-   - [Architectural Separation & Purpose](#architectural-separation--purpose)
-   - [End-to-End Feedback & Resolution Data Flow](#end-to-end-feedback--resolution-data-flow)
-   - [Unified Shared Data Layer](#unified-shared-data-layer)
-   - [Native Hardware & AndroidBridge Integration](#native-hardware--androidbridge-integration)
-3. [🏛️ The 9 Core Enterprise Pillars](#️-the-9-core-enterprise-pillars)
-4. [🔄 The Frictionless Customer Review Journey & Instant Auto-Reply](#-the-frictionless-customer-review-journey--instant-auto-reply)
-5. [📈 Google Search Keywords & Local SEO Ranking Booster](#-google-search-keywords--local-seo-ranking-booster)
-6. [🤖 Live Reviews Sync & AI Auto-Pilot Mode](#-live-reviews-sync--ai-auto-pilot-mode)
-7. [🛡️ Negative Feedback Deflection Shield & Private Inbox](#️-negative-feedback-deflection-shield--private-inbox)
-8. [🌐 Multi-Platform Review Destinations Hub](#-multi-platform-review-destinations-hub)
-9. [🖨️ Printable Standee Studio & PDF Engine](#️-printable-standee-studio--pdf-engine)
-10. [💳 SaaS Monetization, Tiers & Quota Engine](#-saas-monetization-tiers--quota-engine)
-11. [📲 Omnichannel Outreach (WhatsApp, SMS, Email, CSV)](#-omnichannel-outreach-whatsapp-sms-email-csv)
-12. [👥 Staff Attribution & Gamification Leaderboard](#-staff-attribution--gamification-leaderboard)
-13. [🧩 Embeddable Social Proof Widgets](#-embeddable-social-proof-widgets)
-14. [🏢 Google Business Profile OAuth & Owner Onboarding](#-google-business-profile-oauth--owner-onboarding)
-15. [🛡️ Security Hardening & Zero-Leakage Architecture](#️-security-hardening--zero-leakage-architecture)
-16. [🗄️ Database Schema, Migrations & RLS Policies](#️-database-schema-migrations--rls-policies)
-17. [🗂️ Detailed Project Directory Structure](#️-detailed-project-directory-structure)
-18. [🚀 Quickstart & Development Server](#-quickstart--development-server)
-19. [🧪 Automated Test Suite & Production Build](#-automated-test-suite--production-build)
-20. [❓ Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
-21. [📄 License](#-license)
+1. [📖 Product Vision & 2-Tier SaaS Architecture](#-product-vision--2-tier-saas-architecture)
+2. [🏢 Tier 1: Customer Ecosystem (Web Portal, Android App & Public Funnel)](#-tier-1-customer-ecosystem-web-portal-android-app--public-funnel)
+   - [Customer Web Portal (`web/`)](#customer-web-portal-web)
+   - [Android Mobile Operations App (`app/`) & `AndroidBridge`](#android-mobile-operations-app-app--androidbridge)
+   - [Public Customer Funnel (`/review/:slug`) & Lightweight Website Embed (`/embed/:slug`)](#public-customer-funnel-reviewslug--lightweight-website-embed-embedslug)
+3. [🛡️ Tier 2: Company Super-Admin Control Panel (`/admin/*`) & RBAC](#️-tier-2-company-super-admin-control-panel-admin--rbac)
+4. [📸 Daily AI Instagram & Facebook Auto-Posting Engine](#-daily-ai-instagram--facebook-auto-posting-engine)
+5. [📈 Google Maps Search Keywords Insights, Live Review Sync & Bad-Review De-Escalation](#-google-maps-search-keywords-insights-live-review-sync--bad-review-de-escalation)
+6. [🎧 Built-In Customer Support System (`/support` ↔ `/admin/support`)](#-built-in-customer-support-system-support--adminsupport)
+7. [🏛️ Complete Customer Feature Matrix (12 Growth OS Modules)](#️-complete-customer-feature-matrix-12-growth-os-modules)
+8. [💳 4-Tier SaaS Pricing, Quotas & Stripe Billing](#-4-tier-saas-pricing-quotas--stripe-billing)
+9. [🛡️ Security Hardening & Zero-Leakage Architecture](#️-security-hardening--zero-leakage-architecture)
+10. [🗄️ Database Schema: All 6 SQL Migrations & RLS](#️-database-schema-all-6-sql-migrations--rls)
+11. [⚡ Supabase Edge Functions (All 9 Serverless Functions)](#-supabase-edge-functions-all-9-serverless-functions)
+12. [🗂️ Detailed Repository Directory Structure](#️-detailed-repository-directory-structure)
+13. [🚀 Quickstart, Environment Setup & Android Build](#-quickstart-environment-setup--android-build)
+14. [🧪 Automated Test Suite (62/62 Passing) & Production Build](#-automated-test-suite-6262-passing--production-build)
+15. [❓ Frequently Asked Questions (FAQ)](#-frequently-asked-questions-faq)
+16. [📄 License](#-license)
 
 ---
 
-## 📖 Product Vision & SaaS Architecture
+## 📖 Product Vision & 2-Tier SaaS Architecture
 
-### Why ReviewFlow?
-Every physical and online business faces two fundamental challenges:
-1. **The Positive Review Desert**: Over 90% of delighted customers walk out without writing a review due to *blank-screen paralysis* and keyboard fatigue.
-2. **The 1-Star Blindside**: Frustrated customers who encountered minor service mishaps immediately post a permanent 1-star public Google review because there was no instant, private channel to reach the management.
+Physical and multi-location businesses (restaurants, salons, hotels, clinics, gyms, retail shops, and automotive centers) face three compounding growth bottlenecks:
+1. **The Positive Review Desert**: Over 90% of happy customers walk out without writing a review due to blank-screen paralysis.
+2. **The 1-Star Blindside**: Frustrated guests post permanent 1★ Google reviews when they lack an instant private line to management—and defensive owner replies make matters worse.
+3. **Inconsistent Local Social Marketing**: Busy owners rarely post daily visuals to Instagram & Facebook or optimize their Google Maps listings for what local buyers actually search.
 
-### The ReviewFlow Solution
-ReviewFlow solves both problems simultaneously through a synchronized **Web + Mobile App Ecosystem**:
-- **For Happy Customers (4★ & 5★)**: Provides an effortless, anonymous mobile questionnaire that synthesizes customer-confirmed facts into an authentic first-person review draft with 1-click clipboard copy and routing to Google, TripAdvisor, Yelp, Facebook, Trustpilot, or Zomato.
-- **For Critical Customers (1★ to 3★)**: Activates a **Private Negative Feedback Shield** that gives the customer an immediate direct line to the manager to resolve their grievance privately via WhatsApp or phone before public damage occurs.
-- **Full Ethical Compliance**: Zero forced gating. Customers always retain an open button to proceed directly to Google or public platforms, maintaining 100% compliance with Google Maps Contributed Content policies.
-
-```
-                            ┌────────────────────────────────────────┐
-                            │    ReviewFlow Enterprise Architecture   │
-                            └───────────────────┬────────────────────┘
-                                                │
-         ┌────────────────────────┬─────────────┴────────────┬────────────────────────┐
-         ▼                        ▼                          ▼                        ▼
- 1. REPUTATION SHIELD    2. MULTI-PLATFORM          3. STANDEE STUDIO        4. SAAS BILLING & TIERS
-   Private Deflection       Destination Hub            Print-Ready PDF           Free (30 reviews/mo)
-   Inbox & Direct WhatsApp  Google, TripAdvisor,       Table Tents (A5),         Starter (200/mo)
-   Resolution with Mgr      Yelp, Facebook, etc.       Acrylic Counter Stands,   Pro & Enterprise
-                                                       Window & Bill Inserts
-         │                        │                          │                        │
-         ▼                        ▼                          ▼                        ▼
- 5. OMNICHANNEL INVITES  6. STAFF ATTRIBUTION       7. LIVE REVIEWS & AI     8. SOCIAL PROOF WIDGETS
-   WhatsApp 1-Click Link,   Waiters & Team Leader-     Auto-Reply Engine         Floating Badge, Modals,
-   SMS, Email & CSV Bulk    board & QR tracking        Always-on auto-pilot      Copyable embed HTML/JS
-         │
-         └───────────────────────────────────┐
-                                             ▼
-                                  9. SEARCH KEYWORDS & SEO
-                                    Local Pack ranking booster,
-                                    dish/service auto-extraction,
-                                    SERP simulator & auto-replies
-```
-
----
-
-## 🔗 Web (`web/`) & Mobile App (`app/`) Dual-Platform Relationship & Connection Logic
-
-ReviewFlow is architected as a **cohesive two-tier ecosystem**: the **Web Platform (`web/`)** acts as the business's centralized Administrative & Marketing Headquarters, while the **Mobile Android App (`app/`)** serves as the on-ground Storefront & POS Operations Companion.
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────────────────────┐
-│                                REVIEWFLOW UNIFIED ECOSYSTEM                                    │
-└────────────────────────────────────────────────┬────────────────────────────────────────────────┘
-                                                 │
-                  ┌──────────────────────────────┴──────────────────────────────┐
-                  ▼                                                             ▼
-   ┌───────────────────────────────┐                             ┌───────────────────────────────┐
-   │        WEB APPLICATION        │                             │      ANDROID MOBILE APP       │
-   │           (`web/`)            │                             │           (`app/`)            │
-   │  Administrative & Public Hub  │                             │   On-Ground Store Operations  │
-   ├───────────────────────────────┤                             ├───────────────────────────────┤
-   │ • Owner Onboarding & OAuth    │                             │ • Live Standee / Counter Mode │
-   │ • Full Multi-Location Suite   │                             │ • Floor Staff Shift Switcher  │
-   │ • Standee Studio & PDF Print  │                             │ • Instant Shield Alert Inbox  │
-   │ • SEO Keyword Harvester & SERP│                             │ • 1-Tap Native WhatsApp/Dial  │
-   │ • SaaS Billing & Quota Engine │                             │ • Live Reviews Monitoring     │
-   │ • Staff Leaderboard Directory │                             │ • Gemini AI Auto-Pilot Review │
-   │ • 4-Step Customer Review Flow │                             │ • Native AndroidBridge Bridge │
-   └──────────────┬────────────────┘                             └──────────────┬────────────────┘
-                  │                                                             │
-                  │                      ┌────────────────┐                     │
-                  └─────────────────────>│ SHARED STORAGE │<────────────────────┘
-                                         │ & BACKEND SYNC │
-                                         │ (Supabase SQL  │
-                                         │ + Local State) │
-                                         └───────┬────────┘
-                                                 │
-                                                 ▼
-                                     ┌───────────────────────┐
-                                     │  PHYSICAL CUSTOMER    │
-                                     │   (Table QR / NFC)    │
-                                     └───────────────────────┘
-```
-
-### Architectural Separation & Purpose
-
-| Dimension | Web Application (`web/`) | Android Mobile Application (`app/`) |
-|:---|:---|:---|
-| **Primary Audience** | Business Owners, CMOs, General Managers, Marketing Agencies | Store Managers, Front-Desk Hosts, Floor Supervisors, Waitstaff |
-| **Primary Context** | Office desktop, laptop, tablet, or web browser | Cashier counter tablet, manager's smartphone, digital table standee |
-| **Key Responsibilities**| • Complete SaaS onboarding & Google Business Profile linking<br>• Subscription tier management (Stripe)<br>• Standee design studio & high-res vector PDF generation<br>• Question builder & experience chips customization<br>• Multi-platform review destination configurations<br>• Search keyword bank management & SERP simulation<br>• **Hosts the public customer review funnel (`/r/:slug`)** | • Operates as a dynamic, interactive counter standee<br>• Staff assignment on the fly (e.g., Table 4 assigned to Marco)<br>• Instant triage for intercepted 1★–3★ customer grievances<br>• Direct hardware dialing and WhatsApp customer launch<br>• Real-time review feed monitoring with 1-tap AI reply approvals<br>• Multi-location branch switching on the floor |
-| **Tech Stack** | React 19, TypeScript 5.7, Vite 6.4, Tailwind CSS 3.4 | Android SDK 34, Kotlin 1.9, Hardware AndroidBridge, Hardware Intents |
-
----
-
-### End-to-End Feedback & Resolution Data Flow
-
-The following sequence details how the Web and Mobile applications interact dynamically during daily operations:
+**ReviewFlow Growth OS** solves all three inside a **2-Tier SaaS Platform**:
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor Staff as Floor Staff / Host
-    participant App as Android Mobile App (app/)
-    actor Cust as Customer
-    participant Web as Web Review Flow (web/)
-    participant DB as Supabase / Storage
-    participant Mgr as Store Manager (Mobile)
-
-    Staff->>App: Selects active shift & attributed staff (e.g., Marco)
-    App->>App: Updates live Standee QR (reviewflow.me/slug?staff=marco)
-    Cust->>App: Scans QR code or taps phone on NFC standee
-    Cust->>Web: Opens Customer Review Funnel on customer's phone
-    
-    alt Positive Experience (4★ or 5★)
-        Cust->>Web: Answers 3-4 food & service chips
-        Web->>Web: Gemini synthesizes authentic review draft
-        Cust->>Web: Copies text & sees Instant Auto-Reply thank-you card
-        Cust->>Web: Clicks "Open Google" to paste & post publicly
-        Web->>DB: Records review conversion + attributes points to Marco
-        DB->>App: Live Reviews tab updates with review + AI reply draft
-        Mgr->>App: Taps "Approve & Post" to publish reply to Google
-    else Critical Experience (1★ to 3★)
-        Cust->>Web: Rates 1-2★ or flags service complaint
-        Web->>Web: Reputation Shield intercepts grievance privately
-        Cust->>Web: Submits details (Name, Phone, Grievance details)
-        Web->>DB: Saves to private_feedbacks (status: UNRESOLVED)
-        DB->>App: Urgent alert appears on Mobile App Reputation Shield
-        Mgr->>App: Taps "1-Tap WhatsApp Action" or Phone icon
-        App->>App: AndroidBridge triggers native WhatsApp/Phone dialer
-        Mgr->>Cust: Resolves issue privately with apology & perk
-        Mgr->>App: Updates grievance status to RESOLVED
-        App->>DB: Syncs RESOLVED status back to central database
+flowchart TB
+    subgraph TIER1["TIER 1: CUSTOMER ECOSYSTEM (Paying Business Owners & Guests)"]
+        ANDROID["Android Mobile App (app/)<br/>5 Tabs: Home • Inbox • Reviews • Social • Standee<br/>Supabase JWT Auth • 2-Way Sync • Support Modal"]
+        BIZWEB["Customer Web Portal (web/)<br/>Dashboard • Social Auto-Post • SEO Keywords<br/>Live Reviews • Standee Studio • Billing • Support"]
+        FUNNEL["Public Customer Funnel & Embed<br/>/review/:slug & /embed/:slug<br/>(Zero-Login Mobile Web + ?staff Attribution)"]
     end
+
+    subgraph TIER2["TIER 2: COMPANY SUPER-ADMIN CONTROL PANEL (web/ /admin/*)"]
+        ADMIN_DASH["/admin — Master KPI & Health Command Center"]
+        ADMIN_CUST["/admin/customers — Multi-Tenant Directory & Overrides"]
+        ADMIN_ERR["/admin/errors — Live Error Monitor & 1-Click Job Retry"]
+        ADMIN_SUPP["/admin/support — Support Team 3-Pane Helpdesk"]
+        ADMIN_SET["/admin/settings — Global Kill-Switches & AI Config"]
+    end
+
+    subgraph CLOUD["SHARED BACKEND (Supabase PostgreSQL + 9 Edge Functions + Storage)"]
+        DB[("PostgreSQL + Strict RLS<br/>6 Sequential Migrations<br/>Storage: business-media")]
+        EF_AI["generate-review & social-autopost<br/>(Gemini Text + Imagen AI)"]
+        EF_META["meta-social<br/>(Meta OAuth + IG/FB Publisher)"]
+        EF_GBP["google-business<br/>(Maps Keywords + Live Reviews + Replies)"]
+        EF_BILL["stripe-checkout & stripe-webhook<br/>(HMAC-SHA256 Verified Billing)"]
+        EF_OPS["admin-ops, send-manager-alert & track-analytics"]
+    end
+
+    subgraph EXT["EXTERNAL PLATFORMS"]
+        META["Instagram Graph API<br/>& Facebook Pages API"]
+        GOOGLE["Google Business Profile API<br/>& Performance (Keywords) API"]
+        GEMINI["Google Gemini & Imagen AI"]
+        STRIPE["Stripe Payments"]
+        ALERTS["Resend Email & Twilio WhatsApp"]
+    end
+
+    ANDROID <--> DB
+    BIZWEB <--> DB
+    FUNNEL --> DB
+    TIER2 <--> DB
+
+    BIZWEB --> EF_AI
+    BIZWEB --> EF_META
+    BIZWEB --> EF_GBP
+    BIZWEB --> EF_BILL
+    TIER2 --> EF_OPS
+    ANDROID --> EF_OPS
+    FUNNEL --> EF_OPS
+
+    EF_AI <--> GEMINI
+    EF_META <--> META
+    EF_GBP <--> GOOGLE
+    EF_BILL <--> STRIPE
+    EF_OPS --> ALERTS
 ```
 
 ---
 
-### Unified Shared Data Layer
+## 🏢 Tier 1: Customer Ecosystem (Web Portal, Android App & Public Funnel)
 
-Both the Web Application and the Android Mobile Application are powered by identical domain entities and maintain 100% interoperability:
+### Customer Web Portal (`web/`)
+Built with **React 19, TypeScript 5.7, Vite 6.2, and Tailwind CSS 3.4**, the business portal serves as the central marketing, reputation, and multi-location command center. Every route is lazy-loaded via `React.lazy` for fast initial paint and clean chunk isolation.
 
-1. **`businesses` & `business_settings`**:
-   - Master profiles, brand colors, Google Place IDs, and default rating thresholds (e.g., minimum 4★ for public redirection).
-2. **`business_staff`**:
-   - Staff directory created and managed on the Web platform, selectable on the Mobile App standee screen to attribute reviews to servers.
-3. **`private_feedbacks`**:
-   - Intercepted critical customer complaints. Filed through the Web customer review funnel (`CustomerReviewPage.tsx`), immediately surfaced on both the Web Private Inbox (`/inbox`) and the Mobile Android Shield screen (`Inbox` tab).
-4. **`synced_reviews`**:
-   - Central review repository from Google, Yelp, and TripAdvisor. AI auto-pilot drafts are generated and can be approved from either platform.
-5. **`reviewflow_storage_v1` Protocol**:
-   - Offline-first fallback schema ensuring seamless state synchronization even when developing locally without active cloud connections.
+| Dimension | Customer Web Portal (`web/`) | Android Mobile App (`app/`) |
+|:---|:---|:---|
+| **Primary Audience** | Business Owners, General Managers, Marketing Teams | Floor Managers, Front-Desk Hosts, Cashiers, Waitstaff |
+| **Primary Context** | Desktop / Tablet / Web Browser | Counter Standee Tablet & Manager Smartphone |
+| **Core Workflows** | • Multi-location onboarding & Google OAuth<br>• Daily IG/FB Auto-Post studio & Photo Library<br>• Google Maps Search Keywords & SERP simulator<br>• Live Reviews sync & Bad-Review policy controls<br>• Printable Standee Studio (A5, Acrylic, Window, Bill)<br>• 4-tier Stripe Billing, Staff Leaderboard & Support Desk<br>• Hosts public `/review/:slug` & `/embed/:slug` | • Real Supabase Auth Email+Password sign-in (JWT + auto-refresh)<br>• 5-tab navigation: **Home, Inbox, Reviews, Social, Standee**<br>• Live ISO-compliant Counter QR (`?staff=:id`) with configurable web domain<br>• Instant 1–3★ Shield triage with 1-tap native WhatsApp/Phone dialer<br>• Approve/publish today's IG/FB AI post & Google review replies<br>• In-App Support Center modal + automatic crash reporting (`ANDROID_APP`) |
+| **Tech Stack** | React 19, TypeScript 5.7, Vite 6.2, Tailwind CSS 3.4, Zod | Android SDK 34 (minSdk 26), Kotlin (JVM 17), `AndroidBridge`, `qr-gen.js` |
 
 ---
 
-### Native Hardware & AndroidBridge Integration
+### Android Mobile Operations App (`app/`) & `AndroidBridge`
 
-The Android mobile application utilizes a specialized native bridge ([`MainActivity.kt`](file:///c:/MY_ALL_ITEM/my%20all%20app/review-assistant/app/app/src/main/java/com/reviewflow/app/MainActivity.kt)) that extends web technology with native Android OS capabilities:
+The native Android client (`app/app/src/main/java/com/reviewflow/app/MainActivity.kt` + `app/app/src/main/assets/index.html` + `qr-gen.js`) is a fully functional storefront companion:
 
-- 🟢 **Native WhatsApp Intent Routing**:
-  ```kotlin
-  @JavascriptInterface
-  fun openWhatsAppWithPhone(phone: String, message: String) {
-      val cleanPhone = phone.replace("+", "").replace(" ", "").replace("-", "")
-      val uri = Uri.parse("https://api.whatsapp.com/send?phone=$cleanPhone&text=${Uri.encode(message)}")
-      context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-  }
-  ```
-  Allows the manager to contact an aggrieved customer with a single tap directly into WhatsApp, bypassing copy-pasting numbers.
-- 📞 **Native Phone Dialer Integration**:
-  ```kotlin
-  @JavascriptInterface
-  fun dialPhone(phone: String) {
-      val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(phone)}"))
-      context.startActivity(intent)
-  }
-  ```
-- 📤 **System Share Sheet**:
-  Native Android `ACTION_SEND` intent enables one-tap dispatch of review invite links to WhatsApp, Telegram, SMS, or Slack.
-- 🌐 **Deep Link & URL Interception**:
-  The `WebViewClient` intercepts `tel:`, `mailto:`, and `whatsapp:` links, safely handing them to the Android OS package manager with zero webview crashes.
+- **Real Supabase Auth & 2-Way Cloud Sync**: Managers sign in with Email + Password (`POST /auth/v1/token?grant_type=password`), storing JWT `access_token` + automatic `refresh_token` rotation. Syncs `businesses`, `business_staff`, `private_feedbacks`, `synced_reviews`, `social_posts`, `social_autopost_settings`, `support_tickets`, and `support_ticket_messages` with a **persistent offline write queue** that auto-flushes on reconnect.
+- **5-Tab Bottom Navigation**:
+  1. **Home**: Branch switcher, live KPI metrics, quick Support Center card, and recent activity.
+  2. **Inbox**: Real-time 1–3★ Reputation Shield complaints (`UNRESOLVED` → `CONTACTED` → `RESOLVED`) with 1-tap native WhatsApp & Phone call triggers.
+  3. **Reviews**: Live Google/multi-platform reviews with 1-tap AI reply approval & cloud write-back.
+  4. **Social**: Daily Instagram & Facebook Auto-Post toggle, category-tailored AI visual preview, editable caption/hashtags, **Regenerate**, **Approve & Post Now**, and publishing history.
+  5. **Standee**: Interactive counter QR display generated offline via ISO-compliant `qr-gen.js` (with Level-L fallback for long URLs), active floor staff selector (`?staff=:id`), and **Configurable Web App Base URL** (replacing any hardcoded domain).
+- **In-App Support Center Modal**: Accessible from the top-bar `support_agent` icon or Home card; lets staff file support tickets (category, priority, subject, message) with an **auto-attached Android diagnostics snapshot** and reply to Company Support Team threads.
+- **Automatic Crash & Error Telemetry**: Global `window.onerror` and `window.onunhandledrejection` handlers report deduplicated errors directly to `system_error_logs` (`source: 'ANDROID_APP'`) with device metadata so the Company Admin Panel sees mobile issues immediately.
+- **Native `AndroidBridge` (`MainActivity.kt`)**:
+  - `openWhatsApp(message)` & `openWhatsAppWithPhone(phone, message)` — Launches native WhatsApp directly into the customer's chat thread.
+  - `dialPhone(phoneNumber)` — Launches the Android native dialer (`ACTION_DIAL`).
+  - `shareText(title, text)` — Invokes the Android system share sheet (`ACTION_SEND`).
+  - `copyToClipboard(label, text)` & `showToast(message)` — Main-thread marshalled clipboard & toast notifications.
+  - `openExternalUrl(url)` — Routes Instagram, Facebook, Google Maps, Yelp, and TripAdvisor links safely to external browsers/apps.
+  - `getDeviceInfo()` — Returns structured JSON diagnostics (manufacturer, model, Android version, SDK level, app version, online status) for Support Tickets & Error Logs.
 
 ---
 
-## 🏛️ The 9 Core Enterprise Pillars
+### Public Customer Funnel (`/review/:slug`) & Lightweight Website Embed (`/embed/:slug`)
 
-| Pillar | Route | Description | Key Capabilities |
+1. **Login-Free Mobile Review Funnel** (`/review/:slug`, `/r/:slug`, plus optional `/:campaign` & `?staff=:id`):
+   - **Zero Auth / Zero Owner Chrome**: Unauthenticated visitors never see owner navigation or `"Exit to Owner Dashboard"` links.
+   - **7-Stage Tracked Journey**: `SCAN` → `ANSWER` → `CONFIRM_FACTS` → `WRITE` (AI Draft) → `EDIT` (5 plain-language rewrite pills) → `COPY` → `INSTANT AUTO-REPLY + PUBLIC POST`.
+   - **Unauthenticated Instant Auto-Reply & Keyword Harvesting**: Fetches `business_review_destinations` and `business_settings` publicly, generates an instant personalized management thank-you card without requiring owner login, and records extracted dish/service keywords via the atomic `record_extracted_keyword` RPC.
+   - **Staff Attribution**: Parses `?staff=ID`, records `review_sessions.staff_id`, and calls `increment_staff_review` via `track-analytics`.
+   - **UUID-Safe Reputation Shield**: Intercepts 1★–3★ experiences ethically (always keeping an open public link for Google policy compliance), validates campaign UUIDs safely, writes to `private_feedbacks`, and triggers `send-manager-alert` (Resend Email / Twilio WhatsApp).
+2. **Dedicated Lightweight Website Embed** (`/embed/:slug` — `EmbedReviewPage.tsx`):
+   - Ultra-clean iframe-ready review widget supporting `?theme=light|dark` and `?compact=true` with zero SaaS navigation chrome, generated directly from `/widgets` (`EmbedWidgetPage.tsx`) for WordPress, Shopify, Webflow, or custom HTML sites.
+
+---
+
+## 🛡️ Tier 2: Company Super-Admin Control Panel (`/admin/*`) & RBAC
+
+Protected by strict Role-Based Access Control (`CUSTOMER`, `SUPPORT_AGENT`, `SUPER_ADMIN`) and completely code-split from customer chunks, the **Company Operations Console** gives your internal team full visibility and operational control across every tenant:
+
+| Route | Component | Capabilities |
+|:---|:---|:---|
+| **`/admin`** | `AdminOverviewPage.tsx` | Master KPI Command Center: Total Businesses, Active Paying Customers & MRR, Today's IG/FB Auto-Posts Published vs Failed, Google Reviews Replied, Unresolved/Critical System Errors, Open/Urgent Support Tickets, 5-service live Health Strip with latency ping, and active kill-switch warning banners. |
+| **`/admin/customers`** | `AdminCustomersPage.tsx` | Multi-Tenant Customer & Business Directory: Search & filter by plan, category, or health/suspension state; view monthly quota usage meters and Google/IG/FB OAuth health badges; open Customer Detail Drawer to **Override Plan Tier**, **Reset Monthly Quota**, **Force Trigger Google Sync or Today's Social Post**, **Send Reconnect Alert**, **Suspend/Reactivate**, and inspect customer-scoped error logs & tickets. |
+| **`/admin/errors`** | `AdminErrorMonitorPage.tsx` | Live System Error & Automation Jobs Console: Real-time stream of `system_error_logs` & `automation_jobs` across `WEB_FRONTEND`, `ANDROID_APP`, `EDGE_GENERATE_REVIEW`, `EDGE_GOOGLE_SYNC`, `EDGE_SOCIAL_AUTOPOST`, `EDGE_META_OAUTH`, and `EDGE_STRIPE`. Includes expandable Stack Trace & JSON Context viewer, **1-Click Retry Failed Job**, **Send Reconnect Alert**, and **Mark Resolved with Fix Note**. |
+| **`/admin/support`** | `AdminSupportDeskPage.tsx` | 3-Pane Company Support Team Helpdesk: Filterable ticket queue (left), live customer thread + yellow **Internal Team Notes** toggle & canned replies (center), and **Live Customer Diagnostics Sidebar** (right — showing plan, OAuth token status, linked error logs, and attached diagnostics snapshot). |
+| **`/admin/settings`** | `AdminSystemSettingsPage.tsx` | Global Platform Control (`SUPER_ADMIN` write-protected): Kill-switches for **Maintenance Mode**, **Global Daily IG/FB Auto-Post**, and **Global AI Auto-Reply**; default Gemini model selector; max daily AI images per business; and 5-service API health ping triggers. |
+
+- **RBAC Enforcement**:
+  - Frontend guarded by `AdminRoute.tsx` (`canAccessAdminPanel` / `canManageSystemSettings` in `adminStore.ts`) + `AuthContext.tsx` loading `profiles.role` from Supabase (with a dev-only role switcher for local testing).
+  - Database guarded by `SECURITY DEFINER` helpers `public.is_company_staff()` and `public.is_super_admin()`, plus column-level `REVOKE UPDATE (role, is_suspended)` so customers can never self-elevate.
+  - Edge Function `admin-ops` verifies caller JWT and role server-side before executing any privileged cross-tenant operation.
+- **Automatic Frontend Error Capture**: `web/src/lib/errorReporter.ts` hooks into `ErrorBoundary.tsx` and global `window` error/rejection listeners to stream frontend crashes to `system_error_logs`.
+
+---
+
+## 📸 Daily AI Instagram & Facebook Auto-Posting Engine
+
+Built for hands-free daily local marketing across **8 business categories** (`RESTAURANT`, `SALON`, `HOTEL`, `HEALTHCARE`, `RETAIL`, `GYM`, `SERVICES`, `AUTOMOTIVE`):
+
+- **Customer Hub (`/social-autopost` — `SocialAutoPostPage.tsx`)**:
+  - **Instagram Business & Facebook Page OAuth Cards**: Connect via Meta Graph OAuth, view Page/IG handles, token expiry health badges, and disconnect cleanly.
+  - **Daily Schedule & Brand Settings**: Toggle auto-post ON/OFF; choose cadence (`DAILY`, `ALTERNATE_DAYS`, `WEEKDAYS`), preferred posting time & timezone; pick visual source (**AI Generated** via Gemini/Imagen, **Business Photo Library** from uploaded real dish/shop photos, or **Mixed**); select caption language (`en`, `hi`, `hinglish`); configure signature menu/service highlights and custom hashtags.
+  - **AI Post Studio**: 1-click **"Generate Today's Post"** produces category-tailored imagery + localized caption + local SEO hashtags with realistic **Instagram & Facebook feed mockups**, inline caption/hashtag editing, **Schedule for Today**, and **Publish Now**.
+  - **Business Photo Library**: Upload real business photos to Supabase Storage (`business-media` bucket) or add image URLs, tracked in `business_media_assets` with least-used rotation (`usage_count`).
+  - **Publishing Queue & History**: Track `DRAFT`, `SCHEDULED`, `PUBLISHING`, `PUBLISHED` (with live IG/FB permalinks), and `FAILED` posts with **1-Click Retry**.
+- **Serverless Automation (`meta-social` & `social-autopost` Edge Functions)**:
+  - `meta-social`: Handles `exchange-token` (60-day long-lived Page Access Token + linked IG Business Account discovery), `publish-post` (Facebook `/{page-id}/photos` + Instagram 2-step Container API `/{ig-user-id}/media` → `/{ig-user-id}/media_publish`), and `disconnect`.
+  - `social-autopost`: Handles `generate-preview` (Gemini text + Imagen/library selection) and `run-daily-scheduler` (callable by `pg_cron` with `CRON_SECRET` or Admin 1-click trigger). Every API failure automatically logs to `system_error_logs` for `/admin/errors`.
+
+---
+
+## 📈 Google Maps Search Keywords Insights, Live Review Sync & Bad-Review De-Escalation
+
+ReviewFlow upgrades Google Business Profile integration into a closed-loop local SEO & reputation engine:
+
+1. **Google Maps Search Keywords Insights (`/seo-keywords` + `google-business` `sync-search-keywords`)**:
+   - Pulls real monthly search queries customers type on Google Maps via Google Business Profile Performance API (`searchkeywords/impressions/monthly`).
+   - Displays **Monthly Search Impressions**, **Trend Delta**, **`Google Maps Verified`** badges, and a dedicated `Maps Verified` KPI/filter tab alongside auto-extracted review keywords and a live Google Local 3-Pack SERP simulator.
+2. **Live Google Reviews Sync & Direct Reply Publishing (`/live-reviews` + `google-business` `sync-reviews` & `post-review-reply`)**:
+   - Syncs live reviews into `synced_reviews`, computes sentiment (`positive` / `neutral` / `critical`), and publishes approved/auto-pilot replies back to Google Maps (`PUT .../reviews/{reviewId}/reply`).
+3. **Smart Bad-Review De-Escalation Engine (`web/src/lib/seoKeywords.ts`)**:
+   - **Bad-Review Policy Selector** in `/live-reviews`: Choose between **`Auto 4–5★ + Approve 1–3★`** (recommended safety default: instant auto-reply on happy reviews, empathetic AI draft held for owner approval on 1–3★ reviews) or **`Full Auto 1–5★`**.
+   - **Complaint Topic Detection (`detectComplaintTopic`)**: Identifies specific issues (wait time, food temperature, pricing, staff attitude, hygiene, booking delay).
+   - **Zero Robotic Keyword Stuffing on 1–3★ Reviews**: Crafts calm, non-defensive empathetic apologies acknowledging the exact issue with the manager's direct recovery phone/email/WhatsApp—**strictly suppressing promotional SEO keywords** on critical replies while prioritizing top `GOOGLE_MAPS_INSIGHTS` keywords on 4–5★ replies.
+
+---
+
+## 🎧 Built-In Customer Support System (`/support` ↔ `/admin/support`)
+
+- **Customer Web Portal (`/support` — `CustomerSupportPage.tsx`) & Android Mobile App (Support Center Modal)**:
+  - Business owners and store managers raise tickets across 7 categories (`GOOGLE_MAPS`, `SOCIAL_AUTOPOST`, `BILLING`, `QR_STANDEE`, `MOBILE_APP`, `BUG_REPORT`, `OTHER`) with priority levels (`LOW`, `MEDIUM`, `HIGH`, `URGENT`).
+  - Automatically attaches a **System Diagnostics Snapshot** (business ID, browser/Android device info, active route, recent errors).
+  - Split-pane live ticket tracker (`OPEN`, `IN_PROGRESS`, `WAITING_ON_CUSTOMER`, `RESOLVED`, `CLOSED`) with two-way messaging.
+- **Company Support Desk (`/admin/support` — `AdminSupportDeskPage.tsx`)**:
+  - Agents see incoming tickets alongside live tenant diagnostics, add **Internal Team Notes** (`is_internal_note = true`, strictly hidden from customers by RLS), assign agents, apply canned resolution templates, and resolve tickets in real time.
+
+---
+
+## 🏛️ Complete Customer Feature Matrix (12 Growth OS Modules)
+
+| # | Module | Route | Key Capabilities |
 |:---|:---|:---|:---|
-| **1. Reputation Shield** | `/inbox` | Negative feedback deflection & private resolution | Catches 1-3★ sentiment, manager inbox, status tracking (`UNRESOLVED` ➔ `CONTACTED` ➔ `RESOLVED`), 1-tap WhatsApp outreach. |
-| **2. Multi-Platform Hub** | `/destinations` | Cross-platform review distribution | Connects Google, TripAdvisor, Yelp, Facebook, Trustpilot, Zomato; allows customers to choose their preferred platform. |
-| **3. Standee Studio** | `/qr-studio` | Visual print designer & instant PDF generator | A5 Table Tents, Acrylic Counter Stands, Window Stickers, and Bill Slips with live preview and browser print engine. |
-| **4. SaaS Monetization** | `/billing` | Stripe-ready 4-tier subscription billing | Free, Starter, Pro, Enterprise tiers with dynamic review quotas, standee limits, and real-time monthly usage progress bars. |
-| **5. Omnichannel Outreach** | `/invites` | Direct review request delivery | 1-click WhatsApp message triggers, mobile SMS, email mailto generator, and CSV bulk campaign guidelines. |
-| **6. Staff Leaderboard** | `/staff` | Waiter and team review attribution | Attributed QR codes (`?staff=ID`), team leaderboards, star ratings average, and Gold/Silver/Bronze podium rankings. |
-| **7. Live Reviews & AI Replies**| `/live-reviews`| Real-time reputation management & auto-pilot | Centralized review feed across platforms, Always-On AI Auto-Pilot, pending review batch runner, and keyword-injected responses. |
-| **8. Social Proof Widgets** | `/widgets` | Website embeddable proof widgets | Floating review badges, review funnel popups, and footer CTA banners with copyable `<script>` integration. |
-| **9. Search Keywords & Local SEO**| `/seo-keywords`| Google Search & Maps Local Pack booster | Auto-extracts dish/service keywords from reviews, manages target keyword bank, weaves keywords into replies, and live SERP simulator. |
+| **1** | **Daily Social Auto-Post** | `/social-autopost` | IG Business & FB Page OAuth, daily AI visual + caption studio, Photo Library, publishing queue & retry. |
+| **2** | **Search Keywords & Maps SEO** | `/seo-keywords` | Google Maps Search Keywords sync, monthly impressions, auto-extracted dish/service bank, Local 3-Pack SERP simulator. |
+| **3** | **Live Reviews & De-Escalation** | `/live-reviews` | Live Google review sync, Bad-Review Policy toggle, empathetic 1–3★ de-escalation, 4–5★ SEO auto-replies. |
+| **4** | **Reputation Shield Inbox** | `/inbox` | Intercepts 1–3★ grievances (`UNRESOLVED` → `CONTACTED` → `RESOLVED`), instant email/WhatsApp manager alerts, 1-tap resolution. |
+| **5** | **Customer Support Center** | `/support` | Built-in ticketing & live chat with Company Support Team + auto-attached diagnostics. |
+| **6** | **Multi-Platform Destinations** | `/destinations` | Routes happy customers to Google, TripAdvisor, Yelp, Facebook, Trustpilot, and Zomato. |
+| **7** | **Printable Standee Studio** | `/qr-studio` | Live SVG QR generator + print-ready PDF designer (A5 Table Tent, Acrylic Stand, Window Decal, Bill Slip). |
+| **8** | **Omnichannel Invites** | `/invites` | 1-click WhatsApp, SMS, Email mailto invites, and CSV bulk campaign templates. |
+| **9** | **Staff Attribution & Gamification** | `/staff` | Per-staff QR codes (`?staff=ID`), `increment_staff_review` RPC tracking, Gold/Silver/Bronze leaderboard. |
+| **10** | **Website Embed Widgets** | `/widgets` | Copyable floating badge, review modal, banner CTA, and lightweight `/embed/:slug` iframe snippets. |
+| **11** | **4-Tier SaaS Billing** | `/billing` | Free, Starter, Growth Pro, Enterprise plans, monthly quota meters, and live Stripe Checkout/Webhooks. |
+| **12** | **Funnel Analytics & Onboarding** | `/analytics`, `/onboarding` | 7-stage conversion telemetry (`SCAN` → `GOOGLE`), Google Business Profile OAuth discovery wizard, custom Question Builder (`/questions`). |
 
 ---
 
-## 🔄 The Frictionless Customer Review Journey & Instant Auto-Reply
+## 💳 4-Tier SaaS Pricing, Quotas & Stripe Billing
 
-The customer review flow (`/review/:slug` or `/r/:slug`) is **100% login-free** and completes in under **45 seconds**:
+Aligned across `BillingPage.tsx`, `BusinessContext.tsx`, `subscriptions` table, and `stripe-checkout` / `stripe-webhook` Edge Functions:
 
-```
-┌───────────┐      ┌────────────┐      ┌─────────────┐      ┌───────────┐      ┌──────────┐      ┌──────────┐      ┌───────────────┐
-│ 1. SCAN   │ ───> │ 2. ANSWER  │ ───> │ 3. CONFIRM  │ ───> │ 4. WRITE  │ ───> │ 5. EDIT  │ ───> │ 6. COPY  │ ───> │ 7. AUTO-REPLY │
-│ Table QR  │      │ Quick-Tap  │      │ Experience  │      │ AI Draft  │      │ Personal │      │ Text to  │      │ + GOOGLE POST │
-│ or Stand  │      │ Chips      │      │ Bullet List │      │ Synthesis │      │ Rewrites │      │ Clipbrd  │      │ Direct Launch │
-└───────────┘      └────────────┘      └─────────────┘      └───────────┘      └──────────┘      └──────────┘      └───────────────┘
-```
-
-1. **Step 1 — Share (`QUESTIONS`)**: Customer taps 3–5 experience chips (food ordered, service quality, ambiance, highlights).
-2. **Step 2 — Confirm (`CONFIRM_FACTS`)**: Fact-extraction screen validates exact points shared with zero AI hallucination.
-3. **Step 3 — Draft & Edit (`DRAFT_EDIT`)**: Editable first-person draft generated with 5 plain-language rewrite pills:
-   - *"Make it shorter"*
-   - *"Make it more natural"*
-   - *"Make it friendlier"*
-   - *"Make it more detailed"*
-   - *"Try another version"*
-4. **Step 4 — Copy, Instant Auto-Reply & Direct (`COPIED_SUCCESS`)**:
-   - **1-Click Clipboard Copy**: Formatted review text copied instantly.
-   - **Instant Restaurant Auto-Reply Card**: The customer immediately sees a personalized thank-you card from the restaurant management directly on their screen, acknowledging the exact dishes they enjoyed and expressing genuine appreciation in real time.
-   - **Zero-Friction Redirect**: Direct button opens Google Reviews (or alternative selected platform) with a toast instructing *"Paste & hit Submit on Google"*.
-
----
-
-## 📈 Google Search Keywords & Local SEO Ranking Booster
-
-Physical businesses thrive on **Google Local Pack** and **Google Maps #1 ranking**. When nearby customers search for high-intent queries like:
-- *"best butter chicken near me"*
-- *"crispy thin-crust pizza in town"*
-- *"cozy cafe with fast wifi for work"*
-
-Google's ranking algorithm directly evaluates **customer review text** and **business owner review responses** to match keywords and determine local relevance. ReviewFlow turns every customer interaction into an organic SEO asset (`/seo-keywords`).
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│               ReviewFlow Dual-Engine SEO Architecture                  │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │
-          ┌─────────────────────────┴─────────────────────────┐
-          ▼                                                   ▼
- 1. AUTO KEYWORD HARVESTER                           2. TARGET KEYWORD BANK
-    Extracts dishes, food items, &                      Owner defines target search
-    experience words from customer                      phrases to dominate local
-    answers & submitted reviews                         Google Search & Maps results
-          │                                                   │
-          └─────────────────────────┬─────────────────────────┘
-                                    │
-                                    ▼
-                     3. CONTEXTUAL AI WEAVING ENGINE
-                        Weaves target ranking keywords
-                        naturally into:
-                        • Customer Review Drafts
-                        • Instant Customer Auto-Replies
-                        • Google Live Review Responses
-                                    │
-                                    ▼
-                4. GOOGLE MAPS #1 LOCAL PACK RANKING
-                   Higher prominence in local search,
-                   increased foot traffic & organic diners
-```
-
-### Key Capabilities of the SEO Hub:
-- 🍽️ **Automatic Dish & Service Extraction**: Parses survey answers and review content with intelligent stop-word cleaning (`cleanKeyword()`) to identify what real customers love most.
-- 🎯 **Target Keyword Management**: Business owners can add target ranking keywords (e.g., *"tandoori chai"*, *"handcrafted sourdough"*, *"romantic dinner"*), view search hit frequencies, and toggle **Target for SEO**.
-- 🔍 **Live Google Search & Maps Local Pack Simulator**: Real-time visual simulation of Google SERP showing the restaurant's #1 organic rank and 3-Pack listing preview for active target keywords.
-- ⚡ **Auto-Pilot Integration**: Every automatic reply crafts authentic sentences incorporating the business's active target keywords, elevating Google's contextual indexation score.
-
----
-
-## 🛡️ Negative Feedback Deflection Shield & Private Inbox
-
-```
-                                  [ Customer Experience Detected ]
-                                                 │
-                                 ┌───────────────┴───────────────┐
-                                 ▼                               ▼
-                      Positive Sentiment (4-5★)         Mixed/Critical (1-3★)
-                                 │                               │
-                                 ▼                               ▼
-                      Direct to Public Review         "Direct Manager Resolution"
-                     (Google, TripAdvisor, etc.)                 Banner
-                                                                 │
-                                                   ┌─────────────┴─────────────┐
-                                                   ▼                           ▼
-                                          Customer Submits            Customer Chooses
-                                           Private Complaint           to Post Publicly
-                                                   │                   (Ethical Compliance)
-                                                   ▼                           │
-                                         Private Manager Inbox                 ▼
-                                         (Alert Badge & WhatsApp)         Google Reviews
-```
-
-- **Customer Shield Banner**: If a customer flags an issue or submits critical feedback, a compassionate resolution banner offers direct management intervention.
-- **Private Complaint Modal**: Customer provides their name, phone/email, and specifics of what went wrong.
-- **Manager Inbox (`/inbox` on Web, `Inbox` tab on Mobile)**:
-  - Live complaint feed with sentiment tags (`CRITICAL`, `NEUTRAL`).
-  - 1-click **WhatsApp Customer** button pre-filled with an apology and offer to make things right.
-  - Lifecycle state machine: `UNRESOLVED` ➔ `CONTACTED` ➔ `RESOLVED`.
-  - Navbar alert badge displaying unread/unresolved complaint counts in real time.
-
----
-
-## 🌐 Multi-Platform Review Destinations Hub
-
-ReviewFlow supports directing reviews across major global review platforms (`/destinations`):
-
-- 🔵 **Google Reviews**: Direct Place ID write-review links (`https://search.google.com/local/writereview?placeid=...`).
-- 🟢 **TripAdvisor**: User review links for hospitality and restaurants.
-- 🔴 **Yelp**: Direct business review links.
-- 🔷 **Facebook Reviews**: Business page recommendation links.
-- ⭐️ **Trustpilot**: Service and e-commerce review profiles.
-- 🍅 **Zomato**: Restaurant and dining directory links.
-
-When multiple destinations are enabled, customers on the success screen can select their preferred platform or post to multiple platforms with 1-click text copying.
-
----
-
-## 🖨️ Printable Standee Studio & PDF Engine
-
-ReviewFlow includes a built-in print design studio accessible from `/qr-studio`:
-
-- **Supported Print Formats**:
-  - **A5 Table Tent (Foldable)**: Dual-sided fold for restaurant and cafe tables (`148 x 210 mm`).
-  - **Acrylic Counter Stand**: Clean vertical design for reception desks and billing counters (`100 x 150 mm`).
-  - **Window / Door Sticker**: Square high-visibility entrance and exit decals (`120 x 120 mm`).
-  - **Bill / Receipt Slip**: Compact inserts placed directly inside guest bill folders (`80 x 120 mm`).
-- **Customization Features**:
-  - Real-time color accent palette selector.
-  - Customizable call-to-action headers and subheadings.
-  - High-resolution dynamic QR code rendering via SVG.
-  - Native browser `@media print` CSS engine for 1-click PDF download and physical printing.
-
----
-
-## 💳 SaaS Monetization, Tiers & Quota Engine
-
-ReviewFlow operates as a complete commercial SaaS platform with 4 tiered subscription plans (`/billing`):
-
-| Tier | Price | Monthly Reviews | QR Standees | Team Members | Ideal For |
+| Plan Tier | Price | Monthly AI Reviews | QR Standees & Staff | Daily IG/FB Auto-Post | Key Highlights |
 |:---|:---|:---|:---|:---|:---|
-| **Free** | $0/mo | 30 reviews | 1 Standee | 1 Staff | Solo shops & testing |
-| **Starter** | $29/mo | 200 reviews | 5 Standees | 5 Staff | Cafes & local boutiques |
-| **Pro** ⭐ | $79/mo | 1,000 reviews | Unlimited | 25 Staff | High-volume restaurants & salons |
-| **Enterprise** | $199/mo | Unlimited | Unlimited | Unlimited | Multi-location chains & franchises |
+| **Free** | **$0/mo** | 30 / mo | 1 Standee • 1 Staff | Manual Preview Only | Google Review Funnel, standard analytics, In-App Support Ticketing |
+| **Starter** | **$29/mo** | 200 / mo | 5 Standees • 5 Staff | Daily IG & FB Auto-Post (30/mo) | Private Reputation Shield, Printable PDF Standee Studio, Multi-Platform Links |
+| **Growth Pro** ⭐ | **$79/mo** | 1,000 / mo | Unlimited QR • 25 Staff | Daily AI Imagen + Photo Library | Google Maps Search Keyword Insights Sync, Bad-Review De-Escalation, Embed Widgets, WhatsApp/SMS Invites |
+| **Enterprise** | **$199/mo** | Unlimited | Unlimited Locations & Staff | Multi-Branch Auto-Pilot + Priority AI | White-Label Standee & Embeds, Priority Support SLA & Diagnostics, Custom POS/API Access |
 
-- **Usage Progress Bar**: Live visual meter tracking current month's review volume against quota limit.
-- **Automatic Quota Guards**: Gracefully flags when monthly limits are approaching and provides 1-click tier upgrades.
-
----
-
-## 📲 Omnichannel Outreach (WhatsApp, SMS, Email, CSV)
-
-Not all customers scan QR codes at physical counters. ReviewFlow provides omnichannel direct invite mechanisms (`/invites`):
-
-- 💬 **WhatsApp 1-Click Invite**: Generates an encoded `https://wa.me/...` link with personalized customer greeting and review link.
-- 📱 **Native Mobile SMS**: Direct `sms:` link formatting ready to send from mobile devices.
-- ✉️ **Formatted Email**: Pre-composed `mailto:` links with clean subject lines and body copy.
-- 📊 **Bulk CSV Guidelines**: Step-by-step instructions and templates for importing customer lists and dispatching batch review campaigns.
-
----
-
-## 👥 Staff Attribution & Gamification Leaderboard
-
-Turn review collection into an engaging team incentive program (`/staff`):
-
-- **Attributed QR Codes**: Append staff identifiers to review URLs (`https://reviewflow.app/r/limra-bakery?staff=rahul_01`).
-- **Staff Directory**: Add team members with specific roles (Head Chef, Senior Waiter, Front Desk).
-- **Gamified Leaderboard**:
-  - Real-time review count tracking per team member.
-  - Average customer star rating calculation.
-  - Gold (#1), Silver (#2), and Bronze (#3) ranking badges.
-
----
-
-## 🤖 Live Reviews Sync & AI Auto-Pilot Mode
-
-Manage incoming public reviews and automate owner responses in a centralized hub (`/live-reviews` on Web, `Reviews` tab on Mobile):
-
-- **Unified Multi-Platform Feed**: Displays customer reviews synchronized across Google, TripAdvisor, Yelp, Facebook, Trustpilot, and Zomato with platform badges, star ratings, and verified timestamps.
-- **Always-On AI Auto-Pilot Switch**:
-  - When enabled in `/settings` or `/live-reviews`, every new incoming review automatically triggers an intelligent, personalized reply draft.
-  - Crafts warm, appreciative thank-yous for 4–5★ reviews, weaving in the customer's highlighted dishes and target SEO keywords.
-  - Crafts compassionate, solution-oriented recovery replies for 1–3★ critical reviews, inviting private resolution without escalating publicly.
-- **⚡ Batch Auto-Pilot Runner**: One-click *"Auto-Reply to Pending ({count})"* button instantly drafts replies for all unprocessed reviews in the backlog.
-- **SEO Keyword Tagging**: Displays dynamic badges indicating which target ranking keywords (e.g., `#butter chicken`, `#cozy ambiance`) were successfully weaved into each auto-reply.
-- **Owner Control & Manual Overrides**: Review drafts can be edited, re-synthesized, or published with a single click.
-
----
-
-## 🧩 Embeddable Social Proof Widgets
-
-Display verified customer reviews directly on external company websites (`/widgets`):
-
-- **Widget Formats**:
-  - **Floating Badge**: Sleek fixed bottom-right badge displaying star ratings and review counts.
-  - **Review Funnel Modal**: Interactive popup that invites website visitors to leave a review.
-  - **Banner CTA**: Responsive full-width website section with direct action buttons.
-- **1-Click Integration**: Copyable `<script>` and `<iframe>` HTML snippets supporting both Light and Dark themes.
-
----
-
-## 🏢 Google Business Profile OAuth & Owner Onboarding
-
-- **Official Google OAuth Scope**: `https://www.googleapis.com/auth/business.manage` (+ `openid email profile`).
-- **CSRF State Verification**: Cryptographically generated OAuth state tokens validated upon callback via `verifyOAuthState()`.
-- **Location Discovery API**:
-  - Queries Google My Business Account Management and Business Information APIs.
-  - Extracts verified Place IDs, store codes, categories, and physical addresses.
-- **Idempotent Storage**: Prevents duplicate location entries in PostgreSQL.
-- **Soft Disconnect**: Owners can unlink Google anytime without losing custom QR campaigns, standees, or historical reviews.
+- **Server-Side Billing Integrity**: Clients cannot mutate `subscriptions` directly (client `UPDATE` policy was removed in migration `000006`). Upgrades flow through `stripe-checkout` → Stripe Hosted Checkout → HMAC-SHA256 verified `stripe-webhook` (or `SUPER_ADMIN` override via `admin-ops`).
 
 ---
 
@@ -465,232 +260,263 @@ Display verified customer reviews directly on external company websites (`/widge
 
 | Security Domain | Implementation Details | Verification |
 |:---|:---|:---|
-| **Google OAuth Secrets** | Client secrets and refresh tokens are stored exclusively server-side in `google_oauth_connections`; never exposed to browser. | `google-business.test.ts` |
-| **Gemini API Key** | `GEMINI_API_KEY` is injected as a serverless Supabase secret; never bundled into the client Vite build. | Audit PASS |
-| **URL Security Regex** | Enforces HTTPS and whitelisted domains (`search.google.com`, `maps.google.com`, `g.page`). | `validation.test.ts` |
-| **Prompt Injection Defense** | Strips HTML tags, redacts instruction injection patterns, and caps inputs at 500 characters. | `validation.test.ts` |
-| **Database RLS Policies** | All 10 database tables enforce strict multi-tenant Row Level Security. | Migrations 000001–000004 |
-| **Customer Anonymity** | Public customer reviews require zero accounts, passwords, cookies, or auth tokens. | System Architecture |
+| **OAuth Token Isolation** | `encrypted_access_token` & `encrypted_refresh_token` on both `google_oauth_connections` and `social_oauth_connections` have `REVOKE SELECT` from `anon` and `authenticated`; only `service_role` Edge Functions read tokens. | Migration `000006` & `growth-os.test.ts` |
+| **RBAC & Anti-Escalation** | `profiles.role` (`CUSTOMER`, `SUPPORT_AGENT`, `SUPER_ADMIN`) & `is_suspended` have `REVOKE UPDATE` from authenticated users; `SECURITY DEFINER` helpers (`is_company_staff()`, `is_super_admin()`) prevent RLS recursion. | Migration `000006` & `growth-os.test.ts` |
+| **Server-Side Secrets Only** | `GEMINI_API_KEY`, `GOOGLE_CLIENT_SECRET`, `META_APP_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `TWILIO_AUTH_TOKEN`, and `CRON_SECRET` live strictly in Supabase Secrets—never in Vite client bundles. | `web/.env.example` |
+| **Billing Tamper Protection** | Client-writable `UPDATE` policy dropped on `subscriptions`; Stripe webhooks verify HMAC-SHA256 signatures before mutating plans. | `stripe-webhook/index.ts` |
+| **Public RPC Hardening** | Replaced open public `UPDATE` on `search_keywords` with atomic `record_extracted_keyword()` RPC; hardened `private_feedbacks` inserts and UUID validation on public funnel payloads. | Migration `000006` & `validation.test.ts` |
+| **Prompt Injection & URL Guards** | Strips HTML tags, redacts prompt-injection patterns, caps customer inputs at 500 chars, and enforces HTTPS + whitelisted review domains. | `validation.test.ts` |
 
 ---
 
-## 🗄️ Database Schema, Migrations & RLS Policies
+## 🗄️ Database Schema: All 6 SQL Migrations & RLS
 
-ReviewFlow includes 4 production SQL migrations located in `supabase/migrations/`:
+Located in `supabase/migrations/` and designed to run cleanly in sequence on a fresh PostgreSQL database:
 
-1. **`20260928000001_security_hardening_audit.sql`**: Core multi-tenant architecture (`businesses`, `business_settings`, `review_questions`, `qr_campaigns`, `review_sessions`).
-2. **`20260928000002_fix_rls_recursion.sql`**: High-throughput subquery optimizations preventing RLS recursion.
-3. **`20260928000003_google_business_profile.sql`**: Google Business Profile integration columns and `google_oauth_connections` secure vault.
-4. **`20261006000004_pro_saas_expansion.sql`**:
-   - `subscriptions`: Stripe plan tracking, status, and monthly review quotas.
-   - `private_feedbacks`: Customer complaint interception records, sentiments, and resolution notes.
-   - `business_staff`: Team directory, assigned campaigns, and review counts.
-   - `business_review_destinations`: Multi-platform destinations (TripAdvisor, Yelp, Facebook, etc.).
-   - `synced_reviews`: Cross-platform reviews cache and AI auto-reply drafts.
+| # | Migration File | Contents & Purpose |
+|:---|:---|:---|
+| **1** | `20260928000001_init.sql` | Core multi-tenant foundation: `profiles` (auto-created via `on_auth_user_created` trigger), `businesses`, `business_settings`, `review_questions`, `qr_campaigns`, `review_sessions`, `subscriptions`, and base RLS policies. |
+| **2** | `20260928000002_reviewflow_funnel.sql` | 7-stage funnel telemetry columns on `review_sessions` & `qr_campaigns` (`facts_confirmed`, `draft_generated_at`, `copied_at`, `google_clicked_at`, `regeneration_count`) + `increment_campaign_metric` stored procedure. |
+| **3** | `20260928000003_google_business_profile.sql` | Google Business Profile linking fields on `businesses` (`google_place_id`, `google_location_id`, `google_account_id`) and secure `google_oauth_connections` vault. |
+| **4** | `20261006000004_pro_saas_expansion.sql` | Safely reconciles owner-scoped `subscriptions` (`uq_subscriptions_owner`) and adds `private_feedbacks`, `business_staff`, `business_review_destinations`, and `synced_reviews` with full RLS. |
+| **5** | `20261010000005_search_keywords.sql` | Adds `search_keywords` table (`keyword`, `source`, `occurrences`, `is_target_ranking`, `last_seen_at`) and composite business/keyword indexes. |
+| **6** | `20261211000006_growth_os_and_admin_panel.sql` | **Growth OS & Super-Admin Master Migration**: Adds RBAC (`profiles.role`, `is_suspended`, `is_company_staff()`, `is_super_admin()`), column-level token revokes, tightened RLS & `record_extracted_keyword` / `increment_staff_review` RPCs, extended `business_settings` & `search_keywords` (Google Maps Insights columns), `review_sessions.staff_id`, Supabase Storage bucket `business-media`, and **9 new tables**: `social_oauth_connections`, `social_autopost_settings`, `business_media_assets`, `social_posts`, `system_error_logs`, `automation_jobs`, `support_tickets`, `support_ticket_messages`, and `platform_config`. |
 
 ---
 
-## 🗂️ Detailed Project Directory Structure
+## ⚡ Supabase Edge Functions (All 9 Serverless Functions)
 
-```
-ReviewFlow/
-├── web/                                       # SaaS Web Application (React 19 + TypeScript + Vite + Tailwind)
-│   ├── index.html                             # Root HTML with Google Fonts Plus Jakarta Sans
-│   ├── package.json                           # Dependencies & scripts
-│   ├── vite.config.ts                         # Vite build configuration with manual chunk splitting
-│   ├── tsconfig.json                          # Strict TypeScript configuration
-│   ├── tailwind.config.js                     # Tailwind theme & design tokens
+Located in `supabase/functions/`, every function includes strict CORS handling, JWT/RBAC or secret verification, zero secret leakage, and automatic failure logging to `system_error_logs`:
+
+| Edge Function | File | Responsibilities |
+|:---|:---|:---|
+| **`generate-review`** | `supabase/functions/generate-review/index.ts` | Gemini-powered customer review draft synthesis and plain-language rewrites using strictly confirmed experience facts. |
+| **`google-business`** | `supabase/functions/google-business/index.ts` | Google OAuth token exchange, location discovery, `sync-search-keywords` (Google Maps Performance API), `sync-reviews` (with bad-review safety policy), `post-review-reply`, and `401 TOKEN_EXPIRED` error reporting. |
+| **`meta-social`** | `supabase/functions/meta-social/index.ts` | Meta OAuth `exchange-token` (60-day Page token + IG Business Account discovery), `publish-post` (Facebook Photos API + Instagram 2-step Container API), and `disconnect`. |
+| **`social-autopost`** | `supabase/functions/social-autopost/index.ts` | `generate-preview` (Gemini caption/hashtags/image prompt + Imagen or least-used Business Photo Library asset) and `run-daily-scheduler` (batch daily auto-posting via `pg_cron` or Admin trigger). |
+| **`admin-ops`** | `supabase/functions/admin-ops/index.ts` | RBAC-verified (`SUPER_ADMIN` / `SUPPORT_AGENT`) cross-tenant operations: `retry-job`, `resolve-error`, `override-subscription`, `toggle-suspension`, `force-sync`, and `update-platform-config`. |
+| **`stripe-checkout`** | `supabase/functions/stripe-checkout/index.ts` | Creates authenticated Stripe Checkout sessions mapped to `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, and `STRIPE_PRICE_ENTERPRISE`. |
+| **`stripe-webhook`** | `supabase/functions/stripe-webhook/index.ts` | HMAC-SHA256 signature-verified Stripe webhook updating `public.subscriptions` status, tier, and monthly review limits. |
+| **`send-manager-alert`** | `supabase/functions/send-manager-alert/index.ts` | Dispatches instant 1–3★ complaint alerts via **Resend Email** and **Twilio WhatsApp** (with graceful logged fallback when credentials are omitted). |
+| **`track-analytics`** | `supabase/functions/track-analytics/index.ts` | Records 7-stage public review funnel metrics (`increment_campaign_metric`) and server-side staff attribution (`increment_staff_review` when `staffId` is present). |
+
+---
+
+## 🗂️ Detailed Repository Directory Structure
+
+```text
+review-assistant/
+├── web/                                             # Customer Web Portal + Company Super-Admin Panel (React 19 + TS + Vite)
+│   ├── index.html                                   # Root HTML entry
+│   ├── package.json                                 # Scripts (dev, build, preview, test) & dependencies
+│   ├── .env.example                                 # Public VITE_* vars + documented Supabase Edge Function secrets
+│   ├── vite.config.ts                               # Vite build & manual chunk splitting
+│   ├── tsconfig.json                                # Strict TypeScript 5.7 config
+│   ├── tailwind.config.js                           # Tailwind CSS 3.4 theme tokens
 │   ├── src/
-│   │   ├── main.tsx                           # React DOM root entry point
-│   │   ├── App.tsx                            # Central routing, layout wrapper & toast provider
-│   │   ├── index.css                          # Plus Jakarta Sans typography & global CSS rules
+│   │   ├── main.tsx                                 # React DOM entry point
+│   │   ├── App.tsx                                  # Lazy-loaded Customer, Public Funnel, Embed & /admin/* routes
+│   │   ├── index.css                                # Global styles & typography
 │   │   ├── types/
-│   │   │   └── index.ts                       # Comprehensive TypeScript domain models & types
+│   │   │   └── index.ts                             # Shared Growth OS, Social, Admin, Support & Review types
 │   │   ├── context/
-│   │   │   ├── AuthContext.tsx                # Supabase Auth & Google OAuth provider
-│   │   │   ├── BusinessContext.tsx            # Master multi-location business & SaaS state
-│   │   │   └── NotificationContext.tsx        # Global toast notification system
+│   │   │   ├── AuthContext.tsx                      # Supabase Auth, profiles.role RBAC & dev role switcher
+│   │   │   ├── BusinessContext.tsx                  # Multi-location business, subscriptions, SEO, reviews & shield state
+│   │   │   └── NotificationContext.tsx              # Global toast notification provider
 │   │   ├── lib/
-│   │   │   ├── googleBusiness.ts              # Google OAuth state CSRF, API adapters & categories
-│   │   │   ├── supabase.ts                    # Supabase client & local mock storage fallback
-│   │   │   ├── gemini.ts                      # AI review synthesis edge client
-│   │   │   ├── seoKeywords.ts                 # Search keyword extraction, normalization & auto-reply synthesizer
-│   │   │   └── validation.ts                  # URL validator, input sanitizer & UUID helpers
+│   │   │   ├── supabase.ts                          # Supabase client & dev-only local fallback store
+│   │   │   ├── gemini.ts                            # Edge Function client for AI review generation
+│   │   │   ├── googleBusiness.ts                    # Google OAuth CSRF state, Place IDs & category mappers
+│   │   │   ├── seoKeywords.ts                       # Keyword harvester, Google Maps Insights & Bad-Review De-Escalation
+│   │   │   ├── socialAutopost.ts                    # Category-aware IG/FB post generator, Meta OAuth & queue CRUD
+│   │   │   ├── adminStore.ts                        # RBAC helpers, Admin KPIs, Customers, Errors, Support & Platform Config
+│   │   │   ├── errorReporter.ts                     # Global frontend crash reporter -> system_error_logs
+│   │   │   └── validation.ts                        # URL allowlist validator, prompt-injection sanitizer & UUID helpers
 │   │   ├── data/
-│   │   │   └── questionPresets.ts             # 8 neutral industry question presets
+│   │   │   └── questionPresets.ts                   # 8 neutral industry question presets
 │   │   ├── components/
-│   │   │   ├── Navbar.tsx                     # Header with location switcher, badges & dropdowns
-│   │   │   ├── Footer.tsx                     # Semantic accessible footer
-│   │   │   ├── ProtectedRoute.tsx             # Route guard for owner dashboard pages
-│   │   │   ├── ErrorBoundary.tsx              # React error boundary
-│   │   │   ├── QrCodeCard.tsx                 # Standee card with SVG download & print
-│   │   │   └── ConfigurationErrorScreen.tsx   # Production missing-config guidance
+│   │   │   ├── Navbar.tsx                           # Multi-location header, badges, Social/Support & staff-only Admin link
+│   │   │   ├── Footer.tsx                           # Accessible SaaS footer
+│   │   │   ├── ProtectedRoute.tsx                   # Authenticated customer route guard
+│   │   │   ├── AdminRoute.tsx                       # Strict RBAC guard (SUPER_ADMIN / SUPPORT_AGENT) for /admin/*
+│   │   │   ├── ErrorBoundary.tsx                    # React error boundary wired to errorReporter
+│   │   │   ├── QrCodeCard.tsx                       # QR standee card with SVG export & print
+│   │   │   └── ConfigurationErrorScreen.tsx         # Production fail-closed missing-config screen
 │   │   ├── features/
-│   │   │   ├── private-feedback/
-│   │   │   │   └── PrivateFeedbackInbox.tsx   # Negative feedback interception & WhatsApp resolver
-│   │   │   ├── destinations/
-│   │   │   │   └── DestinationsPage.tsx       # Multi-platform review destinations manager
-│   │   │   ├── billing/
-│   │   │   │   └── BillingPage.tsx            # 4-tier SaaS pricing cards & quota tracking
-│   │   │   ├── omnichannel/
-│   │   │   │   └── InvitePage.tsx             # WhatsApp, SMS, Email & CSV review invites
-│   │   │   ├── staff/
-│   │   │   │   └── StaffPage.tsx              # Staff attribution directory & gamified leaderboard
-│   │   │   ├── reviews-manager/
-│   │   │   │   └── LiveReviewsPage.tsx        # Live reviews monitoring & Always-On AI Auto-Pilot
+│   │   │   ├── admin/                               # TIER 2: Company Super-Admin Control Panel (isolated lazy chunks)
+│   │   │   │   ├── AdminLayout.tsx                  # Dark slate-950 Company Console sidebar & live badge counts
+│   │   │   │   ├── AdminOverviewPage.tsx            # /admin — Master KPI Command Center & service health strip
+│   │   │   │   ├── AdminCustomersPage.tsx           # /admin/customers — Multi-tenant directory & override drawer
+│   │   │   │   ├── AdminErrorMonitorPage.tsx        # /admin/errors — Live error stream, stack viewer & 1-click job retry
+│   │   │   │   ├── AdminSupportDeskPage.tsx         # /admin/support — 3-pane Helpdesk + live customer diagnostics
+│   │   │   │   └── AdminSystemSettingsPage.tsx      # /admin/settings — Global kill-switches, Gemini config & pings
+│   │   │   ├── social/
+│   │   │   │   └── SocialAutoPostPage.tsx           # /social-autopost — IG/FB OAuth, AI studio, Photo Library & queue
+│   │   │   ├── support/
+│   │   │   │   └── CustomerSupportPage.tsx          # /support — Customer ticket creation & live support thread
 │   │   │   ├── seo/
-│   │   │   │   └── SeoKeywordsPage.tsx        # Search keyword bank, target toggles & Google SERP simulator
+│   │   │   │   └── SeoKeywordsPage.tsx              # /seo-keywords — Google Maps keyword sync, impressions & SERP sim
+│   │   │   ├── reviews-manager/
+│   │   │   │   └── LiveReviewsPage.tsx              # /live-reviews — Live sync, Bad-Review policy & AI auto-pilot
+│   │   │   ├── private-feedback/
+│   │   │   │   └── PrivateFeedbackInbox.tsx         # /inbox — 1-3★ Reputation Shield & WhatsApp resolver
+│   │   │   ├── billing/
+│   │   │   │   └── BillingPage.tsx                  # /billing — 4-tier pricing ($0/$29/$79/$199) & Stripe checkout
+│   │   │   ├── destinations/
+│   │   │   │   └── DestinationsPage.tsx             # /destinations — Google, TripAdvisor, Yelp, FB, Trustpilot, Zomato
+│   │   │   ├── omnichannel/
+│   │   │   │   └── InvitePage.tsx                   # /invites — WhatsApp, SMS, Email & CSV outreach
+│   │   │   ├── staff/
+│   │   │   │   └── StaffPage.tsx                    # /staff — Staff QR attribution & gamified leaderboard
 │   │   │   ├── widgets/
-│   │   │   │   └── EmbedWidgetPage.tsx        # Social proof embed widgets (badge, modal, banner)
+│   │   │   │   └── EmbedWidgetPage.tsx              # /widgets — Floating badge, modal, banner & /embed/:slug snippets
 │   │   │   └── qr-studio/
-│   │   │       └── StandeeStudioModal.tsx     # Print-ready Standee Studio (Table Tent, Acrylic, etc.)
+│   │   │       └── StandeeStudioModal.tsx           # Print-ready PDF Standee Studio
 │   │   └── pages/
-│   │       ├── LandingPage.tsx                # Public marketing homepage
-│   │       ├── AuthPage.tsx                   # Login & signup
-│   │       ├── GoogleOAuthCallbackPage.tsx    # Google OAuth callback & CSRF verification
-│   │       ├── OnboardingPage.tsx             # 5-step Google location discovery wizard
-│   │       ├── DashboardPage.tsx              # Multi-location owner metrics overview
-│   │       ├── QrStudioPage.tsx               # QR Campaign generator & Standee trigger
-│   │       ├── QuestionBuilderPage.tsx        # Custom question prompt editor
-│   │       ├── ReviewsPage.tsx                # Historical customer review drafts
-│   │       ├── AnalyticsPage.tsx              # 7-stage conversion funnel analytics
-│   │       ├── SettingsPage.tsx               # Business profile & brand customization
-│   │       └── CustomerReviewPage.tsx         # 4-stage mobile customer review flow with instant auto-reply
-│   └── tests/
-│       ├── google-business.test.ts            # OAuth state, Place ID & category mapper tests
-│       ├── validation.test.ts                 # URL security, sanitization & presets tests
-│       ├── saas-features.test.ts              # SaaS tiers, deflection shield, staff & print tests
-│       └── seo-autoreply.test.ts              # Keyword extraction, normalization, instant replies & auto-pilot tests
-├── app/                                       # Native Android Mobile Application
+│   │       ├── LandingPage.tsx                      # Public marketing homepage
+│   │       ├── AuthPage.tsx                         # Login, signup, forgot & reset password
+│   │       ├── GoogleOAuthCallbackPage.tsx          # Google OAuth callback & CSRF check
+│   │       ├── OnboardingPage.tsx                   # 5-step Google Business discovery wizard
+│   │       ├── DashboardPage.tsx                    # Multi-location KPI overview
+│   │       ├── QrStudioPage.tsx                     # QR campaigns & Standee Studio launcher
+│   │       ├── QuestionBuilderPage.tsx              # Custom question prompt builder
+│   │       ├── ReviewsPage.tsx                      # Historical review drafts log
+│   │       ├── AnalyticsPage.tsx                    # 7-stage funnel analytics
+│   │       ├── SettingsPage.tsx                     # Business profile, brand & auto-reply settings
+│   │       ├── CustomerReviewPage.tsx               # Public /review/:slug & /r/:slug funnel
+│   │       └── EmbedReviewPage.tsx                  # Lightweight /embed/:slug iframe widget
+│   └── tests/                                       # 5 Automated Test Files (62/62 Passing)
+│       ├── google-business.test.ts                  # OAuth scope/state, Place ID, category mapper & zero-token tests
+│       ├── growth-os.test.ts                        # Social Auto-Post, Bad-Review De-Escalation, RBAC, Support & SQL tests
+│       ├── saas-features.test.ts                    # 4-tier quotas, shield lifecycle, staff & standee tests
+│       ├── seo-autoreply.test.ts                    # Keyword normalization, instant replies & SEO weaving tests
+│       └── validation.test.ts                       # URL security, prompt injection, UUID & fact-extraction tests
+├── app/                                             # Native Android Mobile Operations App (Kotlin + Android SDK 34)
 │   ├── app/
 │   │   ├── src/main/
+│   │   │   ├── AndroidManifest.xml                  # Permissions & activity config
 │   │   │   ├── java/com/reviewflow/app/
-│   │   │   │   └── MainActivity.kt            # AndroidBridge, native intent routing & WebView
+│   │   │   │   └── MainActivity.kt                  # WebView, deep-link routing & AndroidBridge (8 native methods)
 │   │   │   └── assets/
-│   │   │       └── index.html                 # Complete mobile client app (Shield, AI Auto-Pilot, Standee QR)
-│   │   └── build.gradle.kts                   # Gradle app build script (Target & Compile SDK 34)
-│   ├── stitch_screens/                        # Stitch design system reference screens & HTML
-│   └── build.gradle.kts                       # Root Gradle project build script
+│   │   │       ├── index.html                       # 5-tab mobile app (JWT auth, 2-way sync, Social, Support, telemetry)
+│   │   │       ├── qr-gen.js                        # Offline ISO-compliant QR generator (with Level-L fallback)
+│   │   │       └── images/                          # Bundled mobile visual assets
+│   │   └── build.gradle.kts                         # compileSdk 34, minSdk 26, targetSdk 34, JVM 17
+│   ├── stitch_screens/                              # Design system reference screens
+│   ├── build.gradle.kts                             # Root Gradle config
+│   └── gradlew.bat                                  # Windows Gradle wrapper
 ├── supabase/
-│   ├── migrations/                            # PostgreSQL migrations & RLS policies
-│   └── functions/                             # Gemini & Google Business Edge Functions
-├── PROJECT_DOCUMENTATION.md                   # Full technical & feature documentation
-└── README.md                                  # Complete product & architecture overview
+│   ├── migrations/                                  # All 6 sequential PostgreSQL + RLS migrations (000001–000006)
+│   └── functions/                                   # All 9 production Deno Edge Functions
+├── PROJECT_DOCUMENTATION.md                         # Full architecture, schema & platform reference manual
+└── README.md                                        # Master product & engineering guide (this file)
 ```
 
 ---
 
-## 🚀 Quickstart & Development Server
+## 🚀 Quickstart, Environment Setup & Android Build
 
-### 1. Web Application (`web/`)
+### 1. Customer Web Portal & Company Admin Panel (`web/`)
 ```bash
 cd web
 npm install
 npm run dev
-npm test
-npm run build
 ```
-Open [http://localhost:3000](http://localhost:3000) (or the port specified in terminal).
+Open `http://localhost:3000` (or the Vite URL printed in your terminal).
+- In local development (`VITE_ENABLE_LOCAL_DEV_FALLBACK=true`), ReviewFlow runs with a **Zero-Crash Local Simulator** and includes a dev-only **Role Switcher** (`CUSTOMER` / `SUPPORT_AGENT` / `SUPER_ADMIN`) in the navbar so you can test both Tier 1 and Tier 2 (`/admin/*`) immediately.
 
-### 2. Android Mobile Application (`app/`)
-Ensure Android SDK (API 34) and Java 17+ or JBR are configured:
+### 2. Environment Configuration (`web/.env` & Supabase Secrets)
+Copy `web/.env.example` to `web/.env` for cloud Supabase connectivity:
+```env
+# Public Frontend Variables (safe for Vite client bundle)
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+VITE_APP_PUBLIC_URL=https://app.yourdomain.com
+VITE_META_APP_ID=your-meta-app-id
+VITE_ENABLE_LOCAL_DEV_FALLBACK=false
+```
+
+Configure sensitive API keys strictly server-side via Supabase Secrets (never prefix with `VITE_`):
+```bash
+supabase secrets set \
+  GEMINI_API_KEY=... \
+  GOOGLE_CLIENT_ID=... \
+  GOOGLE_CLIENT_SECRET=... \
+  META_APP_ID=... \
+  META_APP_SECRET=... \
+  META_REDIRECT_URI=https://app.yourdomain.com/social-autopost \
+  STRIPE_SECRET_KEY=sk_live_... \
+  STRIPE_WEBHOOK_SECRET=whsec_... \
+  STRIPE_PRICE_STARTER=price_... \
+  STRIPE_PRICE_PRO=price_... \
+  STRIPE_PRICE_ENTERPRISE=price_... \
+  APP_BASE_URL=https://app.yourdomain.com \
+  RESEND_API_KEY=re_... \
+  TWILIO_ACCOUNT_SID=AC... \
+  TWILIO_AUTH_TOKEN=... \
+  CRON_SECRET=...
+```
+
+Apply all 6 database migrations and deploy all 9 Edge Functions:
+```bash
+supabase db push
+supabase functions deploy generate-review google-business meta-social social-autopost admin-ops stripe-checkout stripe-webhook send-manager-alert track-analytics
+```
+
+### 3. Android Mobile Application (`app/`)
+Ensure Android SDK (API 34) and Java 17+ / Android Studio JBR are installed:
 ```powershell
 cd app
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat assembleDebug
 ```
-The compiled debug APK will be generated at:
-`app/app/build/outputs/apk/debug/app-debug.apk`
-
-To install directly to a running Android emulator or physical device via ADB:
+The compiled APK outputs to `app/app/build/outputs/apk/debug/app-debug.apk`. Install via ADB:
 ```powershell
 adb install -r app\app\build\outputs\apk\debug\app-debug.apk
 adb shell am start -n com.reviewflow.app.debug/com.reviewflow.app.MainActivity
 ```
 
-### 3. Environment Setup (Optional for Local Dev)
-ReviewFlow includes a **Zero-Crash Local Mock Simulator**. You can run and test every single feature immediately without Supabase cloud credentials.
-
-For production Supabase connectivity, create a `web/.env` file:
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-VITE_ENABLE_LOCAL_DEV_FALLBACK=true
-```
-
 ---
 
-## 🧪 Automated Test Suite & Production Build
+## 🧪 Automated Test Suite (62/62 Passing) & Production Build
 
-### Run Web Unit & Integration Tests
-ReviewFlow uses Node.js's native test runner for lightning-fast test execution:
+ReviewFlow runs 5 native Node.js test suites covering Google OAuth, Growth OS Social Auto-Post, Bad-Review De-Escalation, RBAC, Support Ticketing, SQL Migration Security, SaaS Billing, SEO Auto-Replies, and Security Validation:
 
 ```bash
 cd web
 npm test
-```
-
-```
-▶ Google Business Profile OAuth & Integration Test Suite (11.3ms)
-  ✔ Google OAuth Scope & State Protection
-  ✔ generateGoogleReviewUrl
-  ✔ mapGoogleCategoryToBusinessCategory
-  ✔ Industry Question Presets Availability
-  ✔ Zero Client-Side Token Exposure Guarantee
-
-▶ SaaS Features & Business Architecture Test Suite (23.2ms)
-  ✔ Subscription Tier Limits & Billing Matrix (Free, Starter, Pro, Enterprise)
-  ✔ Multi-Platform Review Destinations (Google, TripAdvisor, Yelp, Facebook, etc.)
-  ✔ Reputation Protection: Negative Feedback Shield (UNRESOLVED -> CONTACTED -> RESOLVED)
-  ✔ Staff Attribution & Gamification Leaderboard
-  ✔ Standee Studio Specifications (Table Tent, Counter Stand, Window, Bill Slip)
-
-▶ SEO Search Keywords & AI Auto-Reply Test Suite (7.4ms)
-  ✔ Keyword Cleaning & Normalization (dish names, title casing & stopwords)
-  ✔ Keyword Extraction from Customer Answers (multi-answer food extraction)
-  ✔ Instant Customer Auto-Reply Generation (English & Hinglish personalized cards)
-  ✔ AI Auto-Pilot Review Reply with SEO Keywords (natural injection in replies)
-  ✔ LocalStore Search Keywords Bank Lifecycle (add, increment, target toggle, delete)
-
-▶ Security & Validation Test Suite (20.0ms)
-  ✔ validateGoogleReviewUrl
-  ✔ sanitizeCustomerInput
-  ✔ Session Constraints
-  ✔ UUID Integrity
-  ✔ Industry Question Presets & Neutrality
-  ✔ Fact Extraction & Confirmation Integrity
-
-ℹ tests 50 | suites 25 | pass 50 | fail 0 (100% Passing)
-```
-
-### Web Type Check & Production Build
-```bash
-cd web
 npx tsc --noEmit
 npm run build
+```
+
+```text
+▶ Google Business Profile OAuth & Integration Test Suite         (15 tests)
+▶ ReviewFlow Growth OS & Company Admin Test Suite                (12 tests)
+▶ SaaS Features & Business Architecture Test Suite                (9 tests)
+▶ SEO Search Keywords & AI Auto-Reply Test Suite                 (14 tests)
+▶ Security & Validation Test Suite                               (12 tests)
+────────────────────────────────────────────────────────────────────────────
+ℹ tests 62 | suites 32 | pass 62 | fail 0 (100% Passing)
 ```
 
 ---
 
 ## ❓ Frequently Asked Questions (FAQ)
 
-#### Q: What is the relationship between the Web app (`web/`) and the Android mobile app (`app/`)?
-**A:** The **Web app** is the comprehensive management and customer review engine. It runs the owner dashboard, Google OAuth onboarding, SaaS billing, standee PDF generator, SEO keyword engine, and hosts the frictionless web-based customer survey. The **Android mobile app** is designed for the on-ground store floor and cashier counter. It functions as an interactive digital standee with NFC support, lets managers switch active floor staff, provides an instant Reputation Shield alert inbox for intercepted 1-3★ complaints with 1-tap WhatsApp and phone dialing, and lets supervisors approve AI review replies on the go.
+#### Q: How are Tier 1 (Customer App) and Tier 2 (Company Super-Admin Panel) separated?
+**A:** Paying business owners use the Web Portal (`/dashboard`, `/social-autopost`, `/support`, etc.) and the Android Mobile App (`app/`) scoped strictly to their own `businesses` via PostgreSQL RLS. Your internal company team accesses `/admin/*` (`AdminRoute` + `SUPER_ADMIN` / `SUPPORT_AGENT` roles in `public.profiles`), which is lazy-loaded in isolated JS chunks and backed by `is_company_staff()` RLS policies and the `admin-ops` Edge Function.
 
-#### Q: How does negative feedback reach the mobile app from the website?
-**A:** When a customer rates their experience 1★ to 3★ on the web review page, the Reputation Shield deflects them away from public Google reviews and prompts them to file a private complaint. This complaint is immediately written to the shared feedback store (`private_feedbacks`). The mobile app instantly reflects this complaint in its **Inbox** tab under `UNRESOLVED`, enabling the on-duty manager to tap once to open WhatsApp or call the customer before any negative review can hit Google Maps.
+#### Q: Can businesses choose between AI-generated images and their own real photos for Daily IG/FB Auto-Posts?
+**A:** Yes! In `/social-autopost`, businesses pick **`AI_GENERATED`** (Gemini/Imagen tailored to their business category and signature items), **`BUSINESS_LIBRARY`** (rotates least-used real dish/shop photos uploaded to Supabase Storage `business-media`), or **`MIXED`**.
 
-#### Q: How does the Search Keywords feature help my restaurant rank higher on Google?
-**A:** When hungry consumers search Google for *"best butter chicken"*, *"crispy dosa"*, or *"cozy rooftop cafe"*, Google Maps looks for those exact phrases in your customer reviews and owner responses. ReviewFlow extracts these items from customer feedback, adds them to your SEO Target Bank, and weaves them naturally into generated review drafts and AI auto-replies. As a result, your Google Business Profile gains authority and ranks #1 in the Google Maps 3-Pack for those dish and experience searches.
+#### Q: How does ReviewFlow prevent embarrassing AI replies on 1★ or 2★ bad reviews?
+**A:** By default (`Auto 4–5★ + Approve 1–3★`), positive reviews receive automatic SEO-enriched replies while 1–3★ reviews generate a diplomatic **Bad-Review De-Escalation** draft acknowledging the specific complaint topic with the manager's direct recovery contact—**strictly suppressing promotional SEO keyword stuffing**—and hold for 1-tap manager approval (unless the owner explicitly enables `Full Auto 1–5★`).
 
-#### Q: Is the Negative Feedback Shield compliant with Google's policies?
-**A:** Yes. Unlike illegal "review gating" systems that forbid customers from accessing Google, ReviewFlow offers a proactive, voluntary option: *"Would you like to resolve this privately with management?"* Customers who still wish to post publicly are never blocked and can proceed to Google with a single tap.
+#### Q: How do errors from the Android app or failed Instagram posts reach our Company Admin team?
+**A:** Every Edge Function (`meta-social`, `social-autopost`, `google-business`, `stripe-webhook`, etc.), the Web `ErrorBoundary`/`errorReporter.ts`, and the Android app's global crash listener automatically write structured rows into `system_error_logs`. They appear live in `/admin/errors` with stack traces, JSON context, **1-Click Job Retry**, and **Send Reconnect Alert**.
 
-#### Q: Do customers have to install an app or create an account?
-**A:** Never. The customer flow is 100% web-based, mobile-optimized, and requires zero logins, passwords, or personal data to generate a review.
-
-#### Q: How does staff attribution work across the mobile app and website?
-**A:** Staff profiles and teams are created and managed in the Web dashboard (`/staff`). On the floor, the store manager uses the Mobile App's **Standee** tab to select which staff member is on duty (e.g. Marco). The app generates the attributed QR code (`reviewflow.me/slug?staff=staff_marco`). When guests scan and review, that server's score and star rating automatically update in the team leaderboard.
+#### Q: Is the Negative Feedback Shield compliant with Google's review policies?
+**A:** Yes. ReviewFlow never blocks customers from posting publicly; it offers a voluntary private resolution banner alongside an open direct link to Google Reviews.
 
 ---
 
@@ -698,4 +524,4 @@ npm run build
 
 This project is licensed under the [MIT License](LICENSE).
 
-**ReviewFlow** — *Turn Real Experiences into Genuine Reviews.*
+**ReviewFlow Growth OS** — *Turn Real Experiences into Genuine Reviews, Daily Social Growth & Effortless Operations.*

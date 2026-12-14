@@ -1,16 +1,20 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase, isSupabaseConfigured, safeStorage, isProduction, isLocalFallbackAllowed } from '../lib/supabase';
 import { initiateGoogleBusinessOAuth } from '../lib/googleBusiness';
+import type { UserRole } from '../types';
 
 export interface User {
   id: string;
   email: string;
   fullName?: string;
+  role: UserRole;
 }
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
+  isCompanyStaff: boolean;
+  switchDevRole: (role: UserRole) => void;
   signIn: (email: string, password?: string) => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<void>;
   signInWithGoogleBusiness: (redirectPath?: string) => Promise<void>;
@@ -24,6 +28,26 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const LOCAL_AUTH_KEY = 'air_auth_user';
 
+async function fetchUserRoleFromSupabase(userId: string): Promise<UserRole> {
+  if (!isSupabaseConfigured || !supabase) return 'CUSTOMER';
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (!error && data?.role) {
+      const r = String(data.role).toUpperCase();
+      if (r === 'SUPER_ADMIN' || r === 'SUPPORT_AGENT' || r === 'CUSTOMER') {
+        return r as UserRole;
+      }
+    }
+  } catch {
+    // default safely to CUSTOMER
+  }
+  return 'CUSTOMER';
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
     // In production, NEVER provide a hardcoded mock user
@@ -32,17 +56,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const saved = safeStorage.getItem(LOCAL_AUTH_KEY);
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        return {
+          ...parsed,
+          role: parsed.role || (isLocalFallbackAllowed ? 'SUPER_ADMIN' : 'CUSTOMER'),
+        };
       } catch {
         // fallback
       }
     }
-    // Only in local development fallback mode
+    // Only in local development fallback mode — default to SUPER_ADMIN so both Customer & Admin views work smoothly
     if (isLocalFallbackAllowed) {
       return {
         id: 'owner_user_001',
         email: 'owner@limrarestaurant.com',
         fullName: 'Mohammad Farhan',
+        role: 'SUPER_ADMIN',
       };
     }
     return null;
@@ -51,12 +80,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (isSupabaseConfigured && supabase) {
-      supabase.auth.getSession().then(({ data: { session } }) => {
+      supabase.auth.getSession().then(async ({ data: { session } }) => {
         if (session?.user) {
+          const role = await fetchUserRoleFromSupabase(session.user.id);
           const authUser: User = {
             id: session.user.id,
             email: session.user.email || '',
             fullName: session.user.user_metadata?.full_name || session.user.email?.split('@')[0],
+            role,
           };
           setUser(authUser);
           safeStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(authUser));
@@ -69,12 +100,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLoading(false);
       });
 
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
         if (session?.user) {
+          const role = await fetchUserRoleFromSupabase(session.user.id);
           const authUser: User = {
             id: session.user.id,
             email: session.user.email || '',
             fullName: session.user.user_metadata?.full_name || session.user.email?.split('@')[0],
+            role,
           };
           setUser(authUser);
           safeStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(authUser));
@@ -91,6 +124,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const switchDevRole = (role: UserRole) => {
+    if (isProduction) return;
+    setUser(prev => {
+      if (!prev) return prev;
+      const updated: User = { ...prev, role };
+      safeStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  };
+
   const signIn = async (email: string, password?: string) => {
     setLoading(true);
     try {
@@ -99,10 +142,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const { data, error } = await supabase.auth.signInWithPassword({ email, password });
           if (error) throw error;
           if (data.user) {
+            const role = await fetchUserRoleFromSupabase(data.user.id);
             const authUser: User = {
               id: data.user.id,
               email: data.user.email || '',
               fullName: data.user.user_metadata?.full_name,
+              role,
             };
             setUser(authUser);
             safeStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(authUser));
@@ -117,6 +162,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           id: `usr_${Date.now()}`,
           email,
           fullName: email.split('@')[0],
+          role: 'SUPER_ADMIN',
         };
         setUser(authUser);
         safeStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(authUser));
@@ -147,6 +193,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             id: data.user.id,
             email: data.user.email || '',
             fullName,
+            role: 'CUSTOMER',
           };
           setUser(authUser);
           safeStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(authUser));
@@ -156,6 +203,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           id: `usr_${Date.now()}`,
           email,
           fullName,
+          role: 'SUPER_ADMIN',
         };
         setUser(authUser);
         safeStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(authUser));
@@ -209,11 +257,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     safeStorage.removeItem(LOCAL_AUTH_KEY);
   };
 
+  const isCompanyStaff = user?.role === 'SUPER_ADMIN' || user?.role === 'SUPPORT_AGENT';
+
   return (
     <AuthContext.Provider
       value={{
         user,
         loading,
+        isCompanyStaff,
+        switchDevRole,
         signIn,
         signUp,
         signInWithGoogleBusiness,

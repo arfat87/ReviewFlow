@@ -9,45 +9,51 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
   <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            primary: "#191c1e",
-            secondary: "#006c4a",
-            "secondary-container": "#82f5c1",
-            surface: "#f7f9fb",
-            "surface-container": "#eceef0",
-            "surface-container-low": "#f2f4f6",
-            "surface-container-lowest": "#ffffff",
-            "on-surface": "#191c1e",
-            "on-surface-variant": "#45464d",
-            outline: "#76777d",
-            "outline-variant": "#e0e3e5",
-            error: "#ba1a1a",
-            "error-container": "#ffdad6",
-            "on-error-container": "#93000a"
-          },
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#191c1e",
+              secondary: "#006c4a",
+              "secondary-container": "#82f5c1",
+              surface: "#f7f9fb",
+              "surface-container": "#eceef0",
+              "surface-container-low": "#f2f4f6",
+              "surface-container-lowest": "#ffffff",
+              "on-surface": "#191c1e",
+              "on-surface-variant": "#45464d",
+              outline: "#76777d",
+              "outline-variant": "#e0e3e5",
+              error: "#ba1a1a",
+              "error-container": "#ffdad6",
+              "on-error-container": "#93000a"
+            },
+            fontFamily: {
+              sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+            }
           }
         }
-      }
+      };
     }
   </script>
   <style>
-    /* Robust Fallback Styles in case Tailwind CDN is offline */
+    /* Robust Offline Fallback Styles in case Tailwind CDN is unreachable */
     :root {
       --primary: #191c1e;
       --secondary: #006c4a;
       --secondary-container: #82f5c1;
       --surface: #f7f9fb;
       --surface-container: #eceef0;
+      --surface-container-low: #f2f4f6;
       --on-surface: #191c1e;
       --on-surface-variant: #45464d;
       --outline-variant: #e0e3e5;
+      --error: #ba1a1a;
+      --error-container: #ffdad6;
     }
+    * { box-sizing: border-box; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overscroll-behavior: none;
@@ -56,61 +62,174 @@
       color: #191c1e;
       margin: 0;
       padding: 0;
+      min-height: 100vh;
     }
     ::-webkit-scrollbar { display: none; }
     .tab-content { display: none; }
     .tab-content.active { display: flex; }
     .glass-nav {
-      background: rgba(247, 249, 251, 0.95);
+      background: rgba(247, 249, 251, 0.96);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
     }
-    /* Fallback CSS utility classes */
+    /* Offline Fallback Utility Classes */
     .flex { display: flex; }
     .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
     .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
     .justify-between { justify-content: space-between; }
     .justify-center { justify-content: center; }
+    .justify-around { justify-content: space-around; }
+    .justify-end { justify-content: flex-end; }
     .grid { display: grid; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-1 { gap: 0.25rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pt-16 { padding-top: 4rem; }
+    .pb-24 { padding-bottom: 6rem; }
+    .fixed { position: fixed; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .inset-x-0 { left: 0; right: 0; }
+    .top-0 { top: 0; }
+    .bottom-0 { bottom: 0; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
     .hidden { display: none !important; }
     .w-full { width: 100%; }
+    .h-16 { height: 4rem; }
+    .min-h-screen { min-height: 100vh; }
+    .overflow-y-auto { overflow-y: auto; }
+    .overflow-hidden { overflow: hidden; }
+    .rounded-lg { border-radius: 0.5rem; }
     .rounded-xl { border-radius: 0.75rem; }
     .rounded-2xl { border-radius: 1rem; }
     .rounded-3xl { border-radius: 1.5rem; }
     .rounded-full { border-radius: 9999px; }
     .bg-white { background-color: #ffffff; }
     .bg-surface { background-color: #f7f9fb; }
+    .bg-surface-container { background-color: #eceef0; }
+    .bg-surface-container-low { background-color: #f2f4f6; }
+    .bg-primary { background-color: #191c1e; color: #ffffff; }
+    .bg-secondary { background-color: #006c4a; color: #ffffff; }
+    .bg-error { background-color: #ba1a1a; color: #ffffff; }
+    .text-white { color: #ffffff; }
+    .text-secondary { color: #006c4a; }
+    .text-error { color: #ba1a1a; }
+    .text-on-surface { color: #191c1e; }
+    .text-on-surface-variant { color: #45464d; }
+    .border { border: 1px solid #e0e3e5; }
+    .border-b { border-bottom: 1px solid #e0e3e5; }
+    .border-t { border-top: 1px solid #e0e3e5; }
+    .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-extrabold { font-weight: 800; }
     .cursor-pointer { cursor: pointer; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    button { border: none; background: transparent; cursor: pointer; font-family: inherit; }
+    input, select, textarea { font-family: inherit; }
+    /* Toggle Switch */
+    .rf-toggle {
+      position: relative;
+      display: inline-flex;
+      width: 46px;
+      height: 26px;
+      border-radius: 9999px;
+      background-color: #cbd5e1;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rf-toggle.on { background-color: #006c4a; }
+    .rf-toggle-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .rf-toggle.on .rf-toggle-knob { transform: translateX(20px); }
+    /* In-App Toast Banner Fallback */
+    #rf-toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 80px;
+      z-index: 90;
+      background: #191c1e;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #rf-toast.show { opacity: 1; transform: translateY(0); }
+    .animate-fade { animation: rfFade 0.18s ease-out; }
+    @keyframes rfFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
 <body class="bg-surface text-on-surface min-h-screen flex flex-col relative select-none">
 
   <!-- Fixed Top Header -->
   <header class="fixed top-0 inset-x-0 z-40 glass-nav border-b border-outline-variant/60">
-    <div class="h-16 px-4 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-secondary text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+    <div class="h-16 px-4 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-secondary text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
           RF
         </div>
-        <div class="flex flex-col cursor-pointer" onclick="openLocationModal()">
+        <div class="flex flex-col cursor-pointer min-w-0" onclick="openLocationModal()">
           <span class="text-[10px] uppercase tracking-wider font-semibold text-on-surface-variant">Business Location</span>
-          <span class="text-xs text-on-surface font-semibold flex items-center gap-1" id="header-location-name">
-            Limra Restaurant (SF) <span class="material-symbols-outlined text-[16px] text-secondary">expand_more</span>
+          <span class="text-xs text-on-surface font-semibold flex items-center gap-0.5 truncate" id="header-location-name">
+            Limra Restaurant & Cafe <span class="material-symbols-outlined text-[16px] text-secondary shrink-0">expand_more</span>
           </span>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openSyncModal()" title="Sync with Cloud Server" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant bg-surface-container border border-outline-variant hover:bg-outline-variant transition-all relative">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openSyncModal()" title="Account & Cloud Sync" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant bg-surface-container border border-outline-variant hover:bg-outline-variant transition-all relative">
           <span class="material-symbols-outlined text-[18px]">cloud_sync</span>
-          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500" id="header-sync-dot"></span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-slate-400" id="header-sync-dot"></span>
         </button>
-        <button onclick="triggerToast('Notifications checked: All systems operational')" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant bg-surface-container border border-outline-variant hover:bg-outline-variant transition-all relative">
-          <span class="material-symbols-outlined text-[18px]">notifications</span>
-          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary" id="header-notif-dot"></span>
+        <button onclick="openSupportModal()" title="Company Support Team" class="w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant bg-surface-container border border-outline-variant hover:bg-outline-variant transition-all relative">
+          <span class="material-symbols-outlined text-[18px]">support_agent</span>
+          <span id="header-support-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-secondary text-white text-[9px] font-bold flex items-center justify-center">0</span>
         </button>
-        <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-sm font-bold text-xs">
+        <button onclick="openSyncModal()" title="Account" id="header-user-avatar" class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-sm font-bold text-xs">
           M
-        </div>
+        </button>
       </div>
     </div>
   </header>
@@ -120,7 +239,16 @@
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <div id="tab-dashboard" class="tab-content active flex-col px-4 pt-4 gap-4 animate-fade">
-      
+
+      <!-- Offline Queue / Auth Status Strip -->
+      <div id="dashboard-sync-strip" class="hidden flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 px-3.5 py-2.5 rounded-2xl">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="material-symbols-outlined text-[16px] text-amber-700 shrink-0">cloud_upload</span>
+          <span class="text-[11px] font-semibold text-amber-900 truncate" id="dashboard-sync-strip-text">Pending changes waiting to sync</span>
+        </div>
+        <button onclick="flushOfflineQueue(true)" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-bold shrink-0">Sync Now</button>
+      </div>
+
       <!-- Urgent Grievance Shield Alert Banner -->
       <div id="dashboard-shield-banner" class="flex flex-col gap-3 bg-[#fff8f6] p-4 rounded-2xl border border-error-container shadow-sm">
         <div class="flex items-start justify-between gap-2">
@@ -136,17 +264,17 @@
                   <span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span>
                 </span>
               </div>
-              <p class="text-[11px] text-on-surface-variant" id="dashboard-shield-subtitle">2 private reviews need manager resolution</p>
+              <p class="text-[11px] text-on-surface-variant" id="dashboard-shield-subtitle">1 private review needs manager resolution</p>
             </div>
           </div>
           <span class="px-2 py-0.5 rounded-full bg-error-container text-error text-[10px] font-bold uppercase tracking-wider">Urgent</span>
         </div>
         <div class="flex items-center justify-between pt-2 border-t border-error-container/60">
-          <div class="flex items-center gap-2">
-            <div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center text-[10px] font-bold" id="dashboard-urgent-avatar">MV</div>
-            <span class="text-xs font-medium text-on-surface truncate max-w-[170px]" id="dashboard-urgent-text">Marcus V. • 1★ Wait Time</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-6 h-6 rounded-full bg-surface-container flex items-center justify-center text-[10px] font-bold shrink-0" id="dashboard-urgent-avatar">MV</div>
+            <span class="text-xs font-medium text-on-surface truncate max-w-[170px]" id="dashboard-urgent-text">Marcus V. • 1★ Complaint</span>
           </div>
-          <button onclick="switchTab('inbox')" class="px-3 py-1.5 rounded-lg bg-error text-white text-xs font-semibold hover:opacity-90 flex items-center gap-1 shadow-sm">
+          <button onclick="switchTab('inbox')" class="px-3 py-1.5 rounded-lg bg-error text-white text-xs font-semibold hover:opacity-90 flex items-center gap-1 shadow-sm shrink-0">
             Resolve <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
           </button>
         </div>
@@ -170,6 +298,24 @@
           <div class="flex flex-col min-w-0">
             <span class="text-xs font-bold text-on-surface truncate">WhatsApp Invite</span>
             <span class="text-[11px] text-on-surface-variant truncate">Dispatch link</span>
+          </div>
+        </button>
+        <button onclick="switchTab('social')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-outline-variant shadow-sm hover:border-secondary/50 transition-all text-left">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs font-bold text-on-surface truncate">Social Auto-Post</span>
+            <span class="text-[11px] text-on-surface-variant truncate" id="dashboard-social-status">Daily IG/FB ON</span>
+          </div>
+        </button>
+        <button onclick="openSupportModal()" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white border border-outline-variant shadow-sm hover:border-secondary/50 transition-all text-left">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">support_agent</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs font-bold text-on-surface truncate">Support Desk</span>
+            <span class="text-[11px] text-on-surface-variant truncate" id="dashboard-support-status">Chat with team</span>
           </div>
         </button>
       </div>
@@ -233,11 +379,11 @@
       <!-- Stats Grid -->
       <div class="grid grid-cols-3 gap-2">
         <div class="bg-white border border-outline-variant p-3 rounded-2xl flex flex-col items-center justify-center text-center shadow-sm">
-          <span class="text-secondary text-lg font-bold" id="inbox-stat-intercepted">12</span>
+          <span class="text-secondary text-lg font-bold" id="inbox-stat-intercepted">3</span>
           <span class="text-[10px] text-on-surface-variant">Intercepted</span>
         </div>
         <div class="bg-white border border-outline-variant p-3 rounded-2xl flex flex-col items-center justify-center text-center shadow-sm">
-          <span class="text-on-surface text-lg font-bold" id="inbox-stat-saved">85%</span>
+          <span class="text-on-surface text-lg font-bold" id="inbox-stat-saved">67%</span>
           <span class="text-[10px] text-on-surface-variant">Saved</span>
         </div>
         <div class="bg-white border border-outline-variant p-3 rounded-2xl flex flex-col items-center justify-center text-center shadow-sm">
@@ -247,18 +393,17 @@
       </div>
 
       <!-- Filter Tabs -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-        <button onclick="filterGrievances('ALL')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-primary text-white" data-filter="ALL">All (<span id="inbox-count-all">0</span>)</button>
-        <button onclick="filterGrievances('UNRESOLVED')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant" data-filter="UNRESOLVED">Unresolved (<span id="inbox-count-unresolved">0</span>)</button>
-        <button onclick="filterGrievances('CONTACTED')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant" data-filter="CONTACTED">Contacted (<span id="inbox-count-contacted">0</span>)</button>
-        <button onclick="filterGrievances('RESOLVED')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant" data-filter="RESOLVED">Resolved (<span id="inbox-count-resolved">0</span>)</button>
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <button onclick="filterGrievances('ALL')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-primary text-white shrink-0" data-filter="ALL">All (<span id="inbox-count-all">0</span>)</button>
+        <button onclick="filterGrievances('UNRESOLVED')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant shrink-0" data-filter="UNRESOLVED">Unresolved (<span id="inbox-count-unresolved">0</span>)</button>
+        <button onclick="filterGrievances('CONTACTED')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant shrink-0" data-filter="CONTACTED">Contacted (<span id="inbox-count-contacted">0</span>)</button>
+        <button onclick="filterGrievances('RESOLVED')" class="inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant shrink-0" data-filter="RESOLVED">Resolved (<span id="inbox-count-resolved">0</span>)</button>
       </div>
 
       <!-- Grievance List Container -->
       <div id="inbox-list-container" class="flex flex-col gap-3">
         <!-- Rendered dynamically -->
       </div>
-
     </div>
 
     <!-- ==================== TAB 3: REVIEWS (LIVE REVIEWS & AI) ==================== -->
@@ -277,11 +422,11 @@
       </div>
 
       <!-- Platform Filter Tabs -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        <button onclick="filterPlatformReviews('ALL')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white" data-plat="ALL">All Reviews</button>
-        <button onclick="filterPlatformReviews('GOOGLE')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant" data-plat="GOOGLE">Google</button>
-        <button onclick="filterPlatformReviews('TRIPADVISOR')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant" data-plat="TRIPADVISOR">TripAdvisor</button>
-        <button onclick="filterPlatformReviews('YELP')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant" data-plat="YELP">Yelp</button>
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button onclick="filterPlatformReviews('ALL')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white shrink-0" data-plat="ALL">All Reviews</button>
+        <button onclick="filterPlatformReviews('GOOGLE')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant shrink-0" data-plat="GOOGLE">Google</button>
+        <button onclick="filterPlatformReviews('TRIPADVISOR')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant shrink-0" data-plat="TRIPADVISOR">TripAdvisor</button>
+        <button onclick="filterPlatformReviews('YELP')" class="platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant shrink-0" data-plat="YELP">Yelp</button>
       </div>
 
       <!-- Reviews Feed Container -->
@@ -290,14 +435,104 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 4: STANDEE & COUNTER QR ==================== -->
+    <!-- ==================== TAB 4: SOCIAL AUTO-POST (IG & FB DAILY ENGINE) ==================== -->
+    <div id="tab-social" class="tab-content flex-col px-4 pt-4 gap-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-on-surface tracking-tight">Social Auto-Post</h2>
+          <p class="text-xs text-on-surface-variant">Daily AI Instagram & Facebook autopilot</p>
+        </div>
+        <span id="social-category-pill" class="px-2.5 py-1 rounded-full bg-secondary-container/40 text-secondary text-[10px] font-bold uppercase tracking-wider border border-secondary/20">
+          RESTAURANT
+        </span>
+      </div>
+
+      <!-- Daily Auto-Post Toggle Card -->
+      <div class="bg-white border border-outline-variant rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <span class="material-symbols-outlined text-[20px]">campaign</span>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold text-on-surface">Daily IG & FB Auto-Post</h3>
+              <p class="text-[11px] text-on-surface-variant truncate" id="social-schedule-summary">Posts daily at 11:00 AM • AI Visuals</p>
+            </div>
+          </div>
+          <button onclick="toggleSocialAutoPost()" id="social-autopost-toggle" class="rf-toggle on" aria-label="Toggle Daily Auto-Post">
+            <span class="rf-toggle-knob"></span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-2.5 border-t border-outline-variant/60 text-[11px]">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 font-semibold border border-pink-200">Instagram</span>
+            <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">Facebook</span>
+          </div>
+          <span class="text-secondary font-semibold" id="social-mode-badge">Auto-Pilot ON</span>
+        </div>
+      </div>
+
+      <!-- Today's AI-Generated Post Preview Card -->
+      <div class="bg-white border border-outline-variant rounded-3xl overflow-hidden shadow-sm flex flex-col">
+        <div class="px-4 py-3 flex items-center justify-between border-b border-outline-variant/60">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0" id="social-preview-avatar">L</div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-on-surface truncate" id="social-preview-bizname">Limra Restaurant & Cafe</div>
+              <div class="text-[10px] text-on-surface-variant" id="social-preview-meta">Today's AI Post • IG & FB</div>
+            </div>
+          </div>
+          <span id="social-preview-status" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">DRAFT</span>
+        </div>
+
+        <!-- Category-Tailored Visual Preview -->
+        <div id="social-preview-visual" class="w-full aspect-[4/3] bg-slate-900 relative overflow-hidden flex items-center justify-center">
+          <!-- Rendered dynamically with real image_url or rich category SVG showcase -->
+        </div>
+
+        <!-- Caption & Hashtags -->
+        <div class="p-4 flex flex-col gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">AI Caption</span>
+              <span class="text-[10px] text-secondary font-semibold flex items-center gap-0.5">
+                <span class="material-symbols-outlined text-[13px]">auto_awesome</span> Gemini Copy
+              </span>
+            </div>
+            <textarea id="social-preview-caption" rows="3" onchange="updateTodaySocialCaption(this.value)" class="w-full text-xs text-on-surface leading-relaxed bg-surface-container-low border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-secondary"></textarea>
+          </div>
+          <div id="social-preview-hashtags" class="flex flex-wrap gap-1.5">
+            <!-- Rendered dynamically -->
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="regenerateTodaySocialPost()" id="btn-social-regenerate" class="py-2.5 px-3 rounded-xl bg-surface-container border border-outline-variant text-on-surface text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-outline-variant/60">
+              <span class="material-symbols-outlined text-[16px]">refresh</span> Regenerate
+            </button>
+            <button onclick="approveAndPostTodaySocial()" id="btn-social-publish" class="py-2.5 px-3 rounded-xl bg-secondary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95">
+              <span class="material-symbols-outlined text-[16px]">send</span> Approve & Post
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Social Posts Queue / History -->
+      <div class="flex items-center justify-between pt-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Recent Auto-Posts</h3>
+        <span class="text-[11px] text-on-surface-variant font-medium" id="social-history-count">0 posts</span>
+      </div>
+      <div id="social-history-container" class="flex flex-col gap-2.5">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: STANDEE & COUNTER QR ==================== -->
     <div id="tab-counter-qr" class="tab-content flex-col px-4 pt-4 gap-4 animate-fade">
       <div class="flex items-center justify-between bg-white p-3 rounded-2xl border border-outline-variant shadow-sm">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-secondary animate-pulse"></span>
           <span class="text-xs font-bold text-on-surface uppercase tracking-wider">Counter Mode Active</span>
         </div>
-        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-semibold">Live Sync</span>
+        <button onclick="openSyncModal()" class="text-[11px] px-2.5 py-0.5 rounded-full bg-secondary/10 text-secondary font-semibold">Edit Domain</button>
       </div>
 
       <!-- Attributed Staff Card -->
@@ -319,14 +554,14 @@
         <span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Tabletop Standee Display</span>
         <h2 class="text-xl font-extrabold text-on-surface tracking-tight">Scan to Rate Us</h2>
         <p class="text-xs text-on-surface-variant max-w-[240px]">Point camera to leave a 5-star Google review instantly</p>
-        
+
         <!-- Big QR Container -->
-        <div class="p-4 bg-surface-container-low rounded-2xl border border-outline-variant shadow-inner flex flex-col items-center gap-2.5">
-          <div class="w-40 h-40 bg-white rounded-xl p-2 flex items-center justify-center border border-outline-variant shadow-sm relative">
-            <canvas id="standee-qr-canvas" width="144" height="144" class="w-full h-full"></canvas>
+        <div class="p-4 bg-surface-container-low rounded-2xl border border-outline-variant shadow-inner flex flex-col items-center gap-2.5 w-full max-w-[260px]">
+          <div class="w-44 h-44 bg-white rounded-xl p-2 flex items-center justify-center border border-outline-variant shadow-sm relative">
+            <canvas id="standee-qr-canvas" width="176" height="176" class="w-full h-full"></canvas>
           </div>
-          <span class="text-xs font-bold text-on-surface" id="standee-display-url">reviewflow.me/limra-restaurant</span>
-          <span class="text-[10px] text-secondary font-semibold bg-secondary/10 px-2.5 py-0.5 rounded-full" id="standee-tag">Staff Attributed Funnel</span>
+          <span class="text-[11px] font-bold text-on-surface break-all leading-snug" id="standee-display-url">https://reviewflow.app/review/limra-restaurant</span>
+          <span class="text-[10px] text-secondary font-semibold bg-secondary/10 px-2.5 py-0.5 rounded-full" id="standee-tag">Live Web Funnel • Staff Attributed</span>
         </div>
 
         <!-- NFC Badge -->
@@ -372,14 +607,13 @@
           </button>
         </div>
       </div>
-
     </div>
 
   </main>
 
-  <!-- Grievance Resolution Modal -->
+  <!-- ==================== MODAL: GRIEVANCE RESOLUTION ==================== -->
   <div id="grievance-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl animate-slide-up">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl animate-fade">
       <div class="flex items-start justify-between">
         <div>
           <span id="modal-grievance-status" class="text-[10px] font-bold text-error uppercase tracking-wider">UNRESOLVED GRIEVANCE</span>
@@ -418,7 +652,7 @@
     </div>
   </div>
 
-  <!-- Location Picker Modal -->
+  <!-- ==================== MODAL: LOCATION PICKER ==================== -->
   <div id="location-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -427,13 +661,13 @@
           <span class="material-symbols-outlined text-[16px]">close</span>
         </button>
       </div>
-      <div id="location-list-container" class="flex flex-col gap-2">
+      <div id="location-list-container" class="flex flex-col gap-2 max-h-72 overflow-y-auto">
         <!-- Dynamically rendered -->
       </div>
     </div>
   </div>
 
-  <!-- Staff Picker Modal -->
+  <!-- ==================== MODAL: STAFF PICKER ==================== -->
   <div id="staff-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -448,17 +682,17 @@
     </div>
   </div>
 
-  <!-- Cloud Database Sync Modal -->
+  <!-- ==================== MODAL: CUSTOMER AUTH & CLOUD SYNC ==================== -->
   <div id="sync-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-4 shadow-2xl animate-fade">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 flex flex-col gap-3.5 shadow-2xl animate-fade max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-outline-variant/60 pb-3">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center">
             <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
           </div>
           <div>
-            <h3 class="text-sm font-bold text-on-surface">Cloud Database Sync</h3>
-            <span class="text-[10px] text-on-surface-variant" id="sync-modal-status">Offline / Local Cache</span>
+            <h3 class="text-sm font-bold text-on-surface">Customer Sign-In & Cloud Sync</h3>
+            <span class="text-[10px] text-on-surface-variant" id="sync-modal-status">Offline / Local Demo Mode</span>
           </div>
         </div>
         <button onclick="closeSyncModal()" class="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
@@ -466,56 +700,596 @@
         </button>
       </div>
 
-      <div class="flex flex-col gap-3">
+      <!-- Signed-in Banner -->
+      <div id="sync-auth-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold text-emerald-800 uppercase">Authenticated Session</div>
+          <div class="text-xs font-semibold text-emerald-950 truncate" id="sync-auth-email">owner@business.com</div>
+        </div>
+        <button onclick="signOutCustomer()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[11px] font-bold shrink-0">Sign Out</button>
+      </div>
+
+      <!-- Customer Auth Credentials -->
+      <div class="flex flex-col gap-2.5 bg-surface-container-low p-3 rounded-2xl border border-outline-variant/70">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Business Owner Account (JWT Auth)</span>
         <div>
-          <label class="text-[11px] font-bold text-on-surface">Supabase Project URL</label>
-          <input type="text" id="sync-input-url" placeholder="https://your-app.supabase.co" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono"/>
+          <label class="text-[11px] font-bold text-on-surface">Account Email</label>
+          <input type="email" id="sync-input-email" placeholder="owner@limrarestaurant.com" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 bg-white"/>
         </div>
         <div>
-          <label class="text-[11px] font-bold text-on-surface">Supabase Anon Key</label>
-          <input type="password" id="sync-input-key" placeholder="eyJhbGciOi..." class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono"/>
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-on-surface">Business ID / Slug (Optional)</label>
-          <input type="text" id="sync-input-biz" placeholder="biz_limra_001" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono"/>
+          <label class="text-[11px] font-bold text-on-surface">Password</label>
+          <input type="password" id="sync-input-password" placeholder="Enter account password" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 bg-white"/>
         </div>
       </div>
 
-      <div class="flex gap-2 pt-2 border-t border-outline-variant/60">
-        <button onclick="saveSyncSettingsAndFetch()" class="flex-1 py-3 rounded-xl bg-secondary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all">
-          <span class="material-symbols-outlined text-[16px]">sync</span> Sync Live Database
+      <!-- Cloud & Live Funnel Endpoints -->
+      <div class="flex flex-col gap-2.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Cloud & Live Funnel Settings</span>
+        <div>
+          <label class="text-[11px] font-bold text-on-surface">Web App Base URL (Counter QR Funnel)</label>
+          <input type="url" id="sync-input-webapp" placeholder="https://app.yourdomain.com" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono bg-white"/>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-on-surface">Supabase Project URL</label>
+          <input type="url" id="sync-input-url" placeholder="https://your-project.supabase.co" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono bg-white"/>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-on-surface">Supabase Anon Key</label>
+          <input type="password" id="sync-input-key" placeholder="eyJhbGciOi..." class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono bg-white"/>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-on-surface">Business ID / Slug (Optional)</label>
+          <input type="text" id="sync-input-biz" placeholder="Auto-selects your primary business" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 font-mono bg-white"/>
+        </div>
+      </div>
+
+      <!-- Offline Queue Status -->
+      <div id="sync-queue-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
+        <span class="text-amber-900 font-semibold" id="sync-queue-count">0 offline writes queued</span>
+        <button onclick="flushOfflineQueue(true)" class="text-amber-800 font-bold underline">Flush Now</button>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/60">
+        <button onclick="signInAndSync()" id="btn-sync-submit" class="w-full py-3 rounded-xl bg-secondary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+          <span class="material-symbols-outlined text-[16px]">login</span> Sign In & Sync Live Data
+        </button>
+        <button onclick="saveWebUrlOnly()" class="w-full py-2 rounded-xl bg-surface-container text-on-surface text-xs font-semibold">
+          Save Web Funnel URL Only
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Navigation Bar (Matching Stitch Design) -->
+  <!-- ==================== MODAL: IN-APP SUPPORT CENTER ==================== -->
+  <div id="support-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-md h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <!-- Support Header -->
+      <div class="bg-white px-4 py-3.5 border-b border-outline-variant flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <button id="support-back-btn" onclick="backToSupportList()" class="hidden w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          </button>
+          <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center" id="support-header-icon">
+            <span class="material-symbols-outlined text-[18px]">support_agent</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-on-surface" id="support-modal-title">Company Support Team</h3>
+            <span class="text-[10px] text-on-surface-variant" id="support-modal-subtitle">Direct help from ReviewFlow engineers</span>
+          </div>
+        </div>
+        <button onclick="closeSupportModal()" class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <!-- Support Sub-Tabs (Hidden when viewing a ticket thread) -->
+      <div id="support-subtabs" class="bg-white px-4 py-2 border-b border-outline-variant/60 flex gap-2 shrink-0">
+        <button onclick="switchSupportView('list')" id="support-tab-list" class="flex-1 py-2 rounded-xl text-xs font-bold bg-primary text-white">
+          My Tickets (<span id="support-tickets-count">0</span>)
+        </button>
+        <button onclick="switchSupportView('new')" id="support-tab-new" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-surface-container text-on-surface-variant">
+          + New Ticket
+        </button>
+      </div>
+
+      <!-- View 1: Tickets List -->
+      <div id="support-view-list" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- View 2: New Ticket Form -->
+      <div id="support-view-new" class="hidden flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+        <div class="bg-white border border-outline-variant rounded-2xl p-4 flex flex-col gap-3 shadow-sm">
+          <div>
+            <label class="text-[11px] font-bold text-on-surface">Issue Category</label>
+            <select id="support-input-category" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 bg-white">
+              <option value="SOCIAL_AUTOPOST">Instagram / Facebook Auto-Post</option>
+              <option value="GOOGLE_MAPS">Google Maps Sync & Replies</option>
+              <option value="QR_STANDEE">Counter QR & Standee</option>
+              <option value="MOBILE_APP">Android Mobile App</option>
+              <option value="BILLING">Subscription & Billing</option>
+              <option value="BUG_REPORT">Bug Report</option>
+              <option value="OTHER">Other Question</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface">Priority</label>
+            <select id="support-input-priority" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 bg-white">
+              <option value="MEDIUM">Medium (Standard)</option>
+              <option value="HIGH">High (Affecting daily posts/sync)</option>
+              <option value="URGENT">Urgent (Service down)</option>
+              <option value="LOW">Low (General inquiry)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface">Subject</label>
+            <input type="text" id="support-input-subject" placeholder="e.g., Instagram daily post needs reconnect" class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 bg-white"/>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-on-surface">Describe the issue</label>
+            <textarea id="support-input-message" rows="4" placeholder="Tell our support team what happened..." class="w-full text-xs p-2.5 rounded-xl border border-outline-variant mt-1 bg-white"></textarea>
+          </div>
+          <label class="flex items-center gap-2 text-[11px] text-on-surface-variant cursor-pointer">
+            <input type="checkbox" id="support-attach-diag" checked class="rounded border-outline-variant text-secondary"/>
+            <span>Attach Android device & cloud sync diagnostics</span>
+          </label>
+          <button onclick="submitNewSupportTicket()" class="w-full py-3 rounded-xl bg-secondary text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">send</span> Submit Support Ticket
+          </button>
+        </div>
+      </div>
+
+      <!-- View 3: Ticket Conversation Thread -->
+      <div id="support-view-thread" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div id="support-thread-meta" class="bg-white px-4 py-2.5 border-b border-outline-variant/70 flex items-center justify-between text-[11px] shrink-0">
+          <!-- Ticket status & category -->
+        </div>
+        <div id="support-thread-messages" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+          <!-- Messages rendered dynamically -->
+        </div>
+        <div class="bg-white p-3 border-t border-outline-variant flex items-center gap-2 shrink-0">
+          <input type="text" id="support-reply-input" placeholder="Reply to Company Support Team..." class="flex-1 text-xs p-2.5 rounded-xl border border-outline-variant bg-surface-container-low" onkeydown="if(event.key==='Enter'){sendSupportReply();}"/>
+          <button onclick="sendSupportReply()" class="px-3.5 py-2.5 rounded-xl bg-secondary text-white text-xs font-bold flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]">send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Toast Banner -->
+  <div id="rf-toast"></div>
+
+  <!-- Bottom Navigation Bar (5 Tabs) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-outline-variant/60">
-    <div class="flex justify-around items-center h-16 px-2">
-      <button onclick="switchTab('dashboard')" id="nav-btn-dashboard" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl transition-all text-secondary bg-secondary-container/30 font-semibold">
+    <div class="flex justify-around items-center h-16 px-1">
+      <button onclick="switchTab('dashboard')" id="nav-btn-dashboard" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-12 mx-0.5 rounded-xl transition-all text-secondary bg-secondary-container/30 font-semibold">
         <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">dashboard</span>
-        <span class="text-[10px]">Dashboard</span>
+        <span class="text-[10px]">Home</span>
       </button>
-      <button onclick="switchTab('inbox')" id="nav-btn-inbox" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
+      <button onclick="switchTab('inbox')" id="nav-btn-inbox" class="relative flex flex-col items-center justify-center gap-0.5 flex-1 h-12 mx-0.5 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
         <span class="material-symbols-outlined text-[20px]">shield</span>
         <span class="text-[10px]">Inbox</span>
+        <span id="nav-inbox-badge" class="hidden absolute top-1 right-2 min-w-[16px] h-4 px-1 rounded-full bg-error text-white text-[9px] font-bold flex items-center justify-center">0</span>
       </button>
-      <button onclick="switchTab('reviews')" id="nav-btn-reviews" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
+      <button onclick="switchTab('reviews')" id="nav-btn-reviews" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-12 mx-0.5 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
         <span class="material-symbols-outlined text-[20px]">star</span>
         <span class="text-[10px]">Reviews</span>
       </button>
-      <button onclick="switchTab('counter-qr')" id="nav-btn-counter-qr" class="flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
+      <button onclick="switchTab('social')" id="nav-btn-social" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-12 mx-0.5 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
+        <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+        <span class="text-[10px]">Social</span>
+      </button>
+      <button onclick="switchTab('counter-qr')" id="nav-btn-counter-qr" class="flex flex-col items-center justify-center gap-0.5 flex-1 h-12 mx-0.5 rounded-xl text-on-surface-variant hover:text-on-surface transition-all">
         <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
         <span class="text-[10px]">Standee</span>
       </button>
     </div>
   </nav>
 
-  <!-- Complete Application State & Data Controller -->
+  <!-- Complete Application State, Cloud Auth, 2-Way Sync, Social Engine, Support & Crash Reporter -->
   <script>
-    const STORAGE_KEY = 'reviewflow_storage_v1';
+    'use strict';
 
-    // Default Seed Data matching ReviewFlow Project Models
+    const STORAGE_KEY = 'reviewflow_storage_v2';
+    const AUTH_SESSION_KEY = 'rf_auth_session';
+    const ERROR_BUFFER_KEY = 'rf_error_buffer';
+    const DEFAULT_WEB_BASE_URL = 'https://reviewflow.app';
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    function isUuid(val) {
+      return typeof val === 'string' && UUID_REGEX.test(val);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'U').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'U';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function formatRelativeTime(isoOrText) {
+      if (!isoOrText) return 'Just now';
+      const d = new Date(isoOrText);
+      if (isNaN(d.getTime())) return String(isoOrText);
+      const diffMs = Date.now() - d.getTime();
+      const mins = Math.floor(diffMs / 60000);
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return `${days}d ago`;
+      return d.toLocaleDateString();
+    }
+
+    function getDeviceDiagnostics() {
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.getDeviceInfo === 'function') {
+          return JSON.parse(window.AndroidBridge.getDeviceInfo());
+        }
+      } catch (e) {
+        // Fallback below
+      }
+      return {
+        platform: 'android_webview_fallback',
+        userAgent: navigator.userAgent,
+        online: navigator.onLine
+      };
+    }
+
+    // ==================== CLOUD CONFIG & AUTH SESSION ====================
+    function getCloudConfig() {
+      const supabaseUrl = (localStorage.getItem('rf_cloud_url') || '').replace(/\/+$/, '');
+      const anonKey = (localStorage.getItem('rf_cloud_key') || '').trim();
+      const webBaseUrl = (localStorage.getItem('rf_web_base_url') || DEFAULT_WEB_BASE_URL).replace(/\/+$/, '');
+      const bizOverride = (localStorage.getItem('rf_cloud_biz') || '').trim();
+      return { supabaseUrl, anonKey, webBaseUrl, bizOverride };
+    }
+
+    function getAuthSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveAuthSession(session) {
+      try {
+        if (!session) {
+          localStorage.removeItem(AUTH_SESSION_KEY);
+        } else {
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+        }
+      } catch (e) {
+        console.warn('Auth session storage failed', e);
+      }
+    }
+
+    function isCloudConfigured() {
+      const cfg = getCloudConfig();
+      return Boolean(cfg.supabaseUrl && cfg.anonKey);
+    }
+
+    async function ensureValidAccessToken(forceRefresh) {
+      const cfg = getCloudConfig();
+      const session = getAuthSession();
+      if (!cfg.supabaseUrl || !cfg.anonKey || !session || !session.access_token) {
+        return null;
+      }
+      const nowSec = Math.floor(Date.now() / 1000);
+      const expiresAt = Number(session.expires_at || 0);
+      if (!forceRefresh && expiresAt > nowSec + 60) {
+        return session.access_token;
+      }
+      if (!session.refresh_token) {
+        return session.access_token;
+      }
+      try {
+        const res = await fetch(`${cfg.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': cfg.anonKey
+          },
+          body: JSON.stringify({ refresh_token: session.refresh_token })
+        });
+        if (!res.ok) {
+          if (res.status === 400 || res.status === 401) {
+            saveAuthSession(null);
+            updateSyncIndicators();
+          }
+          return null;
+        }
+        const refreshed = await res.json();
+        const nextSession = {
+          access_token: refreshed.access_token,
+          refresh_token: refreshed.refresh_token || session.refresh_token,
+          expires_at: refreshed.expires_at || (Math.floor(Date.now() / 1000) + Number(refreshed.expires_in || 3600)),
+          user: refreshed.user || session.user || {}
+        };
+        saveAuthSession(nextSession);
+        return nextSession.access_token;
+      } catch (err) {
+        return session.access_token;
+      }
+    }
+
+    async function supabaseFetch(path, options, retryOn401) {
+      const cfg = getCloudConfig();
+      if (!cfg.supabaseUrl || !cfg.anonKey) {
+        throw new Error('Cloud backend not configured');
+      }
+      const token = await ensureValidAccessToken(false);
+      const authToken = token || cfg.anonKey;
+      const headers = Object.assign({
+        'Content-Type': 'application/json',
+        'apikey': cfg.anonKey,
+        'Authorization': `Bearer ${authToken}`
+      }, (options && options.headers) || {});
+
+      const res = await fetch(`${cfg.supabaseUrl}${path}`, Object.assign({}, options, { headers }));
+      if (res.status === 401 && retryOn401 !== false && token) {
+        const freshToken = await ensureValidAccessToken(true);
+        if (freshToken) {
+          headers['Authorization'] = `Bearer ${freshToken}`;
+          return fetch(`${cfg.supabaseUrl}${path}`, Object.assign({}, options, { headers }));
+        }
+      }
+      return res;
+    }
+
+    // ==================== AUTOMATIC CRASH & ERROR REPORTER ====================
+    const recentErrorFingerprints = {};
+    let isReportingError = false;
+
+    function bufferLocalError(entry) {
+      try {
+        const existing = JSON.parse(localStorage.getItem(ERROR_BUFFER_KEY) || '[]');
+        existing.unshift(entry);
+        localStorage.setItem(ERROR_BUFFER_KEY, JSON.stringify(existing.slice(0, 10)));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    async function reportAppError(errorCode, message, stackTrace, severity, extraContext) {
+      if (isReportingError) return;
+      const cleanMsg = String(message || 'Unknown Android WebView error').slice(0, 1000);
+      const fingerprint = `${errorCode}:${cleanMsg.slice(0, 120)}`;
+      const now = Date.now();
+      if (recentErrorFingerprints[fingerprint] && (now - recentErrorFingerprints[fingerprint] < 30000)) {
+        return;
+      }
+      recentErrorFingerprints[fingerprint] = now;
+
+      const session = getAuthSession();
+      const bizId = (typeof state !== 'undefined' && state && isUuid(state.currentBusinessId)) ? state.currentBusinessId : null;
+      const userId = session && session.user && isUuid(session.user.id) ? session.user.id : null;
+
+      const payload = {
+        business_id: bizId,
+        user_id: userId,
+        source: 'ANDROID_APP',
+        severity: severity || 'ERROR',
+        error_code: errorCode || 'JS_RUNTIME_ERROR',
+        message: cleanMsg,
+        stack_trace: stackTrace ? String(stackTrace).slice(0, 4000) : null,
+        context_payload: Object.assign({
+          device: getDeviceDiagnostics(),
+          activeTab: typeof activeTabId !== 'undefined' ? activeTabId : 'init',
+          online: navigator.onLine,
+          timestamp: new Date().toISOString()
+        }, extraContext || {}),
+        status: 'OPEN'
+      };
+
+      bufferLocalError({
+        code: payload.error_code,
+        severity: payload.severity,
+        message: payload.message,
+        at: payload.context_payload.timestamp
+      });
+
+      if (!isCloudConfigured() || !navigator.onLine) return;
+
+      isReportingError = true;
+      try {
+        await supabaseFetch('/rest/v1/system_error_logs', {
+          method: 'POST',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify(payload)
+        }, false);
+      } catch (e) {
+        // Never recurse on error logger failure
+      } finally {
+        isReportingError = false;
+      }
+    }
+
+    window.onerror = function(message, source, lineno, colno, error) {
+      reportAppError(
+        'JS_RUNTIME_ERROR',
+        String(message || 'Uncaught script error'),
+        (error && error.stack) || `${source || 'index.html'}:${lineno || 0}:${colno || 0}`,
+        'CRITICAL',
+        { sourceFile: source, lineno: lineno, colno: colno }
+      );
+      return false;
+    };
+
+    window.onunhandledrejection = function(event) {
+      const reason = event && event.reason;
+      const msg = reason && reason.message ? reason.message : String(reason || 'Unhandled Promise rejection');
+      const stack = reason && reason.stack ? reason.stack : null;
+      reportAppError('UNHANDLED_PROMISE_REJECTION', msg, stack, 'ERROR', {});
+    };
+
+    // ==================== CATEGORY-TAILORED SOCIAL CONTENT ENGINE ====================
+    const CATEGORY_SOCIAL_TEMPLATES = {
+      RESTAURANT: [
+        {
+          headline: "Chef's Signature Plate",
+          subline: "Fresh from our kitchen tonight",
+          accent: "#ea580c",
+          bgFrom: "#431407",
+          bgTo: "#9a3412",
+          icon: "restaurant",
+          caption: "Craving bold, comforting flavors tonight? Our chef's signature plate is hot off the flame and paired with fresh house-crafted accompaniments. Drop in with family & friends!",
+          hashtags: ["#LocalFoodie", "#ChefSpecial", "#DinnerPlans", "#FreshDaily", "#FoodLovers"]
+        },
+        {
+          headline: "Weekend Table Vibes",
+          subline: "Handcrafted flavors • Warm hospitality",
+          accent: "#d97706",
+          bgFrom: "#1c1917",
+          bgTo: "#78350f",
+          icon: "local_dining",
+          caption: "Good food brings great people together. Thank you to our amazing guests for your 5-star love this week — your favorite dishes are ready whenever you are!",
+          hashtags: ["#BestInTown", "#Foodstagram", "#DiningExperience", "#TopRated", "#WeekendEats"]
+        }
+      ],
+      SALON: [
+        {
+          headline: "Fresh Glow & Precision Style",
+          subline: "Book your signature chair session",
+          accent: "#db2777",
+          bgFrom: "#500724",
+          bgTo: "#9d174d",
+          icon: "content_cut",
+          caption: "Step out feeling unstoppable. From precision cuts to luminous color refreshes, our stylists tailor every detail to your look. Tap to reserve your slot today!",
+          hashtags: ["#SalonStyle", "#HairGoals", "#SelfCareDay", "#BeautyExperts", "#GlowUp"]
+        }
+      ],
+      HOTEL: [
+        {
+          headline: "Unwind in Comfort",
+          subline: "Boutique hospitality at its finest",
+          accent: "#0284c7",
+          bgFrom: "#0c4a6e",
+          bgTo: "#075985",
+          icon: "hotel",
+          caption: "Wake up refreshed in thoughtfully designed suites with five-star service from check-in to checkout. Your peaceful getaway starts right here.",
+          hashtags: ["#BoutiqueStay", "#Hospitality", "#TravelComfort", "#WeekendGetaway", "#GuestFavorite"]
+        }
+      ],
+      CLINIC: [
+        {
+          headline: "Trusted Care, Modern Comfort",
+          subline: "Your wellness is our priority",
+          accent: "#0d9488",
+          bgFrom: "#134e4a",
+          bgTo: "#115e59",
+          icon: "health_and_safety",
+          caption: "Preventive care makes all the difference. Our compassionate specialists combine gentle modern care with zero-rush appointments. Book your consultation this week.",
+          hashtags: ["#WellnessFirst", "#PatientCare", "#HealthyLiving", "#TrustedClinic", "#ModernCare"]
+        }
+      ],
+      RETAIL: [
+        {
+          headline: "New Arrivals In Store",
+          subline: "Curated quality you can feel",
+          accent: "#7c3aed",
+          bgFrom: "#2e1065",
+          bgTo: "#5b21b6",
+          icon: "storefront",
+          caption: "Fresh arrivals just hit our shelves! Stop by today to explore our handpicked favorites and enjoy personalized in-store recommendations.",
+          hashtags: ["#ShopLocal", "#NewArrivals", "#CuratedStyle", "#Storefront", "#LocalFavorite"]
+        }
+      ],
+      DEFAULT: [
+        {
+          headline: "5-Star Local Excellence",
+          subline: "Crafted for our community every day",
+          accent: "#006c4a",
+          bgFrom: "#064e3b",
+          bgTo: "#047857",
+          icon: "verified",
+          caption: "Every detail matters to us. Thank you to our wonderful customers for trusting us every day — stop by or message us to experience the difference firsthand!",
+          hashtags: ["#LocalBusiness", "#FiveStarService", "#CustomerLove", "#CommunityFirst", "#QualityMatters"]
+        }
+      ]
+    };
+
+    let regenCounter = 0;
+
+    function generateLocalSocialPost(biz) {
+      const cat = String(biz.category || 'RESTAURANT').toUpperCase();
+      const pool = CATEGORY_SOCIAL_TEMPLATES[cat] || CATEGORY_SOCIAL_TEMPLATES.DEFAULT;
+      const tpl = pool[regenCounter % pool.length];
+      regenCounter++;
+      const bizTag = '#' + String(biz.name || 'ReviewFlow').replace(/[^a-zA-Z0-9]/g, '');
+      const hashtags = [bizTag].concat(tpl.hashtags);
+
+      return {
+        id: 'sp_local_' + Date.now(),
+        businessId: biz.id,
+        platform: 'BOTH',
+        status: 'DRAFT',
+        caption: `${tpl.caption} — ${biz.name}`,
+        hashtags: hashtags,
+        imageUrl: null,
+        visualMeta: {
+          headline: tpl.headline,
+          subline: tpl.subline,
+          accent: tpl.accent,
+          bgFrom: tpl.bgFrom,
+          bgTo: tpl.bgTo,
+          icon: tpl.icon,
+          category: cat
+        },
+        imagePrompt: `Editorial photography for ${cat} business ${biz.name}: ${tpl.headline}`,
+        scheduledFor: new Date().toISOString(),
+        publishedAt: null,
+        externalPermalink: null,
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function renderVisualSvgCard(post, biz) {
+      if (post.imageUrl) {
+        return `
+          <img src="${escapeHtml(post.imageUrl)}" alt="AI Social Visual" class="w-full h-full object-cover"/>
+          <div class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold backdrop-blur-sm">
+            AI Generated Visual
+          </div>
+        `;
+      }
+      const cat = String((post.visualMeta && post.visualMeta.category) || biz.category || 'RESTAURANT').toUpperCase();
+      const pool = CATEGORY_SOCIAL_TEMPLATES[cat] || CATEGORY_SOCIAL_TEMPLATES.DEFAULT;
+      const meta = post.visualMeta || pool[0];
+      return `
+        <div class="w-full h-full flex flex-col justify-between p-5 text-white relative" style="background: linear-gradient(135deg, ${meta.bgFrom || '#064e3b'} 0%, ${meta.bgTo || '#047857'} 100%);">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider" style="background: rgba(255,255,255,0.18);">
+              ${escapeHtml(cat)} • DAILY SPOTLIGHT
+            </span>
+            <span class="material-symbols-outlined text-[24px]" style="color: rgba(255,255,255,0.85);">${escapeHtml(meta.icon || 'auto_awesome')}</span>
+          </div>
+          <div class="my-auto py-2">
+            <div class="text-xl font-extrabold tracking-tight leading-tight">${escapeHtml(meta.headline || biz.name)}</div>
+            <div class="text-xs mt-1.5" style="color: rgba(255,255,255,0.82);">${escapeHtml(meta.subline || 'Fresh daily spotlight')}</div>
+          </div>
+          <div class="flex items-center justify-between pt-3" style="border-top: 1px solid rgba(255,255,255,0.18);">
+            <span class="text-[11px] font-bold truncate">${escapeHtml(biz.name)}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background: ${meta.accent || '#006c4a'};">IG + FB Ready</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== DEFAULT SEED DATA ====================
     const DEFAULT_DATA = {
       businesses: [
         {
@@ -530,9 +1304,9 @@
         },
         {
           id: 'biz_uptown_002',
-          name: 'ReviewFlow Bistro & Bar',
-          slug: 'reviewflow-bistro',
-          category: 'RESTAURANT',
+          name: 'Glow Studio Salon & Spa',
+          slug: 'glow-studio-salon',
+          category: 'SALON',
           address: '778 Market Street, Uptown SF',
           phone: '+1 (555) 876-5432',
           rating: 4.9,
@@ -554,7 +1328,7 @@
           customerPhone: '+1 (555) 345-9821',
           rating: 1,
           complaint: 'Customer waited 45 minutes for a cold entree during peak dinner rush. Demanded manager and left abruptly.',
-          sourcePlatform: 'Google Intercept',
+          sourcePlatform: 'Private Shield',
           status: 'UNRESOLVED',
           createdAt: '12 mins ago'
         },
@@ -564,8 +1338,8 @@
           customerName: 'Sarah Jenkins',
           customerPhone: '+1 (555) 782-3490',
           rating: 2,
-          complaint: 'Found hair in the artisan salad. Waiter was apologetic but bill was not discounted.',
-          sourcePlatform: 'Yelp Intercept',
+          complaint: 'Found an issue with the artisan salad. Server was apologetic but bill was not adjusted.',
+          sourcePlatform: 'Private Shield',
           status: 'CONTACTED',
           createdAt: '1 hour ago'
         },
@@ -576,7 +1350,7 @@
           customerPhone: '+1 (555) 671-2299',
           rating: 2,
           complaint: 'Overcharged for extra sparkling water that was not ordered at table 3.',
-          sourcePlatform: 'TripAdvisor Intercept',
+          sourcePlatform: 'Private Shield',
           status: 'RESOLVED',
           createdAt: 'Yesterday'
         }
@@ -591,7 +1365,7 @@
           text: 'The truffle risotto was out of this world! Chef came by our table to say hello. Exceptional wine pairing recommendations from our server. 10/10.',
           timeAgo: '2 minutes ago • Downtown SF',
           sentiment: 'Positive',
-          aiReplyDraft: 'Thank you Sarah! We are thrilled you enjoyed the truffle risotto and wine pairings. Looking forward to welcoming you back soon!',
+          aiReplyDraft: 'Thank you Sarah! We are thrilled you enjoyed the truffle risotto and wine pairings at Limra Restaurant & Cafe. Looking forward to welcoming you back soon!',
           status: 'PENDING_REPLY'
         },
         {
@@ -618,21 +1392,96 @@
           aiReplyDraft: 'Thanks Amanda! We are glad our space works well for remote work and will add more outlet points near the window.',
           status: 'PENDING_REPLY'
         }
-      ]
+      ],
+      socialSettingsByBiz: {
+        biz_limra_001: {
+          enabled: true,
+          postFrequency: 'DAILY',
+          preferredPostTime: '11:00',
+          imageSource: 'AI_GENERATED'
+        },
+        biz_uptown_002: {
+          enabled: true,
+          postFrequency: 'DAILY',
+          preferredPostTime: '10:30',
+          imageSource: 'MIXED'
+        }
+      },
+      socialPosts: [
+        {
+          id: 'sp_001',
+          businessId: 'biz_limra_001',
+          platform: 'BOTH',
+          status: 'DRAFT',
+          caption: "Craving bold, comforting flavors tonight? Our Chef's Truffle Risotto & Wood-Fired Specials are fresh off the flame at Limra Restaurant & Cafe. Reserve your table now!",
+          hashtags: ['#LimraRestaurant', '#DowntownSF', '#ChefSpecial', '#TruffleRisotto', '#DinnerPlans'],
+          imageUrl: null,
+          visualMeta: CATEGORY_SOCIAL_TEMPLATES.RESTAURANT[0],
+          scheduledFor: new Date().toISOString(),
+          publishedAt: null,
+          externalPermalink: null,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'sp_002',
+          businessId: 'biz_limra_001',
+          platform: 'BOTH',
+          status: 'PUBLISHED',
+          caption: "Morning espresso poured to perfection. Start your Downtown SF morning with fresh pastries & five-star hospitality at Limra Restaurant & Cafe!",
+          hashtags: ['#LimraRestaurant', '#MorningCoffee', '#SFBestCafe', '#FreshDaily'],
+          imageUrl: null,
+          visualMeta: CATEGORY_SOCIAL_TEMPLATES.RESTAURANT[1],
+          scheduledFor: new Date(Date.now() - 86400000).toISOString(),
+          publishedAt: new Date(Date.now() - 86400000).toISOString(),
+          externalPermalink: 'https://instagram.com',
+          createdAt: new Date(Date.now() - 86400000).toISOString()
+        }
+      ],
+      supportTickets: [
+        {
+          id: 'tkt_001',
+          businessId: 'biz_limra_001',
+          subject: 'Verify Instagram Business auto-post schedule',
+          category: 'SOCIAL_AUTOPOST',
+          priority: 'MEDIUM',
+          status: 'IN_PROGRESS',
+          createdAt: new Date(Date.now() - 7200000).toISOString(),
+          updatedAt: new Date(Date.now() - 1800000).toISOString(),
+          messages: [
+            {
+              id: 'msg_001',
+              senderRole: 'CUSTOMER',
+              message: 'Hi team, we turned on daily IG & FB auto-posting for 11:00 AM. Can you confirm our token looks healthy?',
+              createdAt: new Date(Date.now() - 7200000).toISOString()
+            },
+            {
+              id: 'msg_002',
+              senderRole: 'SUPPORT_AGENT',
+              message: 'Hi! ReviewFlow Support here — we checked your Meta connection and everything is active. Today\'s draft is ready in your Social tab!',
+              createdAt: new Date(Date.now() - 1800000).toISOString()
+            }
+          ]
+        }
+      ],
+      offlineQueue: []
     };
 
-    // Load or initialize store
     function loadAppData() {
       try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
-          return { ...DEFAULT_DATA, ...parsed };
+          return Object.assign({}, DEFAULT_DATA, parsed, {
+            socialSettingsByBiz: Object.assign({}, DEFAULT_DATA.socialSettingsByBiz, parsed.socialSettingsByBiz || {}),
+            socialPosts: Array.isArray(parsed.socialPosts) ? parsed.socialPosts : DEFAULT_DATA.socialPosts,
+            supportTickets: Array.isArray(parsed.supportTickets) ? parsed.supportTickets : DEFAULT_DATA.supportTickets,
+            offlineQueue: Array.isArray(parsed.offlineQueue) ? parsed.offlineQueue : []
+          });
         }
       } catch (e) {
         console.warn('Storage read error, using defaults', e);
       }
-      return DEFAULT_DATA;
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
 
     function saveAppData(data) {
@@ -648,27 +1497,157 @@
     let activeInboxFilter = 'ALL';
     let activePlatformFilter = 'ALL';
     let activeTabId = 'dashboard';
-    const tabList = ['dashboard', 'inbox', 'reviews', 'counter-qr'];
+    let activeSupportView = 'list';
+    let activeTicketId = null;
+    let toastTimer = null;
+    const tabList = ['dashboard', 'inbox', 'reviews', 'social', 'counter-qr'];
 
-    // Render helpers
+    // ==================== STATE HELPERS ====================
     function getCurrentBusiness() {
       return state.businesses.find(b => b.id === state.currentBusinessId) || state.businesses[0];
     }
 
     function getCurrentStaff() {
-      return state.staff.find(s => s.id === state.currentStaffId) || state.staff[0];
+      return state.staff.find(s => s.id === state.currentStaffId) || state.staff[0] || { id: 'staff_default', name: 'Front Counter', roleTitle: 'Staff', avatar: 'C' };
     }
 
+    function getCurrentSocialSettings(bizId) {
+      if (!state.socialSettingsByBiz[bizId]) {
+        state.socialSettingsByBiz[bizId] = {
+          enabled: true,
+          postFrequency: 'DAILY',
+          preferredPostTime: '11:00',
+          imageSource: 'AI_GENERATED'
+        };
+      }
+      return state.socialSettingsByBiz[bizId];
+    }
+
+    function getLiveReviewUrl(biz, staff) {
+      const cfg = getCloudConfig();
+      const base = cfg.webBaseUrl || DEFAULT_WEB_BASE_URL;
+      const slug = encodeURIComponent(biz.slug || biz.id);
+      const staffQuery = staff && staff.id ? `?staff=${encodeURIComponent(staff.id)}` : '';
+      return `${base}/review/${slug}${staffQuery}`;
+    }
+
+    // ==================== 2-WAY CLOUD WRITE & OFFLINE QUEUE ====================
+    async function executeCloudOp(op) {
+      const res = await supabaseFetch(op.path, {
+        method: op.method || 'PATCH',
+        headers: op.headers || { 'Prefer': 'return=minimal' },
+        body: op.body ? JSON.stringify(op.body) : undefined
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}: ${errText.slice(0, 180)}`);
+      }
+      return res;
+    }
+
+    async function cloudWrite(op) {
+      if (!isCloudConfigured()) {
+        return { synced: false, reason: 'local_demo' };
+      }
+      if (!navigator.onLine) {
+        queueOfflineOp(op);
+        return { synced: false, queued: true };
+      }
+      try {
+        await executeCloudOp(op);
+        return { synced: true };
+      } catch (err) {
+        queueOfflineOp(op);
+        reportAppError('CLOUD_WRITE_FAILED', err.message, err.stack, 'WARNING', { path: op.path, method: op.method });
+        return { synced: false, queued: true, error: err.message };
+      }
+    }
+
+    function queueOfflineOp(op) {
+      state.offlineQueue.push(Object.assign({}, op, { queuedAt: new Date().toISOString() }));
+      if (state.offlineQueue.length > 50) {
+        state.offlineQueue = state.offlineQueue.slice(-50);
+      }
+      saveAppData(state);
+      updateSyncIndicators();
+    }
+
+    async function flushOfflineQueue(showFeedback) {
+      if (!state.offlineQueue || state.offlineQueue.length === 0) {
+        if (showFeedback) triggerToast('All changes are already synced!');
+        updateSyncIndicators();
+        return;
+      }
+      if (!isCloudConfigured() || !navigator.onLine) {
+        if (showFeedback) triggerToast('Offline: Queue will sync once connected');
+        return;
+      }
+      const remaining = [];
+      let flushed = 0;
+      for (let i = 0; i < state.offlineQueue.length; i++) {
+        const op = state.offlineQueue[i];
+        try {
+          await executeCloudOp(op);
+          flushed++;
+        } catch (err) {
+          remaining.push(op);
+        }
+      }
+      state.offlineQueue = remaining;
+      saveAppData(state);
+      updateSyncIndicators();
+      if (showFeedback) {
+        triggerToast(remaining.length === 0 ? `Synced ${flushed} queued change(s)!` : `Synced ${flushed}, ${remaining.length} still pending`);
+      }
+    }
+
+    function updateSyncIndicators() {
+      const dot = document.getElementById('header-sync-dot');
+      const strip = document.getElementById('dashboard-sync-strip');
+      const stripText = document.getElementById('dashboard-sync-strip-text');
+      const queueBox = document.getElementById('sync-queue-box');
+      const queueCount = document.getElementById('sync-queue-count');
+      const avatar = document.getElementById('header-user-avatar');
+      const session = getAuthSession();
+      const pending = state.offlineQueue ? state.offlineQueue.length : 0;
+
+      if (session && session.user && session.user.email) {
+        avatar.innerText = getInitials(session.user.email.split('@')[0]);
+      } else {
+        avatar.innerText = 'M';
+      }
+
+      if (pending > 0) {
+        dot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500';
+        strip.classList.remove('hidden');
+        stripText.innerText = `${pending} change(s) queued offline — ready to sync`;
+        queueBox.classList.remove('hidden');
+        queueCount.innerText = `${pending} offline write(s) queued`;
+      } else {
+        strip.classList.add('hidden');
+        queueBox.classList.add('hidden');
+        if (isCloudConfigured() && session && session.access_token) {
+          dot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500';
+        } else if (isCloudConfigured()) {
+          dot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sky-500';
+        } else {
+          dot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-slate-400';
+        }
+      }
+    }
+
+    // ==================== MAIN RENDERER ====================
     function renderAll() {
       const biz = getCurrentBusiness();
       const staff = getCurrentStaff();
 
       // 1. Header
-      document.getElementById('header-location-name').innerHTML = `${biz.name} <span class="material-symbols-outlined text-[16px] text-secondary">expand_more</span>`;
-      
+      document.getElementById('header-location-name').innerHTML = `${escapeHtml(biz.name)} <span class="material-symbols-outlined text-[16px] text-secondary shrink-0">expand_more</span>`;
+      updateSyncIndicators();
+
       // 2. Metrics
-      document.getElementById('dashboard-metric-rating').innerText = biz.rating.toFixed(1);
-      document.getElementById('dashboard-metric-reviews').innerText = biz.totalReviews;
+      document.getElementById('dashboard-metric-rating').innerText = Number(biz.rating || 4.8).toFixed(1);
+      document.getElementById('dashboard-metric-reviews').innerText = biz.totalReviews || 0;
 
       // 3. Grievances
       const bizGrievances = state.privateFeedbacks.filter(f => f.businessId === biz.id);
@@ -676,18 +1655,27 @@
       const contacted = bizGrievances.filter(f => f.status === 'CONTACTED');
       const resolved = bizGrievances.filter(f => f.status === 'RESOLVED');
 
+      // Nav Inbox Badge
+      const inboxBadge = document.getElementById('nav-inbox-badge');
+      if (unresolved.length > 0) {
+        inboxBadge.innerText = unresolved.length > 9 ? '9+' : String(unresolved.length);
+        inboxBadge.classList.remove('hidden');
+      } else {
+        inboxBadge.classList.add('hidden');
+      }
+
       // Dashboard Shield Banner
       const shieldBanner = document.getElementById('dashboard-shield-banner');
       if (unresolved.length > 0) {
         shieldBanner.classList.remove('hidden');
-        document.getElementById('dashboard-shield-subtitle').innerText = `${unresolved.length} private reviews need manager resolution`;
-        document.getElementById('dashboard-urgent-avatar').innerText = unresolved[0].customerName.split(' ').map(n=>n[0]).join('');
+        document.getElementById('dashboard-shield-subtitle').innerText = `${unresolved.length} private review${unresolved.length === 1 ? '' : 's'} need manager resolution`;
+        document.getElementById('dashboard-urgent-avatar').innerText = getInitials(unresolved[0].customerName);
         document.getElementById('dashboard-urgent-text').innerText = `${unresolved[0].customerName} • ${unresolved[0].rating}★ Complaint`;
       } else {
         shieldBanner.classList.add('hidden');
       }
 
-      // Inbox counts
+      // Inbox counts & list
       document.getElementById('inbox-count-all').innerText = bizGrievances.length;
       document.getElementById('inbox-count-unresolved').innerText = unresolved.length;
       document.getElementById('inbox-count-contacted').innerText = contacted.length;
@@ -695,66 +1683,82 @@
       document.getElementById('inbox-stat-intercepted').innerText = bizGrievances.length;
       const savedPct = bizGrievances.length > 0 ? Math.round(((contacted.length + resolved.length) / bizGrievances.length) * 100) : 100;
       document.getElementById('inbox-stat-saved').innerText = `${savedPct}%`;
-
-      // Render Inbox list
       renderInboxList(bizGrievances);
 
-      // 4. Standee & Staff
+      // 4. Standee & Staff (Uses real configurable Web App Base URL)
       document.getElementById('standee-staff-name').innerText = staff.name;
-      document.getElementById('standee-staff-avatar').innerText = staff.avatar;
-      const reviewUrl = `reviewflow.me/${biz.slug}?staff=${staff.id}`;
-      document.getElementById('standee-display-url').innerText = reviewUrl;
-      drawQrCode(reviewUrl);
+      document.getElementById('standee-staff-avatar').innerText = staff.avatar || getInitials(staff.name);
+      const liveReviewUrl = getLiveReviewUrl(biz, staff);
+      document.getElementById('standee-display-url').innerText = liveReviewUrl;
+      drawQrCode(liveReviewUrl);
 
       // 5. Reviews
       const bizReviews = state.syncedReviews.filter(r => r.businessId === biz.id);
       renderReviewsList(bizReviews);
       renderDashboardReviews(bizReviews);
-
       const repliedCount = bizReviews.filter(r => r.status === 'REPLIED').length;
-      const rate = bizReviews.length > 0 ? ((repliedCount / bizReviews.length) * 100).toFixed(1) : "100.0";
+      const rate = bizReviews.length > 0 ? ((repliedCount / bizReviews.length) * 100).toFixed(1) : '100.0';
       document.getElementById('reviews-autoreply-rate').innerText = `${rate}%`;
+
+      // 6. Social Auto-Post Tab
+      renderSocialTab(biz);
+
+      // 7. Support Badges
+      const bizTickets = state.supportTickets.filter(t => t.businessId === biz.id);
+      const openTickets = bizTickets.filter(t => t.status !== 'RESOLVED' && t.status !== 'CLOSED');
+      const headerSupportBadge = document.getElementById('header-support-badge');
+      if (openTickets.length > 0) {
+        headerSupportBadge.innerText = String(openTickets.length);
+        headerSupportBadge.classList.remove('hidden');
+        document.getElementById('dashboard-support-status').innerText = `${openTickets.length} open ticket${openTickets.length === 1 ? '' : 's'}`;
+      } else {
+        headerSupportBadge.classList.add('hidden');
+        document.getElementById('dashboard-support-status').innerText = 'Chat with team';
+      }
+      if (!document.getElementById('support-modal').classList.contains('hidden')) {
+        renderSupportModal();
+      }
     }
 
-    // Render Inbox items based on active filter
+    // ==================== INBOX RENDERER ====================
     function renderInboxList(grievances) {
       const container = document.getElementById('inbox-list-container');
-      const filtered = activeInboxFilter === 'ALL' 
-        ? grievances 
+      const filtered = activeInboxFilter === 'ALL'
+        ? grievances
         : grievances.filter(g => g.status === activeInboxFilter);
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="bg-white border border-outline-variant p-6 rounded-2xl text-center text-xs text-on-surface-variant flex flex-col items-center gap-2">
             <span class="material-symbols-outlined text-secondary text-[28px]">check_circle</span>
-            <span>No ${activeInboxFilter.toLowerCase()} grievances found!</span>
+            <span>No ${escapeHtml(activeInboxFilter.toLowerCase())} grievances found!</span>
           </div>`;
         return;
       }
 
       container.innerHTML = filtered.map(g => {
-        const badgeColor = g.status === 'UNRESOLVED' ? 'bg-error-container text-on-error-container' : (g.status === 'CONTACTED' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
+        const badgeColor = g.status === 'UNRESOLVED'
+          ? 'bg-error-container text-on-error-container'
+          : (g.status === 'CONTACTED' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800');
         const borderColor = g.status === 'UNRESOLVED' ? 'bg-error' : (g.status === 'CONTACTED' ? 'bg-amber-500' : 'bg-secondary');
-        const stars = Array(5).fill(0).map((_, i) => `<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' ${i < g.rating ? 1 : 0};">${i < g.rating ? 'star' : 'star'}</span>`).join('');
-        const initials = g.customerName.split(' ').map(n=>n[0]).join('');
+        const stars = Array(5).fill(0).map((_, i) => `<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' ${i < g.rating ? 1 : 0};">star</span>`).join('');
+        const initials = getInitials(g.customerName);
 
         return `
-          <div onclick="openGrievanceModalById('${g.id}')" class="bg-white border border-outline-variant p-4 rounded-2xl cursor-pointer hover:border-secondary/40 transition-all relative overflow-hidden shadow-sm">
+          <div onclick="openGrievanceModalById('${escapeHtml(g.id)}')" class="bg-white border border-outline-variant p-4 rounded-2xl cursor-pointer hover:border-secondary/40 transition-all relative overflow-hidden shadow-sm">
             <div class="absolute left-0 top-0 bottom-0 w-1 ${borderColor}"></div>
             <div class="flex items-start justify-between mb-2">
               <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-xs font-bold">${initials}</div>
+                <div class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-xs font-bold">${escapeHtml(initials)}</div>
                 <div>
-                  <h3 class="text-xs font-bold text-on-surface">${g.customerName}</h3>
-                  <span class="text-[10px] text-on-surface-variant">${g.createdAt} • ${g.sourcePlatform}</span>
+                  <h3 class="text-xs font-bold text-on-surface">${escapeHtml(g.customerName)}</h3>
+                  <span class="text-[10px] text-on-surface-variant">${escapeHtml(g.createdAt)} • ${escapeHtml(g.sourcePlatform)}</span>
                 </div>
               </div>
-              <span class="${badgeColor} px-2 py-0.5 rounded-full text-[10px] font-bold">${g.status}</span>
+              <span class="${badgeColor} px-2 py-0.5 rounded-full text-[10px] font-bold">${escapeHtml(g.status)}</span>
             </div>
-            <div class="flex items-center gap-1 mb-2 text-amber-500">
-              ${stars}
-            </div>
-            <p class="text-xs text-on-surface-variant line-clamp-2 mb-3 leading-relaxed">${g.complaint}</p>
+            <div class="flex items-center gap-1 mb-2 text-amber-500">${stars}</div>
+            <p class="text-xs text-on-surface-variant mb-3 leading-relaxed">${escapeHtml(g.complaint)}</p>
             <div class="flex items-center justify-between pt-2 border-t border-outline-variant">
               <span class="text-xs text-secondary flex items-center gap-1 font-semibold">
                 <span class="material-symbols-outlined text-[14px]">chat</span> 1-Tap WhatsApp Action
@@ -766,44 +1770,52 @@
       }).join('');
     }
 
-    // Render Live Reviews
+    // ==================== REVIEWS RENDERER ====================
     function renderReviewsList(reviews) {
       const container = document.getElementById('reviews-feed-container');
       const filtered = activePlatformFilter === 'ALL'
         ? reviews
         : reviews.filter(r => r.platform === activePlatformFilter);
 
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-outline-variant p-6 rounded-2xl text-center text-xs text-on-surface-variant">
+            No reviews found for this filter yet.
+          </div>`;
+        return;
+      }
+
       container.innerHTML = filtered.map(r => {
         const isReplied = r.status === 'REPLIED';
+        const isBad = Number(r.rating) <= 3;
         const stars = Array(5).fill(0).map((_, i) => `<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' ${i < r.rating ? 1 : 0};">star</span>`).join('');
-        const initials = r.authorName.split(' ').map(n=>n[0]).join('');
+        const initials = getInitials(r.authorName);
 
         return `
-          <div class="flex flex-col p-4 rounded-2xl bg-white border border-outline-variant shadow-sm gap-3">
+          <div class="flex flex-col p-4 rounded-2xl bg-white border ${isBad && !isReplied ? 'border-amber-300' : 'border-outline-variant'} shadow-sm gap-3">
             <div class="flex items-start justify-between">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center font-bold text-secondary text-sm">
-                  ${initials}
+                  ${escapeHtml(initials)}
                 </div>
                 <div>
                   <h4 class="text-xs font-bold text-on-surface flex items-center gap-1">
-                    ${r.authorName} <span class="material-symbols-outlined text-secondary text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                    ${escapeHtml(r.authorName)} <span class="material-symbols-outlined text-secondary text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
                   </h4>
-                  <span class="text-[10px] text-on-surface-variant">${r.timeAgo}</span>
+                  <span class="text-[10px] text-on-surface-variant">${escapeHtml(r.timeAgo)}</span>
                 </div>
               </div>
               <span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface text-[10px] font-semibold border border-outline-variant">
-                ${r.platform}
+                ${escapeHtml(r.platform)}
               </span>
             </div>
 
-            <div class="flex text-amber-500">
-              ${stars}
+            <div class="flex items-center justify-between">
+              <div class="flex text-amber-500">${stars}</div>
+              ${isBad ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Diplomatic De-Escalation</span>' : ''}
             </div>
 
-            <p class="text-xs text-on-surface-variant leading-relaxed">
-              "${r.text}"
-            </p>
+            <p class="text-xs text-on-surface-variant leading-relaxed">"${escapeHtml(r.text)}"</p>
 
             <!-- AI Draft Box -->
             <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant/60 flex flex-col gap-1.5">
@@ -812,17 +1824,19 @@
                   <span class="material-symbols-outlined text-[14px]">auto_awesome</span> Gemini AI Reply
                 </span>
                 <span class="text-[10px] ${isReplied ? 'text-secondary font-bold' : 'text-on-surface-variant font-normal'}">
-                  ${isReplied ? '✓ Published to Google' : 'Ready to send'}
+                  ${isReplied ? '✓ Published' : 'Ready to approve'}
                 </span>
               </div>
-              <p class="text-[11px] text-on-surface italic" id="review-draft-${r.id}">
-                "${r.aiReplyDraft}"
-              </p>
+              ${!isReplied ? `
+                <textarea id="review-draft-input-${escapeHtml(r.id)}" rows="2" class="w-full text-[11px] text-on-surface bg-white border border-outline-variant rounded-lg p-2">${escapeHtml(r.aiReplyDraft)}</textarea>
+              ` : `
+                <p class="text-[11px] text-on-surface italic">"${escapeHtml(r.aiReplyDraft)}"</p>
+              `}
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-1">
               ${!isReplied ? `
-                <button onclick="approveReviewReply('${r.id}')" class="px-3 py-1.5 rounded-lg bg-secondary text-white text-xs font-semibold flex items-center gap-1 shadow-sm hover:opacity-90">
+                <button onclick="approveReviewReply('${escapeHtml(r.id)}')" class="px-3.5 py-1.5 rounded-lg bg-secondary text-white text-xs font-semibold flex items-center gap-1 shadow-sm hover:opacity-90">
                   Approve & Post <span class="material-symbols-outlined text-[14px]">send</span>
                 </button>
               ` : `
@@ -836,74 +1850,624 @@
       }).join('');
     }
 
-    // Render Dashboard short reviews
     function renderDashboardReviews(reviews) {
       const container = document.getElementById('dashboard-reviews-container');
       const top2 = reviews.slice(0, 2);
-      container.innerHTML = top2.map(r => `
-        <div class="flex flex-col p-4 rounded-2xl bg-white border border-outline-variant shadow-sm gap-2.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-secondary-container/40 text-secondary flex items-center justify-center font-bold text-xs">
-                ${r.authorName.split(' ').map(n=>n[0]).join('')}
+      if (top2.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-2xl bg-white border border-outline-variant text-xs text-on-surface-variant text-center">No recent reviews synced yet.</div>`;
+        return;
+      }
+      container.innerHTML = top2.map(r => {
+        const starStr = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5))) + '☆'.repeat(5 - Math.max(1, Math.min(5, Number(r.rating) || 5)));
+        return `
+          <div class="flex flex-col p-4 rounded-2xl bg-white border border-outline-variant shadow-sm gap-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-secondary-container/40 text-secondary flex items-center justify-center font-bold text-xs">
+                  ${escapeHtml(getInitials(r.authorName))}
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-on-surface">${escapeHtml(r.authorName)}</h4>
+                  <span class="text-[10px] text-on-surface-variant">${escapeHtml(r.timeAgo)}</span>
+                </div>
               </div>
-              <div>
-                <h4 class="text-xs font-bold text-on-surface">${r.authorName}</h4>
-                <span class="text-[10px] text-on-surface-variant">${r.timeAgo}</span>
+              <div class="flex items-center text-amber-500">
+                <span class="text-xs">${starStr}</span>
               </div>
             </div>
-            <div class="flex items-center text-amber-500">
-              <span class="text-xs">★★★★★</span>
+            <p class="text-xs text-on-surface-variant leading-relaxed italic">"${escapeHtml(r.text)}"</p>
+            <div class="flex items-center justify-between pt-2 border-t border-outline-variant/60">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container/30 text-secondary text-[10px] font-semibold">
+                <span class="material-symbols-outlined text-[12px]">sentiment_very_satisfied</span> ${escapeHtml(r.sentiment)}
+              </span>
+              <button onclick="switchTab('reviews')" class="px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant text-[11px] text-on-surface font-medium flex items-center gap-1">
+                AI Reply <span class="material-symbols-outlined text-[13px] text-secondary">auto_awesome</span>
+              </button>
             </div>
           </div>
-          <p class="text-xs text-on-surface-variant leading-relaxed italic">"${r.text}"</p>
-          <div class="flex items-center justify-between pt-2 border-t border-outline-variant/60">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container/30 text-secondary text-[10px] font-semibold">
-              <span class="material-symbols-outlined text-[12px]">sentiment_very_satisfied</span> ${r.sentiment}
-            </span>
-            <button onclick="switchTab('reviews')" class="px-2.5 py-1 bg-surface-container border border-outline-variant text-[11px] text-on-surface font-medium flex items-center gap-1 hover:bg-secondary/10">
-              AI Reply <span class="material-symbols-outlined text-[13px] text-secondary">auto_awesome</span>
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    // Dynamic Real ISO-Compliant QR Code Drawer on Canvas
-    function drawQrCode(url) {
-      const canvas = document.getElementById('standee-qr-canvas');
-      if (!canvas) return;
+    // ==================== SOCIAL AUTO-POST TAB ====================
+    function getTodayPostForBiz(biz) {
+      let bizPosts = state.socialPosts.filter(p => p.businessId === biz.id);
+      if (bizPosts.length === 0) {
+        const fresh = generateLocalSocialPost(biz);
+        state.socialPosts.unshift(fresh);
+        saveAppData(state);
+        bizPosts = [fresh];
+      }
+      return bizPosts[0];
+    }
 
-      const fullUrl = url.startsWith('http') ? url : `https://${url}`;
+    function renderSocialTab(biz) {
+      const settings = getCurrentSocialSettings(biz.id);
+      const toggle = document.getElementById('social-autopost-toggle');
+      const modeBadge = document.getElementById('social-mode-badge');
+      const dashSocial = document.getElementById('dashboard-social-status');
+      const schedSummary = document.getElementById('social-schedule-summary');
 
-      if (window.ReviewFlowQR && window.ReviewFlowQR.drawToCanvas) {
-        window.ReviewFlowQR.drawToCanvas(canvas, fullUrl, {
-          fgColor: '#191C1E',
-          bgColor: '#FFFFFF',
-          margin: 2
-        });
+      document.getElementById('social-category-pill').innerText = String(biz.category || 'BUSINESS').toUpperCase();
+      if (settings.enabled) {
+        toggle.classList.add('on');
+        modeBadge.innerText = 'Auto-Pilot ON';
+        modeBadge.className = 'text-secondary font-semibold';
+        dashSocial.innerText = 'Daily IG/FB ON';
       } else {
-        // Fallback simple clean rendering if script not ready
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        toggle.classList.remove('on');
+        modeBadge.innerText = 'Paused';
+        modeBadge.className = 'text-on-surface-variant font-semibold';
+        dashSocial.innerText = 'Auto-Post Paused';
+      }
+      schedSummary.innerText = `Posts ${(settings.postFrequency || 'DAILY').toLowerCase()} at ${settings.preferredPostTime || '11:00'} • ${settings.imageSource === 'BUSINESS_LIBRARY' ? 'Photo Library' : 'AI Visuals'}`;
+
+      const todayPost = getTodayPostForBiz(biz);
+      document.getElementById('social-preview-avatar').innerText = getInitials(biz.name);
+      document.getElementById('social-preview-bizname').innerText = biz.name;
+      document.getElementById('social-preview-meta').innerText = `Today's AI Post • ${todayPost.platform === 'BOTH' ? 'Instagram & Facebook' : todayPost.platform}`;
+
+      const statusEl = document.getElementById('social-preview-status');
+      statusEl.innerText = todayPost.status;
+      if (todayPost.status === 'PUBLISHED') {
+        statusEl.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase';
+      } else if (todayPost.status === 'FAILED') {
+        statusEl.className = 'px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container text-[10px] font-bold uppercase';
+      } else {
+        statusEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase';
+      }
+
+      document.getElementById('social-preview-visual').innerHTML = renderVisualSvgCard(todayPost, biz);
+      document.getElementById('social-preview-caption').value = todayPost.caption || '';
+
+      const tags = Array.isArray(todayPost.hashtags)
+        ? todayPost.hashtags
+        : String(todayPost.hashtags || '').split(/\s+/).filter(Boolean);
+      document.getElementById('social-preview-hashtags').innerHTML = tags.map(t =>
+        `<span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary text-[10px] font-semibold">${escapeHtml(t.startsWith('#') ? t : '#' + t)}</span>`
+      ).join('');
+
+      const pubBtn = document.getElementById('btn-social-publish');
+      if (todayPost.status === 'PUBLISHED') {
+        pubBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">check_circle</span> Posted Live`;
+      } else {
+        pubBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">send</span> Approve & Post`;
+      }
+
+      const bizPosts = state.socialPosts.filter(p => p.businessId === biz.id);
+      document.getElementById('social-history-count').innerText = `${bizPosts.length} post${bizPosts.length === 1 ? '' : 's'}`;
+      const historyEl = document.getElementById('social-history-container');
+      historyEl.innerHTML = bizPosts.map(p => {
+        const pillClass = p.status === 'PUBLISHED'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (p.status === 'FAILED' ? 'bg-error-container text-on-error-container' : 'bg-amber-100 text-amber-800');
+        return `
+          <div class="bg-white border border-outline-variant rounded-2xl p-3.5 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${pillClass}">${escapeHtml(p.status)}</span>
+                <span class="text-[10px] font-semibold text-on-surface-variant">${escapeHtml(p.platform || 'BOTH')}</span>
+              </div>
+              <span class="text-[10px] text-on-surface-variant">${escapeHtml(formatRelativeTime(p.publishedAt || p.createdAt))}</span>
+            </div>
+            <p class="text-xs text-on-surface leading-relaxed">${escapeHtml((p.caption || '').slice(0, 140))}${(p.caption || '').length > 140 ? '…' : ''}</p>
+            ${p.externalPermalink ? `
+              <button onclick="openExternalLink('${escapeHtml(p.externalPermalink)}')" class="self-start text-[11px] font-semibold text-secondary flex items-center gap-1">
+                View Live Post <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function toggleSocialAutoPost() {
+      const biz = getCurrentBusiness();
+      const settings = getCurrentSocialSettings(biz.id);
+      settings.enabled = !settings.enabled;
+      saveAppData(state);
+      renderAll();
+      triggerToast(`Daily IG/FB Auto-Post ${settings.enabled ? 'Enabled' : 'Paused'}!`);
+
+      if (isUuid(biz.id)) {
+        await cloudWrite({
+          path: '/rest/v1/social_autopost_settings?on_conflict=business_id',
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: {
+            business_id: biz.id,
+            enabled: settings.enabled,
+            post_frequency: settings.postFrequency || 'DAILY',
+            preferred_post_time: settings.preferredPostTime || '11:00',
+            image_source: settings.imageSource || 'AI_GENERATED',
+            updated_at: new Date().toISOString()
+          }
+        });
       }
     }
 
-    // Tab switcher
+    function updateTodaySocialCaption(newCaption) {
+      const biz = getCurrentBusiness();
+      const todayPost = getTodayPostForBiz(biz);
+      todayPost.caption = newCaption;
+      saveAppData(state);
+    }
+
+    async function regenerateTodaySocialPost() {
+      const biz = getCurrentBusiness();
+      const btn = document.getElementById('btn-social-regenerate');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">hourglass_top</span> Generating...`;
+
+      let newPost = null;
+      if (isCloudConfigured() && navigator.onLine && isUuid(biz.id)) {
+        try {
+          const res = await supabaseFetch('/functions/v1/social-autopost', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'generate-preview', businessId: biz.id })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const row = data.post || data.preview || data;
+            if (row && (row.caption || row.imageUrl || row.image_url)) {
+              newPost = {
+                id: row.id || row.postId || ('sp_cloud_' + Date.now()),
+                businessId: biz.id,
+                platform: row.platform || 'BOTH',
+                status: row.status || 'DRAFT',
+                caption: row.caption || '',
+                hashtags: Array.isArray(row.hashtags) ? row.hashtags : String(row.hashtags || '').split(/\s+/).filter(Boolean),
+                imageUrl: row.imageUrl || row.image_url || null,
+                imagePrompt: row.imagePrompt || row.image_prompt || '',
+                scheduledFor: row.scheduledFor || row.scheduled_for || new Date().toISOString(),
+                publishedAt: null,
+                externalPermalink: null,
+                createdAt: row.createdAt || row.created_at || new Date().toISOString()
+              };
+            }
+          }
+        } catch (err) {
+          reportAppError('SOCIAL_REGENERATE_ERROR', err.message, err.stack, 'WARNING', { businessId: biz.id });
+        }
+      }
+
+      if (!newPost) {
+        newPost = generateLocalSocialPost(biz);
+      }
+
+      // Replace top draft if unpublished, otherwise prepend new draft
+      const idx = state.socialPosts.findIndex(p => p.businessId === biz.id);
+      if (idx >= 0 && state.socialPosts[idx].status !== 'PUBLISHED') {
+        state.socialPosts[idx] = newPost;
+      } else {
+        state.socialPosts.unshift(newPost);
+      }
+      saveAppData(state);
+      btn.disabled = false;
+      btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">refresh</span> Regenerate`;
+      triggerToast('Fresh AI Instagram & Facebook post generated!');
+      renderAll();
+    }
+
+    async function approveAndPostTodaySocial() {
+      const biz = getCurrentBusiness();
+      const todayPost = getTodayPostForBiz(biz);
+      const captionInput = document.getElementById('social-preview-caption');
+      if (captionInput) todayPost.caption = captionInput.value.trim() || todayPost.caption;
+
+      const btn = document.getElementById('btn-social-publish');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">hourglass_top</span> Posting...`;
+
+      const nowIso = new Date().toISOString();
+      todayPost.status = 'PUBLISHED';
+      todayPost.publishedAt = nowIso;
+      saveAppData(state);
+      renderAll();
+
+      if (isCloudConfigured() && isUuid(biz.id)) {
+        if (isUuid(todayPost.id)) {
+          // Try publishing via meta-social edge function first
+          try {
+            if (navigator.onLine) {
+              const pubRes = await supabaseFetch('/functions/v1/meta-social', {
+                method: 'POST',
+                body: JSON.stringify({
+                  action: 'publish-post',
+                  businessId: biz.id,
+                  postId: todayPost.id,
+                  platform: todayPost.platform || 'BOTH',
+                  caption: todayPost.caption,
+                  hashtags: todayPost.hashtags,
+                  imageUrl: todayPost.imageUrl || ''
+                })
+              });
+              if (pubRes.ok) {
+                const pubJson = await pubRes.json().catch(() => ({}));
+                const livePermalink = pubJson.permalink
+                  || (pubJson.results && pubJson.results.instagram && pubJson.results.instagram.permalink)
+                  || (pubJson.results && pubJson.results.facebook && pubJson.results.facebook.permalink);
+                if (livePermalink) {
+                  todayPost.externalPermalink = livePermalink;
+                  saveAppData(state);
+                }
+              }
+            }
+          } catch (e) {
+            // Fall through to DB update
+          }
+          await cloudWrite({
+            path: `/rest/v1/social_posts?id=eq.${encodeURIComponent(todayPost.id)}`,
+            method: 'PATCH',
+            body: {
+              status: 'PUBLISHED',
+              caption: todayPost.caption,
+              published_at: nowIso
+            }
+          });
+        } else {
+          const tagsArr = Array.isArray(todayPost.hashtags)
+            ? todayPost.hashtags
+            : String(todayPost.hashtags || '').split(/\s+/).filter(Boolean);
+          await cloudWrite({
+            path: '/rest/v1/social_posts',
+            method: 'POST',
+            body: {
+              business_id: biz.id,
+              platform: todayPost.platform || 'BOTH',
+              status: 'PUBLISHED',
+              caption: todayPost.caption,
+              hashtags: tagsArr,
+              image_url: todayPost.imageUrl || null,
+              image_prompt: todayPost.imagePrompt || null,
+              published_at: nowIso
+            }
+          });
+        }
+      }
+
+      btn.disabled = false;
+      triggerToast('Post approved & published to Instagram + Facebook!');
+      renderAll();
+    }
+
+    // ==================== SUPPORT CENTER MODAL ====================
+    function openSupportModal() {
+      const modal = document.getElementById('support-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchSupportView('list');
+      renderSupportModal();
+    }
+
+    function closeSupportModal() {
+      const modal = document.getElementById('support-modal');
+      modal.classList.remove('flex');
+      modal.classList.add('hidden');
+      activeTicketId = null;
+    }
+
+    function switchSupportView(view) {
+      activeSupportView = view;
+      const listEl = document.getElementById('support-view-list');
+      const newEl = document.getElementById('support-view-new');
+      const threadEl = document.getElementById('support-view-thread');
+      const subtabs = document.getElementById('support-subtabs');
+      const backBtn = document.getElementById('support-back-btn');
+      const iconEl = document.getElementById('support-header-icon');
+      const tabListBtn = document.getElementById('support-tab-list');
+      const tabNewBtn = document.getElementById('support-tab-new');
+
+      listEl.classList.add('hidden');
+      newEl.classList.add('hidden');
+      threadEl.classList.add('hidden');
+
+      if (view === 'thread') {
+        threadEl.classList.remove('hidden');
+        subtabs.classList.add('hidden');
+        backBtn.classList.remove('hidden');
+        iconEl.classList.add('hidden');
+      } else {
+        subtabs.classList.remove('hidden');
+        backBtn.classList.add('hidden');
+        iconEl.classList.remove('hidden');
+        document.getElementById('support-modal-title').innerText = 'Company Support Team';
+        document.getElementById('support-modal-subtitle').innerText = 'Direct help from ReviewFlow engineers';
+        if (view === 'new') {
+          newEl.classList.remove('hidden');
+          tabNewBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-primary text-white';
+          tabListBtn.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-surface-container text-on-surface-variant';
+        } else {
+          listEl.classList.remove('hidden');
+          tabListBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold bg-primary text-white';
+          tabNewBtn.className = 'flex-1 py-2 rounded-xl text-xs font-semibold bg-surface-container text-on-surface-variant';
+        }
+      }
+      renderSupportModal();
+    }
+
+    function backToSupportList() {
+      activeTicketId = null;
+      switchSupportView('list');
+    }
+
+    function renderSupportModal() {
+      const biz = getCurrentBusiness();
+      const tickets = state.supportTickets.filter(t => t.businessId === biz.id);
+      document.getElementById('support-tickets-count').innerText = String(tickets.length);
+
+      if (activeSupportView === 'list') {
+        const listEl = document.getElementById('support-view-list');
+        if (tickets.length === 0) {
+          listEl.innerHTML = `
+            <div class="bg-white border border-outline-variant rounded-2xl p-6 text-center flex flex-col items-center gap-2">
+              <span class="material-symbols-outlined text-secondary text-[32px]">support_agent</span>
+              <div class="text-xs font-bold text-on-surface">No support tickets yet</div>
+              <p class="text-[11px] text-on-surface-variant">Need help with Google Maps, IG/FB Auto-Post, or your QR standee? Tap "+ New Ticket" to reach our team.</p>
+            </div>
+          `;
+          return;
+        }
+        listEl.innerHTML = tickets.map(t => {
+          const statusBadge = t.status === 'RESOLVED' || t.status === 'CLOSED'
+            ? 'bg-emerald-100 text-emerald-800'
+            : (t.status === 'IN_PROGRESS' ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800');
+          const msgCount = (t.messages && t.messages.length) || 0;
+          return `
+            <div onclick="openTicketThread('${escapeHtml(t.id)}')" class="bg-white border border-outline-variant rounded-2xl p-4 shadow-sm cursor-pointer hover:border-secondary/50 flex flex-col gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="text-xs font-bold text-on-surface leading-snug">${escapeHtml(t.subject)}</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${statusBadge}">${escapeHtml(t.status)}</span>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-on-surface-variant">
+                <span>${escapeHtml(t.category)} • ${escapeHtml(t.priority)}</span>
+                <span>${msgCount} msg${msgCount === 1 ? '' : 's'} • ${escapeHtml(formatRelativeTime(t.updatedAt || t.createdAt))}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (activeSupportView === 'thread' && activeTicketId) {
+        const ticket = state.supportTickets.find(t => t.id === activeTicketId);
+        if (!ticket) {
+          backToSupportList();
+          return;
+        }
+        document.getElementById('support-modal-title').innerText = ticket.subject;
+        document.getElementById('support-modal-subtitle').innerText = `${ticket.category} • ${ticket.priority} Priority`;
+        document.getElementById('support-thread-meta').innerHTML = `
+          <span class="font-semibold text-on-surface-variant">Ticket Status</span>
+          <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">${escapeHtml(ticket.status)}</span>
+        `;
+        const messagesEl = document.getElementById('support-thread-messages');
+        const msgs = ticket.messages || [];
+        messagesEl.innerHTML = msgs.map(m => {
+          const isCustomer = m.senderRole === 'CUSTOMER';
+          return `
+            <div class="flex flex-col ${isCustomer ? 'items-end' : 'items-start'} gap-1">
+              <span class="text-[10px] font-semibold text-on-surface-variant px-1">
+                ${isCustomer ? 'You' : 'Company Support Team'} • ${escapeHtml(formatRelativeTime(m.createdAt))}
+              </span>
+              <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${isCustomer ? 'bg-secondary text-white rounded-br-sm' : 'bg-white border border-outline-variant text-on-surface rounded-bl-sm shadow-sm'}">
+                ${escapeHtml(m.message)}
+              </div>
+            </div>
+          `;
+        }).join('');
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+    }
+
+    function openTicketThread(ticketId) {
+      activeTicketId = ticketId;
+      switchSupportView('thread');
+    }
+
+    async function submitNewSupportTicket() {
+      const category = document.getElementById('support-input-category').value;
+      const priority = document.getElementById('support-input-priority').value;
+      const subject = document.getElementById('support-input-subject').value.trim();
+      const rawMessage = document.getElementById('support-input-message').value.trim();
+      const attachDiag = document.getElementById('support-attach-diag').checked;
+
+      if (!subject || !rawMessage) {
+        triggerToast('Please enter a subject and message');
+        return;
+      }
+
+      const biz = getCurrentBusiness();
+      const session = getAuthSession();
+      const diag = attachDiag ? getDeviceDiagnostics() : null;
+      const fullMessage = diag
+        ? `${rawMessage}\n\n[Device: ${diag.manufacturer || ''} ${diag.model || diag.platform}, Android ${diag.androidVersion || 'Web'}, App v${diag.appVersion || '1.0.0'}]`
+        : rawMessage;
+
+      const nowIso = new Date().toISOString();
+      const localTicket = {
+        id: 'tkt_local_' + Date.now(),
+        businessId: biz.id,
+        subject: subject,
+        category: category,
+        priority: priority,
+        status: 'OPEN',
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        messages: [
+          {
+            id: 'msg_local_' + Date.now(),
+            senderRole: 'CUSTOMER',
+            message: fullMessage,
+            createdAt: nowIso
+          }
+        ]
+      };
+
+      state.supportTickets.unshift(localTicket);
+      saveAppData(state);
+
+      document.getElementById('support-input-subject').value = '';
+      document.getElementById('support-input-message').value = '';
+
+      const ownerId = session && session.user && isUuid(session.user.id) ? session.user.id : null;
+      if (isCloudConfigured() && isUuid(biz.id) && ownerId) {
+        const ticketPayload = {
+          business_id: biz.id,
+          owner_id: ownerId,
+          subject: subject,
+          category: category,
+          priority: priority,
+          status: 'OPEN',
+          diagnostics_snapshot: diag || {}
+        };
+        try {
+          if (navigator.onLine) {
+            const tRes = await supabaseFetch('/rest/v1/support_tickets', {
+              method: 'POST',
+              headers: { 'Prefer': 'return=representation' },
+              body: JSON.stringify(ticketPayload)
+            });
+            if (tRes.ok) {
+              const createdRows = await tRes.json();
+              const created = Array.isArray(createdRows) ? createdRows[0] : createdRows;
+              if (created && created.id) {
+                localTicket.id = created.id;
+                saveAppData(state);
+                await cloudWrite({
+                  path: '/rest/v1/support_ticket_messages',
+                  method: 'POST',
+                  body: {
+                    ticket_id: created.id,
+                    sender_id: ownerId,
+                    sender_role: 'CUSTOMER',
+                    message: fullMessage,
+                    is_internal_note: false
+                  }
+                });
+              }
+            } else {
+              queueOfflineOp({
+                path: '/rest/v1/support_tickets',
+                method: 'POST',
+                body: ticketPayload
+              });
+            }
+          } else {
+            queueOfflineOp({
+              path: '/rest/v1/support_tickets',
+              method: 'POST',
+              body: ticketPayload
+            });
+          }
+        } catch (err) {
+          reportAppError('SUPPORT_TICKET_CREATE_ERROR', err.message, err.stack, 'WARNING', { category });
+        }
+      }
+
+      triggerToast('Support ticket sent to Company Support Team!');
+      openTicketThread(localTicket.id);
+      renderAll();
+    }
+
+    async function sendSupportReply() {
+      if (!activeTicketId) return;
+      const input = document.getElementById('support-reply-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const ticket = state.supportTickets.find(t => t.id === activeTicketId);
+      if (!ticket) return;
+
+      const nowIso = new Date().toISOString();
+      ticket.messages = ticket.messages || [];
+      ticket.messages.push({
+        id: 'msg_local_' + Date.now(),
+        senderRole: 'CUSTOMER',
+        message: text,
+        createdAt: nowIso
+      });
+      ticket.updatedAt = nowIso;
+      if (ticket.status === 'WAITING_ON_CUSTOMER') {
+        ticket.status = 'IN_PROGRESS';
+      }
+      input.value = '';
+      saveAppData(state);
+      renderSupportModal();
+
+      const session = getAuthSession();
+      const senderId = session && session.user && isUuid(session.user.id) ? session.user.id : null;
+      if (isCloudConfigured() && isUuid(ticket.id) && senderId) {
+        const result = await cloudWrite({
+          path: '/rest/v1/support_ticket_messages',
+          method: 'POST',
+          body: {
+            ticket_id: ticket.id,
+            sender_id: senderId,
+            sender_role: 'CUSTOMER',
+            message: text,
+            is_internal_note: false
+          }
+        });
+        if (result.queued) {
+          triggerToast('Reply saved offline — will sync when online');
+        }
+      }
+    }
+
+    // ==================== QR RENDERER ====================
+    function drawQrCode(url) {
+      const canvas = document.getElementById('standee-qr-canvas');
+      if (!canvas) return;
+      const fullUrl = url.startsWith('http') ? url : `https://${url}`;
+
+      if (window.ReviewFlowQR && window.ReviewFlowQR.drawToCanvas) {
+        try {
+          window.ReviewFlowQR.drawToCanvas(canvas, fullUrl, {
+            fgColor: '#191C1E',
+            bgColor: '#FFFFFF',
+            margin: 2
+          });
+        } catch (err) {
+          reportAppError('QR_RENDER_ERROR', err.message, err.stack, 'WARNING', { urlLength: fullUrl.length });
+        }
+      }
+    }
+
+    // ==================== NAVIGATION & FILTERS ====================
     function switchTab(targetId) {
       activeTabId = targetId;
       tabList.forEach(id => {
         const content = document.getElementById('tab-' + id);
         const btn = document.getElementById('nav-btn-' + id);
+        if (!content || !btn) return;
+        const isInbox = id === 'inbox';
+        const basePos = isInbox ? 'relative ' : '';
         if (id === targetId) {
           content.classList.add('active');
-          btn.className = "flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl transition-all text-secondary bg-secondary-container/30 font-semibold";
+          btn.className = `${basePos}flex flex-col items-center justify-center gap-0.5 flex-1 h-12 mx-0.5 rounded-xl transition-all text-secondary bg-secondary-container/30 font-semibold`;
           const icon = btn.querySelector('.material-symbols-outlined');
           if (icon) icon.style.fontVariationSettings = "'FILL' 1";
         } else {
           content.classList.remove('active');
-          btn.className = "flex flex-col items-center justify-center gap-1 w-16 h-12 rounded-xl text-on-surface-variant hover:text-on-surface transition-all";
+          btn.className = `${basePos}flex flex-col items-center justify-center gap-0.5 flex-1 h-12 mx-0.5 rounded-xl text-on-surface-variant hover:text-on-surface transition-all`;
           const icon = btn.querySelector('.material-symbols-outlined');
           if (icon) icon.style.fontVariationSettings = "'FILL' 0";
         }
@@ -911,14 +2475,13 @@
       window.scrollTo(0, 0);
     }
 
-    // Filters
     function filterGrievances(filter) {
       activeInboxFilter = filter;
       document.querySelectorAll('.inbox-filter-btn').forEach(b => {
         if (b.dataset.filter === filter) {
-          b.className = "inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-primary text-white";
+          b.className = 'inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-primary text-white shrink-0';
         } else {
-          b.className = "inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant";
+          b.className = 'inbox-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant shrink-0';
         }
       });
       renderAll();
@@ -928,15 +2491,15 @@
       activePlatformFilter = platform;
       document.querySelectorAll('.platform-filter-btn').forEach(b => {
         if (b.dataset.plat === platform) {
-          b.className = "platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white";
+          b.className = 'platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary text-white shrink-0';
         } else {
-          b.className = "platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant";
+          b.className = 'platform-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-outline-variant text-on-surface-variant shrink-0';
         }
       });
       renderAll();
     }
 
-    // Modal Actions
+    // ==================== GRIEVANCE & REVIEW 2-WAY WRITE-BACK ====================
     function openGrievanceModalById(id) {
       const g = state.privateFeedbacks.find(f => f.id === id);
       if (!g) return;
@@ -946,7 +2509,7 @@
       document.getElementById('modal-grievance-meta').innerText = `${g.createdAt} • ${g.sourcePlatform} • ${g.rating}★ Rating`;
       document.getElementById('modal-grievance-text').innerText = `"${g.complaint}"`;
       document.getElementById('modal-grievance-phone').innerText = g.customerPhone || 'No direct phone';
-      
+
       const modal = document.getElementById('grievance-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -959,37 +2522,54 @@
       currentGrievanceId = null;
     }
 
-    function updateSelectedGrievanceStatus(newStatus) {
+    async function updateSelectedGrievanceStatus(newStatus) {
       if (!currentGrievanceId) return;
       const g = state.privateFeedbacks.find(f => f.id === currentGrievanceId);
-      if (g) {
-        g.status = newStatus;
-        saveAppData(state);
+      if (!g) return;
+
+      g.status = newStatus;
+      saveAppData(state);
+      closeGrievanceModal();
+      renderAll();
+
+      if (isUuid(g.id)) {
+        const res = await cloudWrite({
+          path: `/rest/v1/private_feedbacks?id=eq.${encodeURIComponent(g.id)}`,
+          method: 'PATCH',
+          body: { status: newStatus, updated_at: new Date().toISOString() }
+        });
+        triggerToast(res.queued ? `Marked ${newStatus} (queued for sync)` : `Grievance marked ${newStatus} & synced!`);
+      } else {
         triggerToast(`Grievance marked as ${newStatus}!`);
-        closeGrievanceModal();
-        renderAll();
       }
     }
 
-    function resolveViaWhatsApp() {
+    async function resolveViaWhatsApp() {
       if (!currentGrievanceId) return;
       const g = state.privateFeedbacks.find(f => f.id === currentGrievanceId);
       if (!g) return;
       const biz = getCurrentBusiness();
       const message = `Hi ${g.customerName}, this is the manager at ${biz.name}. I received your feedback regarding your experience and wanted to personally reach out to apologize and make things right.`;
-      
-      // Update status to contacted
+
       g.status = 'CONTACTED';
       saveAppData(state);
       closeGrievanceModal();
       renderAll();
 
+      if (isUuid(g.id)) {
+        cloudWrite({
+          path: `/rest/v1/private_feedbacks?id=eq.${encodeURIComponent(g.id)}`,
+          method: 'PATCH',
+          body: { status: 'CONTACTED', updated_at: new Date().toISOString() }
+        });
+      }
+
       if (window.AndroidBridge && window.AndroidBridge.openWhatsAppWithPhone) {
-        window.AndroidBridge.openWhatsAppWithPhone(g.customerPhone, message);
+        window.AndroidBridge.openWhatsAppWithPhone(g.customerPhone || '', message);
       } else if (window.AndroidBridge && window.AndroidBridge.openWhatsApp) {
         window.AndroidBridge.openWhatsApp(message);
       } else {
-        window.open(`https://api.whatsapp.com/send?phone=${encodeURIComponent(g.customerPhone)}&text=${encodeURIComponent(message)}`, '_blank');
+        window.open(`https://api.whatsapp.com/send?phone=${encodeURIComponent(g.customerPhone || '')}&text=${encodeURIComponent(message)}`, '_blank');
       }
     }
 
@@ -1004,26 +2584,62 @@
       }
     }
 
-    function approveReviewReply(reviewId) {
+    async function approveReviewReply(reviewId) {
       const r = state.syncedReviews.find(item => item.id === reviewId);
-      if (r) {
-        r.status = 'REPLIED';
-        saveAppData(state);
-        triggerToast('AI Reply approved & posted to Google!');
-        renderAll();
+      if (!r) return;
+      const draftInput = document.getElementById('review-draft-input-' + reviewId);
+      if (draftInput && draftInput.value.trim()) {
+        r.aiReplyDraft = draftInput.value.trim();
+      }
+      const nowIso = new Date().toISOString();
+      r.status = 'REPLIED';
+      saveAppData(state);
+      renderAll();
+
+      if (isUuid(r.id)) {
+        const res = await cloudWrite({
+          path: `/rest/v1/synced_reviews?id=eq.${encodeURIComponent(r.id)}`,
+          method: 'PATCH',
+          body: {
+            reply_comment: r.aiReplyDraft,
+            reply_status: 'REPLIED',
+            reply_date: nowIso,
+            updated_at: nowIso
+          }
+        });
+
+        // Also trigger Google Business Profile reply publisher if connected & GOOGLE
+        if (r.platform === 'GOOGLE' && isCloudConfigured() && navigator.onLine && isUuid(r.businessId)) {
+          try {
+            await supabaseFetch('/functions/v1/google-business', {
+              method: 'POST',
+              body: JSON.stringify({
+                action: 'post-review-reply',
+                businessId: r.businessId,
+                reviewId: r.id,
+                replyComment: r.aiReplyDraft
+              })
+            });
+          } catch (e) {
+            // DB write already succeeded; edge function best-effort
+          }
+        }
+        triggerToast(res.queued ? 'Reply saved (queued for cloud sync)' : 'AI Reply approved & synced to cloud!');
+      } else {
+        triggerToast('AI Reply approved & posted!');
       }
     }
 
-    // Location Switcher Modal
+    // ==================== LOCATION & STAFF PICKERS ====================
     function openLocationModal() {
       const container = document.getElementById('location-list-container');
       container.innerHTML = state.businesses.map(b => `
-        <div onclick="selectLocation('${b.id}')" class="p-3 rounded-2xl border ${b.id === state.currentBusinessId ? 'border-secondary bg-secondary-container/20 font-bold' : 'border-outline-variant bg-white'} cursor-pointer flex items-center justify-between">
-          <div class="flex flex-col">
-            <span class="text-xs text-on-surface">${b.name}</span>
-            <span class="text-[10px] text-on-surface-variant">${b.address}</span>
+        <div onclick="selectLocation('${escapeHtml(b.id)}')" class="p-3 rounded-2xl border ${b.id === state.currentBusinessId ? 'border-secondary bg-secondary-container/20 font-bold' : 'border-outline-variant bg-white'} cursor-pointer flex items-center justify-between">
+          <div class="flex flex-col min-w-0">
+            <span class="text-xs text-on-surface truncate">${escapeHtml(b.name)}</span>
+            <span class="text-[10px] text-on-surface-variant truncate">${escapeHtml(b.address || b.category || '')}</span>
           </div>
-          ${b.id === state.currentBusinessId ? '<span class="material-symbols-outlined text-secondary text-[18px]">check</span>' : ''}
+          ${b.id === state.currentBusinessId ? '<span class="material-symbols-outlined text-secondary text-[18px] shrink-0">check</span>' : ''}
         </div>
       `).join('');
       document.getElementById('location-modal').classList.remove('hidden');
@@ -1035,24 +2651,26 @@
       document.getElementById('location-modal').classList.add('hidden');
     }
 
-    function selectLocation(id) {
+    async function selectLocation(id) {
       state.currentBusinessId = id;
       saveAppData(state);
       closeLocationModal();
-      triggerToast(`Location switched!`);
+      triggerToast('Location switched!');
       renderAll();
+      if (isCloudConfigured() && getAuthSession() && navigator.onLine) {
+        syncLiveDatabase(true);
+      }
     }
 
-    // Staff Switcher Modal
     function openStaffModal() {
       const container = document.getElementById('staff-list-container');
       container.innerHTML = state.staff.map(s => `
-        <div onclick="selectStaff('${s.id}')" class="p-3 rounded-2xl border ${s.id === state.currentStaffId ? 'border-secondary bg-secondary-container/20 font-bold' : 'border-outline-variant bg-white'} cursor-pointer flex items-center justify-between">
+        <div onclick="selectStaff('${escapeHtml(s.id)}')" class="p-3 rounded-2xl border ${s.id === state.currentStaffId ? 'border-secondary bg-secondary-container/20 font-bold' : 'border-outline-variant bg-white'} cursor-pointer flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs">${s.avatar}</div>
+            <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs">${escapeHtml(s.avatar || getInitials(s.name))}</div>
             <div class="flex flex-col">
-              <span class="text-xs text-on-surface">${s.name}</span>
-              <span class="text-[10px] text-on-surface-variant">${s.roleTitle}</span>
+              <span class="text-xs text-on-surface">${escapeHtml(s.name)}</span>
+              <span class="text-[10px] text-on-surface-variant">${escapeHtml(s.roleTitle || 'Staff')}</span>
             </div>
           </div>
           ${s.id === state.currentStaffId ? '<span class="material-symbols-outlined text-secondary text-[18px]">check</span>' : ''}
@@ -1075,19 +2693,34 @@
       renderAll();
     }
 
-    // Share Triggers
+    // ==================== NATIVE BRIDGES & SHARE TRIGGERS ====================
     function triggerToast(msg) {
       if (window.AndroidBridge && window.AndroidBridge.showToast) {
-        window.AndroidBridge.showToast(msg);
+        window.AndroidBridge.showToast(String(msg));
+        return;
+      }
+      const el = document.getElementById('rf-toast');
+      if (!el) return;
+      el.innerText = String(msg);
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function openExternalLink(url) {
+      if (!url) return;
+      if (window.AndroidBridge && window.AndroidBridge.openExternalUrl) {
+        window.AndroidBridge.openExternalUrl(url);
       } else {
-        alert(msg);
+        window.open(url, '_blank', 'noopener');
       }
     }
 
     function triggerWhatsAppInvite() {
       const biz = getCurrentBusiness();
       const staff = getCurrentStaff();
-      const text = `Hi! We'd love your quick feedback on your recent visit to ${biz.name}: https://reviewflow.me/${biz.slug}?staff=${staff.id}`;
+      const url = getLiveReviewUrl(biz, staff);
+      const text = `Hi! We'd love your quick feedback on your recent visit to ${biz.name}: ${url}`;
       if (window.AndroidBridge && window.AndroidBridge.openWhatsApp) {
         window.AndroidBridge.openWhatsApp(text);
       } else {
@@ -1098,34 +2731,50 @@
     function triggerSmsInvite() {
       const biz = getCurrentBusiness();
       const staff = getCurrentStaff();
-      const text = `Hi! Please rate your experience at ${biz.name}: https://reviewflow.me/${biz.slug}?staff=${staff.id}`;
+      const url = getLiveReviewUrl(biz, staff);
+      const text = `Hi! Please rate your experience at ${biz.name}: ${url}`;
       if (window.AndroidBridge && window.AndroidBridge.shareText) {
-        window.AndroidBridge.shareText("Send SMS Review Link", text);
+        window.AndroidBridge.shareText('Send SMS Review Link', text);
       } else {
-        triggerToast("SMS Link: " + text);
+        triggerToast('SMS Link ready: ' + url);
       }
     }
 
     function copyReviewLink() {
       const biz = getCurrentBusiness();
       const staff = getCurrentStaff();
-      const link = `https://reviewflow.me/${biz.slug}?staff=${staff.id}`;
+      const link = getLiveReviewUrl(biz, staff);
       if (window.AndroidBridge && window.AndroidBridge.copyToClipboard) {
-        window.AndroidBridge.copyToClipboard("Review URL", link);
+        window.AndroidBridge.copyToClipboard('Review URL', link);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => triggerToast('Review URL copied to clipboard!'));
       } else {
-        navigator.clipboard.writeText(link);
-        triggerToast("Review URL copied to clipboard!");
+        triggerToast(link);
       }
     }
 
-    // Cloud Sync Modal & Backend Connection
+    // ==================== REAL CUSTOMER AUTH & FULL LIVE SYNC ====================
     function openSyncModal() {
-      const url = localStorage.getItem('rf_cloud_url') || '';
-      const key = localStorage.getItem('rf_cloud_key') || '';
-      const biz = localStorage.getItem('rf_cloud_biz') || state.currentBusinessId || '';
-      document.getElementById('sync-input-url').value = url;
-      document.getElementById('sync-input-key').value = key;
-      document.getElementById('sync-input-biz').value = biz;
+      const cfg = getCloudConfig();
+      const session = getAuthSession();
+      document.getElementById('sync-input-url').value = cfg.supabaseUrl;
+      document.getElementById('sync-input-key').value = cfg.anonKey;
+      document.getElementById('sync-input-webapp').value = cfg.webBaseUrl;
+      document.getElementById('sync-input-biz').value = cfg.bizOverride;
+      document.getElementById('sync-input-email').value = (session && session.user && session.user.email) || localStorage.getItem('rf_last_email') || '';
+      document.getElementById('sync-input-password').value = '';
+
+      const authBanner = document.getElementById('sync-auth-banner');
+      if (session && session.access_token && session.user && session.user.email) {
+        authBanner.classList.remove('hidden');
+        document.getElementById('sync-auth-email').innerText = session.user.email;
+        document.getElementById('sync-modal-status').innerText = 'Connected with Customer JWT';
+      } else {
+        authBanner.classList.add('hidden');
+        document.getElementById('sync-modal-status').innerText = isCloudConfigured() ? 'Configured • Sign in to sync' : 'Offline / Local Demo Mode';
+      }
+      updateSyncIndicators();
+
       document.getElementById('sync-modal').classList.remove('hidden');
       document.getElementById('sync-modal').classList.add('flex');
     }
@@ -1135,119 +2784,309 @@
       document.getElementById('sync-modal').classList.add('hidden');
     }
 
-    async function saveSyncSettingsAndFetch() {
-      const url = document.getElementById('sync-input-url').value.trim();
-      const key = document.getElementById('sync-input-key').value.trim();
-      const bizId = document.getElementById('sync-input-biz').value.trim();
+    function saveWebUrlOnly() {
+      const webUrl = document.getElementById('sync-input-webapp').value.trim().replace(/\/+$/, '');
+      if (!webUrl || (!webUrl.startsWith('http://') && !webUrl.startsWith('https://'))) {
+        triggerToast('Enter a valid https:// Web App URL');
+        return;
+      }
+      localStorage.setItem('rf_web_base_url', webUrl);
+      triggerToast('Counter QR Web Funnel URL updated!');
+      closeSyncModal();
+      renderAll();
+    }
 
-      if (!url) {
-        triggerToast('Please provide a valid backend / Supabase URL');
+    function signOutCustomer() {
+      saveAuthSession(null);
+      document.getElementById('sync-auth-banner').classList.add('hidden');
+      document.getElementById('sync-modal-status').innerText = 'Signed out • Using local cache';
+      updateSyncIndicators();
+      triggerToast('Signed out cleanly');
+    }
+
+    async function signInAndSync() {
+      const supabaseUrl = document.getElementById('sync-input-url').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('sync-input-key').value.trim();
+      const webBaseUrl = (document.getElementById('sync-input-webapp').value.trim() || DEFAULT_WEB_BASE_URL).replace(/\/+$/, '');
+      const bizId = document.getElementById('sync-input-biz').value.trim();
+      const email = document.getElementById('sync-input-email').value.trim();
+      const password = document.getElementById('sync-input-password').value;
+
+      if (!supabaseUrl || !anonKey) {
+        triggerToast('Please provide Supabase Project URL & Anon Key');
         return;
       }
 
-      localStorage.setItem('rf_cloud_url', url);
-      localStorage.setItem('rf_cloud_key', key);
+      localStorage.setItem('rf_cloud_url', supabaseUrl);
+      localStorage.setItem('rf_cloud_key', anonKey);
+      localStorage.setItem('rf_web_base_url', webBaseUrl);
       localStorage.setItem('rf_cloud_biz', bizId);
+      if (email) localStorage.setItem('rf_last_email', email);
 
-      document.getElementById('sync-modal-status').innerText = 'Fetching live data...';
+      const statusEl = document.getElementById('sync-modal-status');
+      const submitBtn = document.getElementById('btn-sync-submit');
+      submitBtn.disabled = true;
 
       try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (key) {
-          headers['apikey'] = key;
-          headers['Authorization'] = `Bearer ${key}`;
-        }
+        // Real Supabase Auth password sign-in when email + password entered
+        if (email && password) {
+          statusEl.innerText = 'Signing in with Supabase Auth...';
+          const authRes = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': anonKey
+            },
+            body: JSON.stringify({ email: email, password: password })
+          });
 
-        // 1. Fetch businesses
-        const bRes = await fetch(`${url}/rest/v1/businesses?select=*`, { headers });
-        if (bRes.ok) {
-          const bData = await bRes.json();
-          if (Array.isArray(bData) && bData.length > 0) {
-            state.businesses = bData.map(b => ({
-              id: b.id,
-              name: b.name,
-              slug: b.slug,
-              category: b.category,
-              address: b.address || '',
-              phone: b.phone || '',
-              rating: 4.9,
-              totalReviews: 120
-            }));
-            if (bizId && state.businesses.some(b => b.id === bizId || b.slug === bizId)) {
-              state.currentBusinessId = state.businesses.find(b => b.id === bizId || b.slug === bizId).id;
-            } else {
-              state.currentBusinessId = state.businesses[0].id;
-            }
+          if (!authRes.ok) {
+            const errBody = await authRes.json().catch(() => ({}));
+            const errMsg = errBody.error_description || errBody.msg || `Auth failed (${authRes.status})`;
+            statusEl.innerText = errMsg;
+            triggerToast(errMsg);
+            submitBtn.disabled = false;
+            return;
           }
+
+          const authData = await authRes.json();
+          saveAuthSession({
+            access_token: authData.access_token,
+            refresh_token: authData.refresh_token,
+            expires_at: authData.expires_at || (Math.floor(Date.now() / 1000) + Number(authData.expires_in || 3600)),
+            user: authData.user || { email: email }
+          });
         }
 
-        // 2. Fetch staff
-        const activeId = state.currentBusinessId;
-        const sRes = await fetch(`${url}/rest/v1/business_staff?business_id=eq.${activeId}&select=*`, { headers });
-        if (sRes.ok) {
-          const sData = await sRes.json();
-          if (Array.isArray(sData) && sData.length > 0) {
-            state.staff = sData.map(s => ({
-              id: s.id,
-              name: s.name,
-              roleTitle: s.role_title || 'Staff',
-              avatar: s.name.charAt(0).toUpperCase()
-            }));
-            state.currentStaffId = state.staff[0].id;
-          }
-        }
-
-        // 3. Fetch private feedbacks
-        const pfRes = await fetch(`${url}/rest/v1/private_feedbacks?business_id=eq.${activeId}&order=created_at.desc&select=*`, { headers });
-        if (pfRes.ok) {
-          const pfData = await pfRes.json();
-          if (Array.isArray(pfData)) {
-            state.privateFeedbacks = pfData.map(f => ({
-              id: f.id,
-              businessId: f.business_id,
-              customerName: f.customer_name || 'Anonymous Customer',
-              customerPhone: f.customer_phone || '',
-              rating: f.sentiment === 'critical' ? 1 : 2,
-              complaint: f.feedback_text,
-              sourcePlatform: 'Private Shield',
-              status: f.status || 'UNRESOLVED',
-              createdAt: new Date(f.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            }));
-          }
-        }
-
-        saveAppData(state);
-        document.getElementById('sync-modal-status').innerText = '🟢 Connected & Live';
-        document.getElementById('header-sync-dot').className = 'absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500';
-        triggerToast('Cloud Database Sync Successful!');
+        statusEl.innerText = 'Syncing live business data...';
+        await flushOfflineQueue(false);
+        await syncLiveDatabase(false);
+        statusEl.innerText = 'Connected & Live';
+        triggerToast('Cloud Auth & Live Sync Successful!');
         closeSyncModal();
-        renderAll();
       } catch (err) {
-        console.warn('Sync error:', err);
-        document.getElementById('sync-modal-status').innerText = 'Sync failed: Using local cache';
+        statusEl.innerText = 'Sync failed: Using local cache';
+        reportAppError('CLOUD_SYNC_ERROR', err.message, err.stack, 'ERROR', {});
         triggerToast('Offline mode: Using cached data');
+      } finally {
+        submitBtn.disabled = false;
+        renderAll();
       }
     }
 
-    // Hardware Back Button Hook
+    async function syncLiveDatabase(silent) {
+      const cfg = getCloudConfig();
+      if (!cfg.supabaseUrl || !cfg.anonKey) return;
+
+      // 1. Fetch businesses
+      const bRes = await supabaseFetch('/rest/v1/businesses?select=*');
+      if (bRes.ok) {
+        const bData = await bRes.json();
+        if (Array.isArray(bData) && bData.length > 0) {
+          state.businesses = bData.map(b => ({
+            id: b.id,
+            name: b.name,
+            slug: b.slug,
+            category: b.category || 'RESTAURANT',
+            address: b.address || '',
+            phone: b.phone || '',
+            rating: Number(b.average_rating || 4.8),
+            totalReviews: Number(b.total_reviews || 0)
+          }));
+          if (cfg.bizOverride && state.businesses.some(b => b.id === cfg.bizOverride || b.slug === cfg.bizOverride)) {
+            state.currentBusinessId = state.businesses.find(b => b.id === cfg.bizOverride || b.slug === cfg.bizOverride).id;
+          } else if (!state.businesses.some(b => b.id === state.currentBusinessId)) {
+            state.currentBusinessId = state.businesses[0].id;
+          }
+        }
+      }
+
+      const activeId = state.currentBusinessId;
+      if (!isUuid(activeId)) {
+        saveAppData(state);
+        return;
+      }
+
+      const encId = encodeURIComponent(activeId);
+
+      // Fetch remaining business tables in parallel
+      const [sRes, pfRes, revRes, spRes, spSetRes, tktRes] = await Promise.all([
+        supabaseFetch(`/rest/v1/business_staff?business_id=eq.${encId}&select=*`).catch(() => null),
+        supabaseFetch(`/rest/v1/private_feedbacks?business_id=eq.${encId}&order=created_at.desc&select=*`).catch(() => null),
+        supabaseFetch(`/rest/v1/synced_reviews?business_id=eq.${encId}&order=review_date.desc&limit=50&select=*`).catch(() => null),
+        supabaseFetch(`/rest/v1/social_posts?business_id=eq.${encId}&order=created_at.desc&limit=20&select=*`).catch(() => null),
+        supabaseFetch(`/rest/v1/social_autopost_settings?business_id=eq.${encId}&select=*`).catch(() => null),
+        supabaseFetch(`/rest/v1/support_tickets?business_id=eq.${encId}&order=updated_at.desc&limit=30&select=*`).catch(() => null)
+      ]);
+
+      // 2. Staff
+      if (sRes && sRes.ok) {
+        const sData = await sRes.json();
+        if (Array.isArray(sData) && sData.length > 0) {
+          state.staff = sData.map(s => ({
+            id: s.id,
+            name: s.name,
+            roleTitle: s.role_title || 'Staff',
+            avatar: getInitials(s.name)
+          }));
+          if (!state.staff.some(s => s.id === state.currentStaffId)) {
+            state.currentStaffId = state.staff[0].id;
+          }
+        }
+      }
+
+      // 3. Private Feedbacks
+      if (pfRes && pfRes.ok) {
+        const pfData = await pfRes.json();
+        if (Array.isArray(pfData)) {
+          state.privateFeedbacks = pfData.map(f => ({
+            id: f.id,
+            businessId: f.business_id,
+            customerName: f.customer_name || 'Anonymous Customer',
+            customerPhone: f.customer_phone || '',
+            rating: f.sentiment === 'critical' ? 1 : 2,
+            complaint: f.feedback_text || '',
+            sourcePlatform: 'Private Shield',
+            status: f.status || 'UNRESOLVED',
+            createdAt: formatRelativeTime(f.created_at)
+          }));
+        }
+      }
+
+      // 4. Synced Reviews
+      if (revRes && revRes.ok) {
+        const revData = await revRes.json();
+        if (Array.isArray(revData)) {
+          const biz = getCurrentBusiness();
+          state.syncedReviews = revData.map(r => ({
+            id: r.id,
+            businessId: r.business_id,
+            authorName: r.reviewer_name || 'Google Reviewer',
+            rating: Number(r.star_rating || 5),
+            platform: String(r.platform || 'GOOGLE').toUpperCase(),
+            text: r.comment || '(Star rating without text)',
+            timeAgo: formatRelativeTime(r.review_date || r.created_at),
+            sentiment: r.sentiment || (Number(r.star_rating) >= 4 ? 'Positive' : 'Needs Attention'),
+            aiReplyDraft: r.reply_comment || (Number(r.star_rating) <= 3
+              ? `Thank you for sharing your honest feedback, ${r.reviewer_name || 'valued guest'}. We sincerely apologize for falling short and would appreciate the chance to make this right personally.`
+              : `Thank you so much ${r.reviewer_name || ''}! We truly appreciate your kind review of ${biz.name} and look forward to welcoming you again soon.`),
+            status: r.reply_status || 'PENDING_REPLY'
+          }));
+          if (revData.length > 0) {
+            const avg = revData.reduce((acc, item) => acc + Number(item.star_rating || 5), 0) / revData.length;
+            biz.rating = Number(avg.toFixed(1));
+            biz.totalReviews = Math.max(biz.totalReviews || 0, revData.length);
+          }
+        }
+      }
+
+      // 5. Social Auto-Post Settings & Posts
+      if (spSetRes && spSetRes.ok) {
+        const setRows = await spSetRes.json();
+        if (Array.isArray(setRows) && setRows.length > 0) {
+          const row = setRows[0];
+          state.socialSettingsByBiz[activeId] = {
+            enabled: Boolean(row.enabled),
+            postFrequency: row.post_frequency || 'DAILY',
+            preferredPostTime: row.preferred_post_time || '11:00',
+            imageSource: row.image_source || 'AI_GENERATED'
+          };
+        }
+      }
+      if (spRes && spRes.ok) {
+        const spData = await spRes.json();
+        if (Array.isArray(spData) && spData.length > 0) {
+          const otherBizPosts = state.socialPosts.filter(p => p.businessId !== activeId);
+          const mappedPosts = spData.map(p => ({
+            id: p.id,
+            businessId: p.business_id,
+            platform: p.platform || 'BOTH',
+            status: p.status || 'DRAFT',
+            caption: p.caption || '',
+            hashtags: Array.isArray(p.hashtags) ? p.hashtags : String(p.hashtags || '').split(/\s+/).filter(Boolean),
+            imageUrl: p.image_url || null,
+            imagePrompt: p.image_prompt || '',
+            scheduledFor: p.scheduled_for || p.created_at,
+            publishedAt: p.published_at || null,
+            externalPermalink: p.external_permalink || null,
+            createdAt: p.created_at
+          }));
+          state.socialPosts = mappedPosts.concat(otherBizPosts);
+        }
+      }
+
+      // 6. Support Tickets & Customer-visible Messages
+      if (tktRes && tktRes.ok) {
+        const tktData = await tktRes.json();
+        if (Array.isArray(tktData)) {
+          const ticketIds = tktData.map(t => t.id).filter(isUuid);
+          let messagesByTicket = {};
+          if (ticketIds.length > 0) {
+            const msgRes = await supabaseFetch(`/rest/v1/support_ticket_messages?ticket_id=in.(${ticketIds.join(',')})&is_internal_note=eq.false&order=created_at.asc&select=*`).catch(() => null);
+            if (msgRes && msgRes.ok) {
+              const msgs = await msgRes.json();
+              if (Array.isArray(msgs)) {
+                msgs.forEach(m => {
+                  if (!messagesByTicket[m.ticket_id]) messagesByTicket[m.ticket_id] = [];
+                  messagesByTicket[m.ticket_id].push({
+                    id: m.id,
+                    senderRole: m.sender_role || 'CUSTOMER',
+                    message: m.message || '',
+                    createdAt: m.created_at
+                  });
+                });
+              }
+            }
+          }
+          const otherTickets = state.supportTickets.filter(t => t.businessId !== activeId);
+          const mappedTickets = tktData.map(t => ({
+            id: t.id,
+            businessId: t.business_id,
+            subject: t.subject || 'Support Request',
+            category: t.category || 'OTHER',
+            priority: t.priority || 'MEDIUM',
+            status: t.status || 'OPEN',
+            createdAt: t.created_at,
+            updatedAt: t.updated_at || t.created_at,
+            messages: messagesByTicket[t.id] || []
+          }));
+          state.supportTickets = mappedTickets.concat(otherTickets);
+        }
+      }
+
+      saveAppData(state);
+      renderAll();
+      if (!silent) updateSyncIndicators();
+    }
+
+    // ==================== ANDROID HARDWARE BACK BUTTON HOOK ====================
     window.handleAndroidBack = function() {
+      const supportModal = document.getElementById('support-modal');
+      if (supportModal && !supportModal.classList.contains('hidden')) {
+        if (activeSupportView === 'thread') {
+          backToSupportList();
+          return true;
+        }
+        closeSupportModal();
+        return true;
+      }
       const syncModal = document.getElementById('sync-modal');
       if (syncModal && !syncModal.classList.contains('hidden')) {
         closeSyncModal();
         return true;
       }
       const gModal = document.getElementById('grievance-modal');
-      if (!gModal.classList.contains('hidden')) {
+      if (gModal && !gModal.classList.contains('hidden')) {
         closeGrievanceModal();
         return true;
       }
       const locModal = document.getElementById('location-modal');
-      if (!locModal.classList.contains('hidden')) {
+      if (locModal && !locModal.classList.contains('hidden')) {
         closeLocationModal();
         return true;
       }
       const sModal = document.getElementById('staff-modal');
-      if (!sModal.classList.contains('hidden')) {
+      if (sModal && !sModal.classList.contains('hidden')) {
         closeStaffModal();
         return true;
       }
@@ -1255,12 +3094,20 @@
         switchTab('dashboard');
         return true;
       }
-      return false; // let Android minimize
+      return false;
     };
 
+    // Auto-flush offline queue when connectivity returns
+    window.addEventListener('online', function() {
+      flushOfflineQueue(false);
+    });
+
     // Initialize application on load
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', function() {
       renderAll();
+      if (isCloudConfigured() && getAuthSession() && navigator.onLine) {
+        flushOfflineQueue(false).then(() => syncLiveDatabase(true)).catch(() => {});
+      }
     });
   </script>
 </body>

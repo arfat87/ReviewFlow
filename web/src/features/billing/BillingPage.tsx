@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useBusiness } from '../../context/BusinessContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/NotificationContext';
 import { SubscriptionTier } from '../../types';
-import { isProduction, supabase } from '../../lib/supabase';
-import { 
-  CreditCard, 
-  Check, 
+import { isProduction, isSupabaseConfigured, supabase } from '../../lib/supabase';
+import {
+  CreditCard,
+  Check,
   ArrowRight,
   ShieldCheck,
   Lock,
-  X
+  X,
+  Sparkles,
 } from 'lucide-react';
 
 interface PricingTier {
@@ -21,66 +23,93 @@ interface PricingTier {
   popular?: boolean;
   features: string[];
   reviewLimit: number;
+  reviewLimitLabel: string;
   qrLimit: string;
+  socialAutopostBadge: string;
 }
 
 const PLANS: PricingTier[] = [
   {
     id: 'FREE',
-    name: 'Starter Free',
+    name: 'Free',
     priceMonthly: 0,
-    description: 'Perfect for trying ReviewFlow at a single counter or test location.',
+    description: 'Try ReviewFlow at a single counter or test location.',
     reviewLimit: 30,
-    qrLimit: '2 Active QR Codes',
+    reviewLimitLabel: '30 / mo',
+    qrLimit: '1 QR Standee',
+    socialAutopostBadge: 'Manual Preview Only',
     features: [
       '30 AI Review Drafts / month',
-      '2 Active QR Standees',
-      'Google Review integration',
+      '1 Active QR Standee & 1 Staff',
+      'Google Review Funnel integration',
       'Standard conversion analytics',
-      'Prompt-injection defense'
-    ]
+      'In-App Support Ticketing',
+    ],
+  },
+  {
+    id: 'STARTER',
+    name: 'Starter',
+    priceMonthly: 29,
+    description: 'For growing cafes, salons, and clinics automating daily marketing.',
+    reviewLimit: 200,
+    reviewLimitLabel: '200 / mo',
+    qrLimit: '5 QR Standees',
+    socialAutopostBadge: 'Daily IG & FB Auto-Post (30/mo)',
+    features: [
+      '200 AI Review Drafts / month',
+      'Daily Instagram & Facebook Auto-Post',
+      '5 QR Standees & 5 Staff Members',
+      'Private Negative Feedback Shield',
+      'Printable PDF Standee Studio',
+      'Multi-Platform Review Links',
+    ],
   },
   {
     id: 'PRO',
     name: 'Growth Pro',
-    priceMonthly: 29,
+    priceMonthly: 79,
     popular: true,
-    description: 'Ideal for busy restaurants, salons, and retail shops looking to dominate local search.',
-    reviewLimit: 500,
-    qrLimit: 'Unlimited QR Codes',
+    description: 'Complete Growth OS to dominate Google Maps & daily social feeds.',
+    reviewLimit: 1000,
+    reviewLimitLabel: '1,000 / mo',
+    qrLimit: 'Unlimited QR Standees',
+    socialAutopostBadge: 'Daily AI Visuals + Photo Library',
     features: [
-      '500 AI Review Drafts / month',
-      'Unlimited QR Standees & Campaigns',
-      'Private Negative Feedback Shield',
-      'Multi-Platform (TripAdvisor, Yelp, Zomato)',
-      'Staff Attribution & Leaderboards',
-      'High-Resolution PDF Standee Studio',
+      '1,000 AI Review Drafts / month',
+      'Daily IG/FB Auto-Post (AI Imagen + Photo Library)',
+      'Google Maps Search Keyword Insights Sync',
+      'Bad-Review De-Escalation & AI Auto-Reply',
+      'Unlimited QR Standees & 25 Staff',
       'Website Social Proof Embed Widgets',
-      'WhatsApp & SMS Review Invites'
-    ]
+      'WhatsApp & SMS Review Invites',
+    ],
   },
   {
-    id: 'AGENCY',
-    name: 'Agency & Enterprise',
-    priceMonthly: 99,
-    description: 'For marketing agencies or multi-location restaurant chains managing 10+ venues.',
-    reviewLimit: 2000,
+    id: 'ENTERPRISE',
+    name: 'Enterprise',
+    priceMonthly: 199,
+    description: 'For chains, franchises, and agencies managing multiple locations.',
+    reviewLimit: 999999,
+    reviewLimitLabel: 'Unlimited',
     qrLimit: 'Unlimited Locations',
+    socialAutopostBadge: 'Multi-Location Auto-Pilot + Priority AI',
     features: [
-      '2,000 AI Review Drafts / month',
-      'Manage up to 10 Business Locations',
-      'White-label Standee Branding',
-      'Dedicated Account Manager',
-      'Custom POS & Webhook Integrations',
-      'Full API Access & Live Review Replies'
-    ]
-  }
+      'Unlimited AI Review Drafts & Replies',
+      'Unlimited Locations, QR & Staff',
+      'Multi-Branch Daily IG/FB Auto-Posting',
+      'White-Label Standee & Embed Branding',
+      'Priority Support Desk SLA & Diagnostics',
+      'Custom POS, Webhooks & API Access',
+    ],
+  },
 ];
 
 export const BillingPage: React.FC = () => {
-  const { subscription, upgradeSubscription } = useBusiness();
+  const { subscription, upgradeSubscription, reloadBusinessData } = useBusiness();
   const { user } = useAuth();
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
   const [pendingTier, setPendingTier] = useState<PricingTier | null>(null);
   const [isProcessingCheckout, setIsProcessingCheckout] = useState(false);
@@ -88,95 +117,95 @@ export const BillingPage: React.FC = () => {
   const [expiry, setExpiry] = useState('12/28');
   const [cvc, setCvc] = useState('123');
 
-  const currentTier = subscription?.planTier || 'FREE';
-  const reviewsUsed = subscription?.monthlyReviewsUsed || 42;
-  const reviewLimit = subscription?.monthlyReviewLimit || 500;
-  const usagePercent = Math.min(100, Math.round((reviewsUsed / reviewLimit) * 100));
-
-  // Handle return redirect from Stripe Checkout
+  // Handle Stripe Checkout return query params
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const urlParams = new URLSearchParams(window.location.search);
-    const paymentStatus = urlParams.get('payment');
-    const returnedTier = urlParams.get('tier') as SubscriptionTier;
-
-    if (paymentStatus === 'success' && returnedTier) {
-      upgradeSubscription(returnedTier);
-      showToast(`Welcome to ReviewFlow ${returnedTier === 'AGENCY' ? 'Agency Enterprise' : 'Growth Pro'}! Subscription is now active.`, 'success');
-      window.history.replaceState({}, document.title, window.location.pathname);
-    } else if (paymentStatus === 'cancelled') {
-      showToast('Checkout was cancelled. No charges were made.', 'info');
-      window.history.replaceState({}, document.title, window.location.pathname);
+    const checkoutStatus = searchParams.get('checkout');
+    if (checkoutStatus === 'success') {
+      showToast('Payment confirmed! Your subscription plan has been activated.', 'success');
+      reloadBusinessData();
+      searchParams.delete('checkout');
+      setSearchParams(searchParams, { replace: true });
+    } else if (checkoutStatus === 'cancelled') {
+      showToast('Stripe checkout was cancelled. No charges were made.', 'warning');
+      searchParams.delete('checkout');
+      setSearchParams(searchParams, { replace: true });
     }
-  }, []);
+  }, [searchParams]);
+
+  const currentTier: SubscriptionTier = subscription?.planTier || 'FREE';
+  const reviewsUsed = subscription?.monthlyReviewsUsed ?? 0;
+  const reviewLimit = subscription?.monthlyReviewLimit || 30;
+  const isUnlimited = reviewLimit >= 999999;
+  const usagePercent = isUnlimited ? 8 : Math.min(100, Math.round((reviewsUsed / reviewLimit) * 100));
 
   const handleSelectPlan = async (tier: SubscriptionTier) => {
     if (tier === currentTier) return;
 
     if (tier === 'FREE') {
-      // Downgrade directly
       setLoadingTier(tier);
       try {
         await upgradeSubscription('FREE');
-        showToast('Switched to Starter Free plan.', 'success');
+        showToast('Switched to Free plan.', 'success');
       } finally {
         setLoadingTier(null);
       }
       return;
     }
 
-    setLoadingTier(tier);
-    try {
-      // 1. Try invoking Supabase Edge function create-checkout-session
-      if (supabase) {
-        try {
-          const { data, error } = await supabase.functions.invoke('create-checkout-session', {
-            body: {
-              tier,
-              ownerId: user?.id,
-              customerEmail: user?.email,
-              returnUrl: `${window.location.origin}/billing?payment=success&tier=${tier}`,
-              cancelUrl: `${window.location.origin}/billing?payment=cancelled`,
-            },
-          });
-
-          if (!error && data?.sessionUrl) {
-            window.location.href = data.sessionUrl;
-            return;
-          }
-        } catch {
-          // Fall back gracefully to direct link or dev simulation modal
+    // 1. Try server-side Stripe Checkout Edge Function when Supabase is configured
+    if (isSupabaseConfigured && supabase) {
+      setLoadingTier(tier);
+      try {
+        const origin = window.location.origin;
+        const { data, error } = await supabase.functions.invoke('stripe-checkout', {
+          body: {
+            planTier: tier,
+            successUrl: `${origin}/billing?checkout=success`,
+            cancelUrl: `${origin}/billing?checkout=cancelled`,
+          },
+        });
+        if (!error && data?.url) {
+          window.location.href = data.url;
+          return;
         }
+      } catch (err) {
+        console.warn('stripe-checkout Edge Function fallback:', err);
+      } finally {
+        setLoadingTier(null);
       }
+    }
 
-      // 2. Check for configured Stripe Payment Link
-      const env = (typeof import.meta !== 'undefined' && (import.meta as any)?.env) ? (import.meta as any).env : {};
-      const stripeLink = tier === 'PRO' 
-        ? env.VITE_STRIPE_PAYMENT_LINK_PRO 
-        : tier === 'AGENCY' 
-        ? env.VITE_STRIPE_PAYMENT_LINK_AGENCY 
+    // 2. Fallback to configured Stripe Payment Links if provided
+    const env = (typeof import.meta !== 'undefined' && (import.meta as any)?.env) ? (import.meta as any).env : {};
+    const stripeLink =
+      tier === 'STARTER'
+        ? env.VITE_STRIPE_PAYMENT_LINK_STARTER
+        : tier === 'PRO'
+        ? env.VITE_STRIPE_PAYMENT_LINK_PRO
+        : tier === 'ENTERPRISE'
+        ? env.VITE_STRIPE_PAYMENT_LINK_ENTERPRISE || env.VITE_STRIPE_PAYMENT_LINK_AGENCY
         : null;
 
-      if (stripeLink && typeof stripeLink === 'string' && stripeLink.startsWith('https://buy.stripe.com/')) {
-        const url = new URL(stripeLink);
-        if (user?.id) url.searchParams.set('client_reference_id', user.id);
-        if (user?.email) url.searchParams.set('prefilled_email', user.email);
-        window.location.href = url.toString();
-        return;
-      }
+    if (stripeLink && typeof stripeLink === 'string' && stripeLink.startsWith('https://buy.stripe.com/')) {
+      const url = new URL(stripeLink);
+      if (user?.id) url.searchParams.set('client_reference_id', user.id);
+      if (user?.email) url.searchParams.set('prefilled_email', user.email);
+      window.location.href = url.toString();
+      return;
+    }
 
-      if (isProduction && !stripeLink) {
-        showToast('Stripe payment link or edge function is required in production mode. Please check environment variables.', 'error');
-        return;
-      }
+    if (isProduction) {
+      showToast(
+        'Stripe checkout is not configured yet. Please configure STRIPE_SECRET_KEY in Supabase Secrets or VITE_STRIPE_PAYMENT_LINK_* env vars.',
+        'error'
+      );
+      return;
+    }
 
-      // In development / preview mode, open the test Stripe Checkout modal
-      const plan = PLANS.find(p => p.id === tier);
-      if (plan) {
-        setPendingTier(plan);
-      }
-    } finally {
-      setLoadingTier(null);
+    // 3. In development / preview mode, open interactive test Stripe Checkout modal
+    const plan = PLANS.find(p => p.id === tier);
+    if (plan) {
+      setPendingTier(plan);
     }
   };
 
@@ -184,10 +213,12 @@ export const BillingPage: React.FC = () => {
     if (!pendingTier) return;
     setIsProcessingCheckout(true);
     try {
-      // Simulate Stripe 3D Secure verification delay
-      await new Promise(r => setTimeout(r, 1200));
+      await new Promise(r => setTimeout(r, 900));
       await upgradeSubscription(pendingTier.id);
-      showToast(`Stripe Payment Approved! Upgraded to ${pendingTier.name} ($${pendingTier.priceMonthly}/mo).`, 'success');
+      showToast(
+        `Stripe Payment Approved! Upgraded to ${pendingTier.name} ($${pendingTier.priceMonthly}/mo).`,
+        'success'
+      );
       setPendingTier(null);
     } catch {
       showToast('Payment processing failed. Please try again.', 'error');
@@ -202,13 +233,13 @@ export const BillingPage: React.FC = () => {
       <div>
         <div className="inline-flex items-center space-x-1.5 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full text-xs font-bold text-indigo-700 mb-2">
           <CreditCard className="w-3.5 h-3.5" />
-          <span>SaaS Subscription & Quota Limits</span>
+          <span>Growth OS Subscription & Quota Limits</span>
         </div>
-        <h1 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center space-x-2">
-          <span>Plans & Usage Metering</span>
+        <h1 className="text-xl sm:text-2xl font-black text-slate-900">
+          Plans, Social Auto-Post & Usage Metering
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Scale your local review volume with transparent tiered plans. Powered by Stripe Checkout.
+          Transparent 4-tier SaaS pricing with AI Review Funnels, Google Maps SEO, and Daily IG/FB Auto-Posting. Powered by Stripe.
         </p>
       </div>
 
@@ -225,17 +256,17 @@ export const BillingPage: React.FC = () => {
             Monthly Review Generation Quota
           </h3>
           <p className="text-xs text-slate-500">
-            Reset cycle: 1st of every month • Quota applies to all active counter standees
+            Reset cycle: 1st of every month • Quota applies across all counter QR standees & invites
           </p>
         </div>
 
         <div className="w-full md:w-72 space-y-2">
           <div className="flex justify-between text-xs font-bold text-slate-700">
             <span>{reviewsUsed} used</span>
-            <span>{reviewLimit} monthly limit</span>
+            <span>{isUnlimited ? 'Unlimited monthly limit' : `${reviewLimit.toLocaleString()} monthly limit`}</span>
           </div>
           <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200">
-            <div 
+            <div
               className={`h-full rounded-full transition-all duration-500 ${
                 usagePercent > 90 ? 'bg-rose-500' : usagePercent > 70 ? 'bg-amber-500' : 'bg-emerald-500'
               }`}
@@ -243,63 +274,71 @@ export const BillingPage: React.FC = () => {
             />
           </div>
           <div className="text-[11px] text-slate-400 text-right">
-            {reviewLimit - reviewsUsed} drafts remaining this billing cycle
+            {isUnlimited
+              ? 'Unlimited drafts available this billing cycle'
+              : `${Math.max(0, reviewLimit - reviewsUsed).toLocaleString()} drafts remaining this cycle`}
           </div>
         </div>
       </div>
 
-      {/* Pricing Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {/* 4-Tier Pricing Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
         {PLANS.map((plan) => {
           const isCurrent = plan.id === currentTier;
 
           return (
             <div
               key={plan.id}
-              className={`relative bg-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between border transition-all ${
-                plan.popular 
-                  ? 'border-indigo-500 ring-2 ring-indigo-500/20 shadow-xl' 
+              className={`relative bg-white rounded-3xl p-6 flex flex-col justify-between border transition-all ${
+                plan.popular
+                  ? 'border-indigo-500 ring-2 ring-indigo-500/20 shadow-xl'
                   : 'border-slate-200 shadow-xs hover:border-slate-300'
               }`}
             >
               {plan.popular && (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md">
-                  Most Popular for Local Biz
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md whitespace-nowrap">
+                  Most Popular Growth OS
                 </div>
               )}
 
               <div>
-                <div className="flex justify-between items-start mb-2">
+                <div className="flex justify-between items-start mb-1.5">
                   <h3 className="text-lg font-black text-slate-900">{plan.name}</h3>
                   {isCurrent && (
-                    <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">
                       Current
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 min-h-[32px]">{plan.description}</p>
+                <p className="text-xs text-slate-500 min-h-[34px] leading-relaxed">{plan.description}</p>
 
-                <div className="mt-5 mb-6 flex items-baseline space-x-1">
-                  <span className="text-3xl sm:text-4xl font-black text-slate-900">${plan.priceMonthly}</span>
+                <div className="mt-4 mb-4 flex items-baseline space-x-1">
+                  <span className="text-3xl font-black text-slate-900">${plan.priceMonthly}</span>
                   <span className="text-xs text-slate-500 font-semibold">/ month</span>
                 </div>
 
-                <div className="space-y-3 pt-4 border-t border-slate-100">
-                  <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">What's Included:</div>
+                {/* Daily Social Auto-Post Highlight Pill */}
+                <div className="mb-4 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-50 to-indigo-50 border border-indigo-100 flex items-center space-x-1.5 text-[11px] font-bold text-indigo-800">
+                  <Sparkles className="w-3.5 h-3.5 text-fuchsia-600 shrink-0" />
+                  <span className="truncate">{plan.socialAutopostBadge}</span>
+                </div>
+
+                <div className="space-y-2.5 pt-3 border-t border-slate-100">
+                  <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">What's Included:</div>
                   {plan.features.map((feat, idx) => (
                     <div key={idx} className="flex items-start space-x-2 text-xs text-slate-600">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-8 mt-6 border-t border-slate-100">
+              <div className="pt-6 mt-5 border-t border-slate-100">
                 <button
                   onClick={() => handleSelectPlan(plan.id)}
                   disabled={isCurrent || loadingTier === plan.id}
-                  className={`w-full py-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center space-x-2 ${
+                  className={`w-full py-2.5 rounded-xl font-bold text-xs transition flex items-center justify-center space-x-1.5 ${
                     isCurrent
                       ? 'bg-slate-100 text-slate-400 cursor-default'
                       : plan.popular
@@ -310,11 +349,11 @@ export const BillingPage: React.FC = () => {
                   {isCurrent ? (
                     <span>Current Active Plan</span>
                   ) : loadingTier === plan.id ? (
-                    <span>Processing Upgrade...</span>
+                    <span>Connecting to Stripe...</span>
                   ) : (
                     <>
                       <span>Choose {plan.name}</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </>
                   )}
                 </button>
@@ -324,7 +363,7 @@ export const BillingPage: React.FC = () => {
         })}
       </div>
 
-      {/* Stripe Checkout Simulation Modal */}
+      {/* Stripe Checkout Test Modal (Local Dev Mode) */}
       {pendingTier && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-in zoom-in-95 space-y-5">
@@ -338,7 +377,7 @@ export const BillingPage: React.FC = () => {
                   <p className="text-[11px] text-slate-500">256-bit SSL Encrypted Payment</p>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setPendingTier(null)}
                 className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
               >
@@ -352,8 +391,12 @@ export const BillingPage: React.FC = () => {
                 <span className="font-bold text-slate-900">${pendingTier.priceMonthly}.00 / mo</span>
               </div>
               <div className="flex justify-between items-center text-[11px] text-slate-500">
-                <span>Monthly Review Drafts Limit:</span>
-                <span className="font-bold text-slate-700">{pendingTier.reviewLimit} Drafts</span>
+                <span>Monthly Review Quota:</span>
+                <span className="font-bold text-slate-700">{pendingTier.reviewLimitLabel}</span>
+              </div>
+              <div className="flex justify-between items-center text-[11px] text-slate-500">
+                <span>Daily Social Auto-Post:</span>
+                <span className="font-bold text-indigo-700">{pendingTier.socialAutopostBadge}</span>
               </div>
               <div className="border-t border-slate-200 pt-2 flex justify-between items-center text-xs font-black text-slate-900">
                 <span>Total Due Today:</span>

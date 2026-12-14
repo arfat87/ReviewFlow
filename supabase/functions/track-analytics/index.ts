@@ -4,7 +4,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -12,22 +15,37 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new Error("Server Supabase configuration missing.");
+    }
 
-    const { businessId, campaignCode, eventType, metadata } = await req.json();
+    const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
+
+    const { businessId, campaignCode, eventType, staffId, metadata } = await req.json();
 
     if (!businessId || !eventType) {
       throw new Error("Missing businessId or eventType");
     }
 
+    const resolvedStaffId: string | null =
+      typeof staffId === "string" && UUID_REGEX.test(staffId)
+        ? staffId
+        : typeof metadata?.staffId === "string" && UUID_REGEX.test(metadata.staffId)
+        ? metadata.staffId
+        : null;
+
+    const mergedMetadata = {
+      ...(metadata && typeof metadata === "object" ? metadata : {}),
+      ...(resolvedStaffId ? { staffId: resolvedStaffId } : {}),
+    };
+
     // 1. Record raw analytics event
     await supabaseClient.from("analytics_events").insert({
       business_id: businessId,
       event_type: eventType,
-      metadata: metadata || {},
+      metadata: mergedMetadata,
     });
 
     // 2. If it's a QR scan, also insert to qr_scans table
@@ -35,7 +53,7 @@ serve(async (req) => {
       await supabaseClient.from("qr_scans").insert({
         business_id: businessId,
         user_agent: req.headers.get("user-agent") || "unknown",
-        ip_hash: metadata?.ipHash || "anonymized",
+        ip_hash: mergedMetadata?.ipHash || "anonymized",
       });
     }
 
@@ -59,11 +77,33 @@ serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ success: true }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    // 4. Attribute staff performance atomically via SECURITY DEFINER RPC
+    if (
+      resolvedStaffId &&
+      (eventType === "REVIEW_GENERATED" ||
+        eventType === "PRIVATE_FEEDBACK_SUBMITTED" ||
+        mergedMetadata?.creditStaff === true)
+    ) {
+      const isPositive =
+        eventType !== "PRIVATE_FEEDBACK_SUBMITTED" &&
+        mergedMetadata?.sentiment !== "critical" &&
+        mergedMetadata?.isPositive !== false;
+
+      await supabaseClient.rpc("increment_staff_review", {
+        p_business_id: businessId,
+        p_staff_id: resolvedStaffId,
+        p_is_positive: isPositive,
+      });
+    }
+
+    return new Response(
+      JSON.stringify({ success: true, staffAttributed: Boolean(resolvedStaffId) }),
+      {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
   } catch (err: any) {
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: err?.message || "Analytics tracking failed" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

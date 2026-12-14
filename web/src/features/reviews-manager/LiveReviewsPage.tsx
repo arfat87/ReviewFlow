@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useBusiness } from '../../context/BusinessContext';
 import { useToast } from '../../context/NotificationContext';
-import { SyncedReview } from '../../types';
+import { SyncedReview, BadReviewAutoReplyMode } from '../../types';
+import { generateAutoReplyForReview, detectComplaintTopic } from '../../lib/seoKeywords';
 import { 
   MessageSquare, 
   Sparkles, 
@@ -13,7 +14,10 @@ import {
   Zap,
   TrendingUp,
   Check,
-  Loader2
+  Loader2,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck
 } from 'lucide-react';
 
 export const LiveReviewsPage: React.FC = () => {
@@ -23,6 +27,7 @@ export const LiveReviewsPage: React.FC = () => {
     replyToSyncedReview, 
     searchKeywords, 
     runAutoPilotReplies, 
+    syncGoogleReviews,
     settings, 
     updateSettings 
   } = useBusiness();
@@ -32,6 +37,7 @@ export const LiveReviewsPage: React.FC = () => {
   const [filterRating, setFilterRating] = useState<'ALL' | 'POSITIVE' | 'CRITICAL'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [isRunningAutoPilot, setIsRunningAutoPilot] = useState(false);
+  const [isSyncingReviews, setIsSyncingReviews] = useState(false);
 
   // Replying state
   const [replyingReviewId, setReplyingReviewId] = useState<string | null>(null);
@@ -47,7 +53,11 @@ export const LiveReviewsPage: React.FC = () => {
 
   const pendingReviewsCount = syncedReviews.filter(r => r.replyStatus === 'PENDING_REPLY').length;
   const isAutoPilotActive = settings?.enableAutoReply ?? true;
+  const badReviewPolicy: BadReviewAutoReplyMode = settings?.badReviewAutoReplyMode || 'APPROVE_FIRST';
   const targetKeywords = searchKeywords.filter(k => k.isTargetRanking);
+  const googleMapsKeywords = searchKeywords
+    .filter(k => k.googleMapsSynced || k.source === 'GOOGLE_MAPS_INSIGHTS')
+    .map(k => k.keyword);
 
   const handleToggleAutoPilot = async () => {
     if (!settings) return;
@@ -57,6 +67,32 @@ export const LiveReviewsPage: React.FC = () => {
       enableAutoReply: newState,
     });
     showToast(`AI Auto-Pilot is now ${newState ? 'Active & Ready' : 'Paused'}.`, 'info');
+  };
+
+  const handleChangeBadReviewPolicy = async (mode: BadReviewAutoReplyMode) => {
+    if (!settings) return;
+    await updateSettings({
+      ...settings,
+      badReviewAutoReplyMode: mode,
+    });
+    showToast(
+      mode === 'APPROVE_FIRST'
+        ? 'Bad-Review Safety Policy set: Auto 4-5★ + Approve 1-3★.'
+        : 'Bad-Review Policy set: Full Auto 1-5★ (De-Escalation active for 1-3★).',
+      'success'
+    );
+  };
+
+  const handleSyncLiveReviews = async () => {
+    setIsSyncingReviews(true);
+    try {
+      const updatedList = await syncGoogleReviews();
+      showToast(`Synced ${updatedList.length} live Google Maps reviews!`, 'success');
+    } catch {
+      showToast('Failed to sync Google reviews. Please check your Google Maps connection.', 'error');
+    } finally {
+      setIsSyncingReviews(false);
+    }
   };
 
   const handleRunAutoPilotNow = async () => {
@@ -84,18 +120,26 @@ export const LiveReviewsPage: React.FC = () => {
   const handleGenerateAiReply = (review: SyncedReview) => {
     setReplyingReviewId(review.id);
 
-    // AI synthesis tailored to sentiment & rating with search keyword injection
+    // AI synthesis tailored to sentiment & rating:
+    // Positive 4-5★ weaves Google Maps SEO keywords; 1-3★ triggers Bad-Review De-Escalation Engine
     setTimeout(() => {
-      let draft = '';
-      const topKeyword = targetKeywords.length > 0 ? targetKeywords[0].keyword : 'authentic dishes';
-      if (review.starRating >= 4) {
-        draft = `Hi ${review.reviewerName}, thank you so much for the wonderful ${review.starRating}-star review! We take huge pride in serving our signature ${topKeyword} at ${currentBusiness.name}. We look forward to welcoming you back soon! - ${settings?.autoReplyCustomSignature || 'Chef & Team'}`;
-      } else {
-        draft = `Dear ${review.reviewerName}, thank you for your candid feedback. We sincerely apologize that your visit did not meet our usual high standards. We take this seriously and would love the chance to make things right. Please feel free to reach out to our management directly. - ${settings?.autoReplyCustomSignature || 'Management Team'}`;
-      }
-      setReplyText(draft);
-      showToast('AI reply drafted with SEO search keywords! You can review or edit before submitting.', 'success');
-    }, 400);
+      const result = generateAutoReplyForReview({
+        review,
+        businessName: currentBusiness.name,
+        targetKeywords: targetKeywords.map(k => k.keyword),
+        priorityGoogleMapsKeywords: googleMapsKeywords,
+        signature: settings?.autoReplyCustomSignature || 'Management & Team',
+        includeKeywords: settings?.includeSeoKeywordsInReply ?? true,
+        managerContact: settings?.managerAlertPhone || settings?.managerAlertEmail || currentBusiness.phone,
+      });
+      setReplyText(result.replyText);
+      showToast(
+        result.strategy === 'BAD_REVIEW_DEESCALATION'
+          ? 'Empathetic Bad-Review De-Escalation reply drafted (zero promotional SEO stuffing).'
+          : 'AI reply drafted with Google Maps SEO search keywords!',
+        'success'
+      );
+    }, 300);
   };
 
   const handlePostReply = async (reviewId: string) => {
@@ -123,24 +167,40 @@ export const LiveReviewsPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Tab Toggle */}
-        <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0 self-start sm:self-auto">
+        {/* Header Actions & Tab Toggle */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <button
-            onClick={() => setActiveTab('SYNCED_REVIEWS')}
-            className={`px-3.5 py-1.5 rounded-lg transition ${
-              activeTab === 'SYNCED_REVIEWS' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
+            type="button"
+            disabled={isSyncingReviews}
+            onClick={handleSyncLiveReviews}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition flex items-center space-x-1.5 disabled:opacity-60"
           >
-            Live Reviews ({syncedReviews.length})
+            {isSyncingReviews ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="w-3.5 h-3.5" />
+            )}
+            <span>{isSyncingReviews ? 'Syncing...' : 'Sync Live Google Reviews'}</span>
           </button>
-          <button
-            onClick={() => setActiveTab('CUSTOMER_DRAFTS')}
-            className={`px-3.5 py-1.5 rounded-lg transition ${
-              activeTab === 'CUSTOMER_DRAFTS' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            Customer Drafts Feed
-          </button>
+
+          <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0">
+            <button
+              onClick={() => setActiveTab('SYNCED_REVIEWS')}
+              className={`px-3.5 py-1.5 rounded-lg transition ${
+                activeTab === 'SYNCED_REVIEWS' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Live Reviews ({syncedReviews.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('CUSTOMER_DRAFTS')}
+              className={`px-3.5 py-1.5 rounded-lg transition ${
+                activeTab === 'CUSTOMER_DRAFTS' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Customer Drafts Feed
+            </button>
+          </div>
         </div>
       </div>
 
@@ -195,6 +255,46 @@ export const LiveReviewsPage: React.FC = () => {
                     <Zap className="w-3.5 h-3.5 text-amber-300" />
                   )}
                   <span>Auto-Reply to Pending ({pendingReviewsCount})</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Bad-Review Safety Policy Toggle */}
+            <div className="pt-2.5 border-t border-indigo-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+              <div className="flex items-center space-x-2">
+                <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />
+                <div>
+                  <span className="font-bold text-white">Bad-Review Policy (1–3★):</span>
+                  <span className="text-indigo-200/80 ml-1.5 text-[11px]">
+                    {badReviewPolicy === 'APPROVE_FIRST'
+                      ? 'Auto-replies 4-5★ immediately; holds 1-3★ for 1-tap owner approval.'
+                      : 'Automatically replies to all 1-5★ reviews using diplomatic De-Escalation for 1-3★.'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="inline-flex bg-slate-800/90 p-0.5 rounded-xl border border-slate-700 text-[11px] font-bold shrink-0 self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => handleChangeBadReviewPolicy('APPROVE_FIRST')}
+                  className={`px-3 py-1.5 rounded-lg transition ${
+                    badReviewPolicy === 'APPROVE_FIRST'
+                      ? 'bg-amber-400 text-slate-950 shadow-xs'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Auto 4-5★ + Approve 1-3★
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChangeBadReviewPolicy('AUTO_POST')}
+                  className={`px-3 py-1.5 rounded-lg transition ${
+                    badReviewPolicy === 'AUTO_POST'
+                      ? 'bg-indigo-500 text-white shadow-xs'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  Full Auto 1-5★
                 </button>
               </div>
             </div>
@@ -286,11 +386,32 @@ export const LiveReviewsPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full self-start sm:self-auto ${
-                    review.replyStatus === 'REPLIED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                  }`}>
-                    {review.replyStatus === 'REPLIED' ? 'Replied' : 'Pending Reply'}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
+                    {review.starRating <= 3 && (
+                      <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 inline-flex items-center space-x-1">
+                        <ShieldAlert className="w-3 h-3 text-rose-600" />
+                        <span>
+                          Bad-Review De-Escalation
+                          {detectComplaintTopic(review.comment)
+                            ? ` • ${detectComplaintTopic(review.comment)!.topic.replace(/_/g, ' ')}`
+                            : ''}
+                        </span>
+                      </span>
+                    )}
+                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                      review.replyStatus === 'REPLIED'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : review.starRating <= 3 && badReviewPolicy === 'APPROVE_FIRST'
+                        ? 'bg-orange-100 text-orange-800'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}>
+                      {review.replyStatus === 'REPLIED'
+                        ? 'Replied'
+                        : review.starRating <= 3 && badReviewPolicy === 'APPROVE_FIRST'
+                        ? 'Needs Owner Approval'
+                        : 'Pending Reply'}
+                    </span>
+                  </div>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
@@ -340,8 +461,8 @@ export const LiveReviewsPage: React.FC = () => {
                       </button>
                     </div>
 
-                    {/* Quick SEO Keyword Insertion Chips */}
-                    {targetKeywords.length > 0 && (
+                    {/* Quick SEO Keyword Insertion Chips (only for positive 4-5★ reviews) */}
+                    {review.starRating >= 4 && targetKeywords.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1 text-[11px]">
                         <span className="text-[10px] font-semibold text-slate-500">Insert SEO Keyword:</span>
                         {targetKeywords.slice(0, 4).map(kw => (
@@ -358,6 +479,12 @@ export const LiveReviewsPage: React.FC = () => {
                             + {kw.keyword}
                           </button>
                         ))}
+                      </div>
+                    )}
+                    {review.starRating <= 3 && (
+                      <div className="text-[11px] bg-rose-50 border border-rose-200 text-rose-800 rounded-lg px-2.5 py-1.5 flex items-center space-x-1.5 font-medium">
+                        <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <span>De-Escalation Active: Promotional SEO keywords suppressed for sincere, calm recovery.</span>
                       </div>
                     )}
 

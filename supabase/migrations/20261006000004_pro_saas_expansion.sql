@@ -5,10 +5,11 @@
 -- ====================================================================
 
 -- 1. SUBSCRIPTIONS & USAGE QUOTAS
+-- Reconcile cleanly with public.subscriptions created in 20260928000001_init.sql
 CREATE TABLE IF NOT EXISTS public.subscriptions (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    owner_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-    plan_tier VARCHAR(50) NOT NULL DEFAULT 'FREE', -- FREE, PRO, AGENCY
+    owner_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    plan_tier VARCHAR(50) NOT NULL DEFAULT 'FREE', -- FREE, STARTER, PRO, ENTERPRISE
     status VARCHAR(50) NOT NULL DEFAULT 'ACTIVE',  -- ACTIVE, PAST_DUE, CANCELLED
     stripe_customer_id TEXT,
     stripe_subscription_id TEXT,
@@ -16,18 +17,61 @@ CREATE TABLE IF NOT EXISTS public.subscriptions (
     monthly_review_limit INT NOT NULL DEFAULT 30,
     monthly_reviews_used INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL,
-    CONSTRAINT uq_subscriptions_owner UNIQUE (owner_id)
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL
 );
+
+-- Add missing owner-scoped billing columns when upgrading from 20260928000001_init.sql
+ALTER TABLE public.subscriptions
+    ADD COLUMN IF NOT EXISTS owner_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    ADD COLUMN IF NOT EXISTS plan_tier VARCHAR(50) NOT NULL DEFAULT 'FREE',
+    ADD COLUMN IF NOT EXISTS stripe_customer_id TEXT,
+    ADD COLUMN IF NOT EXISTS stripe_subscription_id TEXT,
+    ADD COLUMN IF NOT EXISTS monthly_review_limit INT NOT NULL DEFAULT 30,
+    ADD COLUMN IF NOT EXISTS monthly_reviews_used INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc'::text, NOW()) NOT NULL;
+
+-- Relax legacy NOT NULL constraints from 20260928000001_init.sql and backfill owner_id safely
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'subscriptions' AND column_name = 'business_id'
+    ) THEN
+        ALTER TABLE public.subscriptions ALTER COLUMN business_id DROP NOT NULL;
+
+        UPDATE public.subscriptions s
+        SET owner_id = b.owner_id
+        FROM public.businesses b
+        WHERE s.owner_id IS NULL AND s.business_id = b.id;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'subscriptions' AND column_name = 'plan_id'
+    ) THEN
+        ALTER TABLE public.subscriptions ALTER COLUMN plan_id DROP NOT NULL;
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'uq_subscriptions_owner'
+          AND conrelid = 'public.subscriptions'::regclass
+    ) THEN
+        ALTER TABLE public.subscriptions
+            ADD CONSTRAINT uq_subscriptions_owner UNIQUE (owner_id);
+    END IF;
+END $$;
 
 CREATE INDEX IF NOT EXISTS idx_subscriptions_owner ON public.subscriptions(owner_id);
 
 ALTER TABLE public.subscriptions ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Owners view own subscription" ON public.subscriptions;
 CREATE POLICY "Owners view own subscription"
     ON public.subscriptions FOR SELECT
     USING (auth.uid() = owner_id);
 
+DROP POLICY IF EXISTS "Owners update own subscription" ON public.subscriptions;
 CREATE POLICY "Owners update own subscription"
     ON public.subscriptions FOR UPDATE
     USING (auth.uid() = owner_id);

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useBusiness } from '../context/BusinessContext';
 import { useAuth } from '../context/AuthContext';
+import { generateGloballyUniqueSlug, isProduction } from '../lib/supabase';
+import type { UserRole } from '../types';
 import { 
   QrCode, 
   LayoutDashboard, 
@@ -19,18 +21,21 @@ import {
   X,
   Send,
   ShieldAlert,
+  ShieldCheck,
   Users,
   Globe,
   Code2,
   CreditCard,
-  TrendingUp
+  TrendingUp,
+  Share2,
+  LifeBuoy
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { businesses, currentBusiness, setCurrentBusinessId, addBusiness, privateFeedbacks } = useBusiness();
-  const { user, signOut } = useAuth();
+  const { user, isCompanyStaff, switchDevRole, signOut } = useAuth();
   
   const [showBizDropdown, setShowBizDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
@@ -56,10 +61,13 @@ export const Navbar: React.FC = () => {
   const handleCreateBusiness = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newBizName.trim()) return;
-    const slug = newBizName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const slug = await generateGloballyUniqueSlug(
+      newBizName,
+      businesses.map(b => b.slug)
+    );
     await addBusiness({
       ownerId: user?.id || 'owner_user_001',
-      name: newBizName,
+      name: newBizName.trim(),
       slug,
       category: newBizCategory,
       googleReviewUrl: newBizGoogleUrl || 'https://search.google.com/local/writereview',
@@ -76,8 +84,8 @@ export const Navbar: React.FC = () => {
 
   const primaryNavLinks = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+    { name: 'Social Auto-Post', path: '/social-autopost', icon: Share2 },
     { name: 'QR Studio', path: '/qr-studio', icon: QrCode },
-    { name: 'Invites', path: '/invites', icon: Send },
     { name: 'Live Reviews', path: '/live-reviews', icon: MessageSquareText },
     { 
       name: 'Shield Inbox', 
@@ -85,16 +93,18 @@ export const Navbar: React.FC = () => {
       icon: ShieldAlert, 
       badge: pendingFeedbackCount > 0 ? pendingFeedbackCount : null 
     },
-    { name: 'Staff', path: '/staff', icon: Users },
   ];
 
   const secondaryNavLinks = [
-    { name: 'SEO & Keywords', path: '/seo-keywords', icon: TrendingUp, desc: 'Google search keywords & ranking' },
+    { name: 'SEO & Keywords', path: '/seo-keywords', icon: TrendingUp, desc: 'Google Maps search insights & ranking' },
+    { name: 'Invites (WA/SMS)', path: '/invites', icon: Send, desc: 'Omnichannel customer review invites' },
+    { name: 'Staff Leaderboard', path: '/staff', icon: Users, desc: 'Employee attribution & tracking' },
     { name: 'Review Platforms', path: '/destinations', icon: Globe, desc: 'TripAdvisor, Yelp, Facebook, etc.' },
-    { name: 'Embed Widgets', path: '/widgets', icon: Code2, desc: 'Social proof badges & modals' },
+    { name: 'Embed Widgets', path: '/widgets', icon: Code2, desc: 'Social proof badges & iframes' },
     { name: 'Question Flow', path: '/questions', icon: HelpCircle, desc: 'AI customer prompt flow' },
     { name: 'Analytics', path: '/analytics', icon: BarChart3, desc: 'Conversion metrics & ratings' },
     { name: 'Plans & Billing', path: '/billing', icon: CreditCard, desc: 'Usage quotas & Stripe tiers' },
+    { name: 'Support & Help', path: '/support', icon: LifeBuoy, desc: 'Open tickets & chat with support team' },
     { name: 'Settings', path: '/settings', icon: Settings, desc: 'Brand profile & configurations' },
   ];
 
@@ -253,7 +263,18 @@ export const Navbar: React.FC = () => {
             )}
 
             {/* Right Header Actions */}
-            <div className="flex items-center space-x-1.5 sm:space-x-3">
+            <div className="flex items-center space-x-1.5 sm:space-x-2.5">
+              {user && isCompanyStaff && (
+                <Link
+                  to="/admin"
+                  className="hidden sm:inline-flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-xs transition border border-slate-700"
+                  title="Open Company Super-Admin Control Panel"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Admin Panel</span>
+                </Link>
+              )}
+
               {currentBusiness && (
                 <Link
                   to={`/review/${currentBusiness.slug}`}
@@ -283,9 +304,34 @@ export const Navbar: React.FC = () => {
                   {showUserDropdown && (
                     <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in">
                       <div className="px-3 py-2 border-b border-slate-100">
-                        <div className="text-xs font-bold text-slate-900 truncate">{user.fullName || 'Business Owner'}</div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-xs font-bold text-slate-900 truncate">{user.fullName || 'Business Owner'}</div>
+                          <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 shrink-0">
+                            {user.role}
+                          </span>
+                        </div>
                         <div className="text-[11px] text-slate-400 truncate">{user.email}</div>
                       </div>
+
+                      {isCompanyStaff && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setShowUserDropdown(false)}
+                          className="w-full text-left px-3 py-2 text-xs font-bold text-indigo-700 bg-indigo-50/50 hover:bg-indigo-50 flex items-center space-x-2"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+                          <span>Company Admin Console</span>
+                        </Link>
+                      )}
+
+                      <Link
+                        to="/support"
+                        onClick={() => setShowUserDropdown(false)}
+                        className="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center space-x-2"
+                      >
+                        <LifeBuoy className="w-3.5 h-3.5 text-slate-400" />
+                        <span>Support & Helpdesk</span>
+                      </Link>
 
                       <Link
                         to="/billing"
@@ -304,6 +350,30 @@ export const Navbar: React.FC = () => {
                         <Settings className="w-3.5 h-3.5 text-slate-400" />
                         <span>Account Settings</span>
                       </Link>
+
+                      {!isProduction && (
+                        <div className="px-3 py-2 border-t border-slate-100 mt-1 space-y-1.5">
+                          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            Dev Role Switcher
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            {(['CUSTOMER', 'SUPPORT_AGENT', 'SUPER_ADMIN'] as UserRole[]).map(r => (
+                              <button
+                                key={r}
+                                type="button"
+                                onClick={() => switchDevRole(r)}
+                                className={`text-[9px] font-bold py-1 px-1 rounded-md border transition ${
+                                  user.role === r
+                                    ? 'bg-slate-900 text-white border-slate-900'
+                                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                }`}
+                              >
+                                {r === 'SUPER_ADMIN' ? 'Admin' : r === 'SUPPORT_AGENT' ? 'Support' : 'Owner'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
                       <button
                         onClick={handleLogout}
@@ -412,7 +482,17 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Mobile Actions */}
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              {isCompanyStaff && (
+                <Link
+                  to="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1.5 rounded-lg flex items-center space-x-1"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Admin Panel</span>
+                </Link>
+              )}
               {currentBusiness && (
                 <Link
                   to={`/review/${currentBusiness.slug}`}
@@ -443,8 +523,8 @@ export const Navbar: React.FC = () => {
         >
           {[
             { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+            { name: 'Social', path: '/social-autopost', icon: Share2 },
             { name: 'QR Studio', path: '/qr-studio', icon: QrCode },
-            { name: 'Invites', path: '/invites', icon: Send },
             { name: 'Reviews', path: '/live-reviews', icon: MessageSquareText },
             { 
               name: 'Inbox', 

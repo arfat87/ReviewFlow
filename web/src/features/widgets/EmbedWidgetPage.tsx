@@ -4,7 +4,8 @@ import { useToast } from '../../context/NotificationContext';
 import { 
   Code2, 
   Copy, 
-  Check
+  Check,
+  ExternalLink
 } from 'lucide-react';
 
 type WidgetType = 'FLOATING_BADGE' | 'CAROUSEL' | 'BUTTON_BANNER';
@@ -26,7 +27,7 @@ export const EmbedWidgetPage: React.FC = () => {
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://reviewflow.app';
   const reviewUrl = `${origin}/review/${currentBusiness.slug}`;
-  const embedUrl = `${origin}/embed/${currentBusiness.slug}?theme=${theme}`;
+  const embedUrl = `${origin}/embed/${currentBusiness.slug}`;
 
   const getEmbedCode = () => {
     if (widgetType === 'FLOATING_BADGE') {
@@ -42,13 +43,14 @@ export const EmbedWidgetPage: React.FC = () => {
     }
 
     if (widgetType === 'CAROUSEL') {
-      return `<!-- ReviewFlow Dedicated Social Proof Widget -->
+      return `<!-- ReviewFlow Lightweight Embed Widget -->
 <iframe 
   src="${embedUrl}" 
   width="100%" 
-  height="480" 
+  height="540" 
   frameborder="0" 
-  style="border-radius:16px;border:none;box-shadow:0 4px 20px rgba(0,0,0,0.06);max-width:540px;margin:0 auto;display:block;"
+  loading="lazy"
+  style="border:0;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,0.06);max-width:560px;margin:0 auto;display:block;"
   title="Customer Reviews for ${currentBusiness.name}">
 </iframe>`;
     }
@@ -206,28 +208,25 @@ export const EmbedWidgetPage: React.FC = () => {
           )}
 
           {widgetType === 'CAROUSEL' && (
-            <div className={`p-5 rounded-2xl border shadow-xl max-w-md w-full space-y-3 transition-colors ${
-              theme === 'dark' ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-900'
-            }`}>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xl max-w-md w-full space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-xs">{currentBusiness.name} Reviews</span>
+                <span className="font-bold text-xs text-slate-800">{currentBusiness.name} Reviews</span>
                 <span className="text-amber-400 text-xs font-bold">★★★★★ 4.9</span>
               </div>
-              <div className={`p-3 rounded-xl border text-xs italic ${
-                theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-100 text-slate-700'
-              }`}>
-                "The dum biryani was mouth-watering and service was polite and warm. Definitely recommended!"
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-700 italic">
+                "The experience was wonderful and service was polite and warm. Definitely recommended!"
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
-                <span>Verified Google Review</span>
+              <div className="flex items-center justify-between pt-1">
                 <a
                   href={embedUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-indigo-500 font-bold hover:underline"
+                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 inline-flex items-center space-x-1"
                 >
-                  Test Embed Route ↗
+                  <span>Open lightweight embed</span>
+                  <ExternalLink className="w-3 h-3" />
                 </a>
+                <span className="text-[11px] text-slate-400 font-semibold">— Verified Google Review</span>
               </div>
             </div>
           )}

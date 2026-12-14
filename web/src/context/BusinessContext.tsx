@@ -21,6 +21,14 @@ import { useAuth } from './AuthContext';
 import { INDUSTRY_QUESTION_PRESETS } from '../data/questionPresets';
 import { generateGoogleReviewUrl, mapGoogleCategoryToBusinessCategory, disconnectGoogleBusiness } from '../lib/googleBusiness';
 import { generateAutoReplyForReview, generateInstantCustomerReply } from '../lib/seoKeywords';
+import { isValidUuid } from '../lib/validation';
+
+const TIER_LIMIT_MAP: Record<SubscriptionTier, number> = {
+  FREE: 30,
+  STARTER: 200,
+  PRO: 1000,
+  ENTERPRISE: 999999,
+};
 
 interface BusinessContextType {
   businesses: Business[];
@@ -58,6 +66,8 @@ interface BusinessContextType {
   deleteSearchKeyword: (keywordId: string) => Promise<void>;
   toggleKeywordTarget: (keywordId: string) => Promise<void>;
   autoExtractAndSaveKeywords: (keywords: string[]) => Promise<SearchKeyword[]>;
+  syncGoogleKeywords: () => Promise<SearchKeyword[]>;
+  syncGoogleReviews: () => Promise<SyncedReview[]>;
   runAutoPilotReplies: () => Promise<number>;
   triggerInstantCustomerReply: (itemsMentioned?: string[], sentiment?: string, customerName?: string) => string;
   upgradeSubscription: (tier: SubscriptionTier) => Promise<void>;
@@ -111,13 +121,49 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return user?.id ? localStore.getSubscription(user.id) : null;
   });
 
-  // Load Initial Businesses when user changes or mounts
+  // Load Initial Businesses and Subscription when user changes or mounts
   useEffect(() => {
     loadBusinesses();
-    if (user?.id) {
+    loadSubscription();
+  }, [user?.id]);
+
+  const loadSubscription = async () => {
+    if (!user?.id) {
+      setSubscription(null);
+      return;
+    }
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('subscriptions')
+          .select('*')
+          .eq('owner_id', user.id)
+          .maybeSingle();
+        if (!error && data) {
+          const tier = (data.plan_tier || 'FREE') as SubscriptionTier;
+          setSubscription({
+            id: data.id,
+            ownerId: data.owner_id,
+            planTier: tier,
+            status: data.status || 'ACTIVE',
+            stripeCustomerId: data.stripe_customer_id,
+            stripeSubscriptionId: data.stripe_subscription_id,
+            currentPeriodEnd: data.current_period_end,
+            monthlyReviewLimit: data.monthly_review_limit || TIER_LIMIT_MAP[tier] || 30,
+            monthlyReviewsUsed: data.monthly_reviews_used || 0,
+            createdAt: data.created_at,
+            updatedAt: data.updated_at,
+          });
+          return;
+        }
+      } catch (err) {
+        console.warn('Supabase subscription load warning:', err);
+      }
+    }
+    if (isLocalFallbackAllowed) {
       setSubscription(localStore.getSubscription(user.id));
     }
-  }, [user?.id]);
+  };
 
   const loadBusinesses = async () => {
     if (isSupabaseConfigured && supabase) {
@@ -213,6 +259,20 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               thankYouMessage: sData.thank_you_message,
               enableDirectGoogleRedirect: sData.enable_direct_google_redirect ?? false,
               minQuestionsRequired: sData.min_questions_required ?? 1,
+              enableNegativeFeedbackShield: sData.enable_negative_feedback_shield ?? true,
+              managerAlertEmail: sData.manager_alert_email,
+              managerAlertPhone: sData.manager_alert_phone,
+              customStandeeTitle: sData.custom_standee_title,
+              customStandeeSubtitle: sData.custom_standee_subtitle,
+              allowMultiPlatformChoice: sData.allow_multi_platform_choice ?? true,
+              enableAutoReply: sData.enable_auto_reply ?? true,
+              autoReplyMode: sData.auto_reply_mode || 'ALL',
+              autoReplyTone: sData.auto_reply_tone || 'NATURAL',
+              autoReplyCustomSignature: sData.auto_reply_custom_signature,
+              includeSeoKeywordsInReply: sData.include_seo_keywords_in_reply ?? true,
+              enableInstantCustomerReply: sData.enable_instant_customer_reply ?? true,
+              badReviewAutoReplyMode: sData.bad_review_auto_reply_mode || 'APPROVE_FIRST',
+              targetSearchKeywords: Array.isArray(sData.target_search_keywords) ? sData.target_search_keywords : [],
             });
           }
 
@@ -361,28 +421,23 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
           // 8. Search Keywords (SEO Booster)
           const { data: kwData } = await supabase
-            .from('business_search_keywords')
+            .from('search_keywords')
             .select('*')
             .eq('business_id', bId)
             .order('occurrences', { ascending: false });
 
-          const fallbackKwData = !kwData ? (await supabase
-            .from('search_keywords')
-            .select('*')
-            .eq('business_id', bId)
-            .order('occurrences', { ascending: false })).data : null;
-
-          const combinedKws = kwData || fallbackKwData;
-
-          if (combinedKws) {
-            setSearchKeywords(combinedKws.map((k: any) => ({
+          if (kwData) {
+            setSearchKeywords(kwData.map((k: any) => ({
               id: k.id,
               businessId: k.business_id,
               keyword: k.keyword,
               source: k.source,
               occurrences: k.occurrences || 1,
-              isTargetRanking: k.is_target ?? k.is_target_ranking ?? true,
-              lastSeenAt: k.last_seen_at || k.created_at,
+              isTargetRanking: k.is_target_ranking ?? true,
+              monthlyImpressions: k.monthly_impressions ?? 0,
+              googleMapsSynced: Boolean(k.google_maps_synced),
+              trendDelta: k.trend_delta ?? 0,
+              lastSeenAt: k.last_seen_at,
               createdAt: k.created_at,
             })));
           }
@@ -725,6 +780,26 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         allow_tone_selection: s.allowToneSelection,
         allow_language_selection: s.allowLanguageSelection,
         allow_length_selection: s.allowLengthSelection,
+        brand_primary_color: s.brandPrimaryColor || null,
+        brand_accent_color: s.brandAccentColor || null,
+        welcome_message: s.welcomeMessage || null,
+        thank_you_message: s.thankYouMessage || null,
+        enable_direct_google_redirect: s.enableDirectGoogleRedirect,
+        min_questions_required: s.minQuestionsRequired,
+        enable_negative_feedback_shield: s.enableNegativeFeedbackShield ?? true,
+        manager_alert_email: s.managerAlertEmail || null,
+        manager_alert_phone: s.managerAlertPhone || null,
+        custom_standee_title: s.customStandeeTitle || null,
+        custom_standee_subtitle: s.customStandeeSubtitle || null,
+        allow_multi_platform_choice: s.allowMultiPlatformChoice ?? true,
+        enable_auto_reply: s.enableAutoReply ?? true,
+        auto_reply_mode: s.autoReplyMode || 'ALL',
+        auto_reply_tone: s.autoReplyTone || 'NATURAL',
+        auto_reply_custom_signature: s.autoReplyCustomSignature || null,
+        include_seo_keywords_in_reply: s.includeSeoKeywordsInReply ?? true,
+        enable_instant_customer_reply: s.enableInstantCustomerReply ?? true,
+        bad_review_auto_reply_mode: s.badReviewAutoReplyMode || 'APPROVE_FIRST',
+        target_search_keywords: s.targetSearchKeywords || [],
         updated_at: new Date().toISOString(),
       }, { onConflict: 'business_id' });
 
@@ -1080,11 +1155,13 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // --- Private Feedback Deflection Actions ---
   const submitPrivateFeedback = async (feedback: Omit<PrivateFeedback, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<PrivateFeedback> => {
+    const safeCampaignUuid = feedback.campaignId && isValidUuid(feedback.campaignId) ? feedback.campaignId : null;
+
     if (isSupabaseConfigured && supabase) {
       try {
         const { data: inserted, error } = await supabase.from('private_feedbacks').insert({
           business_id: feedback.businessId,
-          campaign_id: feedback.campaignId || null,
+          campaign_id: safeCampaignUuid,
           customer_name: feedback.customerName || null,
           customer_phone: feedback.customerPhone || null,
           customer_email: feedback.customerEmail || null,
@@ -1113,18 +1190,17 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             localStore.savePrivateFeedback(newFb);
           }
 
-          // Trigger instant manager alert webhook via Supabase Edge Function
-          supabase.functions.invoke('notify-manager-feedback', {
+          // Best-effort manager alert dispatch via Edge Function
+          supabase.functions.invoke('send-manager-alert', {
             body: {
               businessId: feedback.businessId,
+              feedbackId: inserted.id,
               customerName: feedback.customerName,
               customerPhone: feedback.customerPhone,
-              customerEmail: feedback.customerEmail,
               feedbackText: feedback.feedbackText,
-              campaignTag: feedback.campaignId || 'Dining Standee QR',
               sentiment: feedback.sentiment || 'critical',
-            }
-          }).catch(err => console.warn('Manager webhook notice:', err));
+            },
+          }).catch(() => {});
 
           return newFb;
         } else if (error) {
@@ -1137,6 +1213,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const newFb: PrivateFeedback = {
       ...feedback,
+      campaignId: safeCampaignUuid || undefined,
       id: `fb_${Date.now()}`,
       status: 'UNRESOLVED',
       createdAt: new Date().toISOString(),
@@ -1178,8 +1255,22 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // --- Synced Reviews & AI Replies Actions ---
   const replyToSyncedReview = async (reviewId: string, replyComment: string): Promise<void> => {
     if (!currentBusiness) return;
+    const target = syncedReviews.find(r => r.id === reviewId);
 
     if (isSupabaseConfigured && supabase) {
+      // Publish live to Google Business Profile if connected
+      if (target && target.platform === 'GOOGLE' && currentBusiness.googleConnectionStatus === 'CONNECTED') {
+        supabase.functions.invoke('google-business', {
+          body: {
+            action: 'post-review-reply',
+            businessId: currentBusiness.id,
+            reviewId,
+            externalReviewId: target.externalReviewId,
+            replyComment,
+          },
+        }).catch(console.warn);
+      }
+
       const { error } = await supabase.from('synced_reviews').update({
         reply_comment: replyComment,
         reply_date: new Date().toISOString(),
@@ -1210,22 +1301,22 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     if (isSupabaseConfigured && supabase) {
       try {
-        // 1. Try business_search_keywords table
-        const { data: existingBizKw } = await supabase
-          .from('business_search_keywords')
+        const { data: existing } = await supabase
+          .from('search_keywords')
           .select('*')
           .eq('business_id', currentBusiness.id)
           .ilike('keyword', trimmed)
           .maybeSingle();
 
-        if (existingBizKw) {
+        if (existing) {
           const { data: updatedKw } = await supabase
-            .from('business_search_keywords')
+            .from('search_keywords')
             .update({
-              occurrences: (existingBizKw.occurrences || 1) + 1,
-              is_target: isTarget ? true : existingBizKw.is_target,
+              occurrences: (existing.occurrences || 1) + 1,
+              last_seen_at: new Date().toISOString(),
+              is_target_ranking: isTarget ? true : existing.is_target_ranking,
             })
-            .eq('id', existingBizKw.id)
+            .eq('id', existing.id)
             .select('*')
             .single();
 
@@ -1236,8 +1327,8 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               keyword: updatedKw.keyword,
               source: updatedKw.source,
               occurrences: updatedKw.occurrences,
-              isTargetRanking: updatedKw.is_target ?? true,
-              lastSeenAt: updatedKw.created_at,
+              isTargetRanking: updatedKw.is_target_ranking,
+              lastSeenAt: updatedKw.last_seen_at,
               createdAt: updatedKw.created_at,
             };
             setSearchKeywords(prev => prev.map(k => k.id === mapped.id ? mapped : k));
@@ -1245,16 +1336,16 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           }
         } else {
           const { data: newKw } = await supabase
-            .from('business_search_keywords')
+            .from('search_keywords')
             .insert({
               business_id: currentBusiness.id,
               keyword: trimmed,
               source,
               occurrences: 1,
-              is_target: isTarget,
+              is_target_ranking: isTarget,
             })
             .select('*')
-            .maybeSingle();
+            .single();
 
           if (newKw) {
             const mapped: SearchKeyword = {
@@ -1263,8 +1354,8 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               keyword: newKw.keyword,
               source: newKw.source,
               occurrences: newKw.occurrences,
-              isTargetRanking: newKw.is_target ?? true,
-              lastSeenAt: newKw.created_at,
+              isTargetRanking: newKw.is_target_ranking,
+              lastSeenAt: newKw.last_seen_at,
               createdAt: newKw.created_at,
             };
             setSearchKeywords(prev => [mapped, ...prev]);
@@ -1272,7 +1363,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           }
         }
       } catch (err) {
-        console.warn('Network error interacting with search keywords on Supabase:', err);
+        console.warn('Network error interacting with search_keywords on Supabase:', err);
       }
     }
 
@@ -1285,7 +1376,6 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!currentBusiness) return;
 
     if (isSupabaseConfigured && supabase) {
-      await supabase.from('business_search_keywords').delete().eq('id', keywordId);
       await supabase.from('search_keywords').delete().eq('id', keywordId);
       setSearchKeywords(prev => prev.filter(k => k.id !== keywordId));
     }
@@ -1301,10 +1391,6 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const current = searchKeywords.find(k => k.id === keywordId);
 
     if (isSupabaseConfigured && supabase && current) {
-      await supabase
-        .from('business_search_keywords')
-        .update({ is_target: !current.isTargetRanking })
-        .eq('id', keywordId);
       await supabase
         .from('search_keywords')
         .update({ is_target_ranking: !current.isTargetRanking })
@@ -1331,42 +1417,263 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return addedList;
   };
 
+  const syncGoogleKeywords = async (): Promise<SearchKeyword[]> => {
+    if (!currentBusiness) return [];
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.functions.invoke('google-business', {
+          body: { action: 'sync-search-keywords', businessId: currentBusiness.id },
+        });
+        if (!error && Array.isArray(data?.keywords)) {
+          const mapped: SearchKeyword[] = data.keywords.map((k: any) => ({
+            id: k.id,
+            businessId: k.business_id || currentBusiness.id,
+            keyword: k.keyword,
+            source: k.source || 'GOOGLE_MAPS_INSIGHTS',
+            occurrences: k.occurrences || 1,
+            isTargetRanking: k.is_target_ranking ?? true,
+            monthlyImpressions: k.monthly_impressions ?? 0,
+            googleMapsSynced: true,
+            trendDelta: k.trend_delta ?? 0,
+            lastSeenAt: k.last_seen_at || new Date().toISOString(),
+            createdAt: k.created_at || new Date().toISOString(),
+          }));
+          setSearchKeywords(mapped);
+          return mapped;
+        }
+      } catch (err) {
+        console.warn('Google Maps keywords sync fallback:', err);
+      }
+    }
+
+    // Category-aware realistic Google Maps Search Insights sync for local dev/preview
+    const insightsByCategory: Record<string, Array<{ keyword: string; impressions: number; delta: number }>> = {
+      RESTAURANT: [
+        { keyword: 'Best Dum Biryani Near Me', impressions: 1840, delta: 24 },
+        { keyword: 'Family Restaurant Open Now', impressions: 1420, delta: 18 },
+        { keyword: 'Authentic Tandoor Kebabs', impressions: 960, delta: 12 },
+        { keyword: 'Late Night Dining Cafe', impressions: 710, delta: 9 },
+      ],
+      SALON: [
+        { keyword: 'Best Keratin Hair Spa Near Me', impressions: 1290, delta: 21 },
+        { keyword: 'Balayage Hair Salon', impressions: 940, delta: 15 },
+        { keyword: 'Bridal Makeup Studio', impressions: 820, delta: 11 },
+      ],
+      HEALTHCARE: [
+        { keyword: 'Painless Dental Clinic Near Me', impressions: 1650, delta: 19 },
+        { keyword: 'Emergency Dentist Open Today', impressions: 1120, delta: 14 },
+      ],
+      HOTEL: [
+        { keyword: 'Boutique Hotel Near City Center', impressions: 2150, delta: 27 },
+        { keyword: 'Weekend Staycation Suites', impressions: 980, delta: 16 },
+      ],
+    };
+    const pool = insightsByCategory[currentBusiness.category] || insightsByCategory.RESTAURANT;
+    const now = new Date().toISOString();
+
+    const currentList = [...searchKeywords];
+    for (const item of pool) {
+      const idx = currentList.findIndex(k => k.keyword.toLowerCase() === item.keyword.toLowerCase());
+      if (idx >= 0) {
+        currentList[idx] = {
+          ...currentList[idx],
+          source: 'GOOGLE_MAPS_INSIGHTS',
+          monthlyImpressions: item.impressions,
+          googleMapsSynced: true,
+          trendDelta: item.delta,
+          lastSeenAt: now,
+        };
+      } else {
+        currentList.unshift({
+          id: `kw_gmb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          businessId: currentBusiness.id,
+          keyword: item.keyword,
+          source: 'GOOGLE_MAPS_INSIGHTS',
+          occurrences: Math.max(12, Math.round(item.impressions / 45)),
+          isTargetRanking: true,
+          monthlyImpressions: item.impressions,
+          googleMapsSynced: true,
+          trendDelta: item.delta,
+          lastSeenAt: now,
+          createdAt: now,
+        });
+      }
+    }
+
+    setSearchKeywords(currentList);
+    if (isLocalFallbackAllowed) {
+      localStore.saveSearchKeywords(currentBusiness.id, currentList);
+    }
+    return currentList;
+  };
+
+  const syncGoogleReviews = async (): Promise<SyncedReview[]> => {
+    if (!currentBusiness) return [];
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase.functions.invoke('google-business', {
+          body: { action: 'sync-reviews', businessId: currentBusiness.id },
+        });
+        if (!error && Array.isArray(data?.reviews)) {
+          const mapped: SyncedReview[] = data.reviews.map((r: any) => ({
+            id: r.id,
+            businessId: r.business_id,
+            platform: r.platform || 'GOOGLE',
+            externalReviewId: r.external_review_id,
+            reviewerName: r.reviewer_name,
+            reviewerAvatarUrl: r.reviewer_avatar_url,
+            starRating: r.star_rating,
+            comment: r.comment,
+            reviewDate: r.review_date,
+            replyComment: r.reply_comment,
+            replyDate: r.reply_date,
+            replyStatus: r.reply_status || 'PENDING_REPLY',
+            sentiment: r.sentiment || (r.star_rating >= 4 ? 'positive' : 'critical'),
+            createdAt: r.created_at,
+            updatedAt: r.updated_at,
+          }));
+          setSyncedReviews(mapped);
+          return mapped;
+        }
+      } catch (err) {
+        console.warn('Google reviews sync fallback:', err);
+      }
+    }
+
+    // Local dev simulator: adds a fresh 5-star and 1-star Google review if not already synced
+    const now = new Date().toISOString();
+    const freshSamples: SyncedReview[] = [
+      {
+        id: `sr_sync_pos_${currentBusiness.id}`,
+        businessId: currentBusiness.id,
+        platform: 'GOOGLE',
+        externalReviewId: `g_sync_pos_${currentBusiness.id}`,
+        reviewerName: 'Meera Krishnan',
+        starRating: 5,
+        comment: `Hands down the best experience at ${currentBusiness.name}! Prompt staff and top-notch quality.`,
+        reviewDate: now,
+        replyStatus: 'PENDING_REPLY',
+        sentiment: 'positive',
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: `sr_sync_crit_${currentBusiness.id}`,
+        businessId: currentBusiness.id,
+        platform: 'GOOGLE',
+        externalReviewId: `g_sync_crit_${currentBusiness.id}`,
+        reviewerName: 'Devansh Joshi',
+        starRating: 1,
+        comment: 'Waited 35 minutes past our promised time and the order came out lukewarm. Expected much better.',
+        reviewDate: now,
+        replyStatus: 'PENDING_REPLY',
+        sentiment: 'critical',
+        createdAt: now,
+        updatedAt: now,
+      },
+    ];
+
+    const merged = [...syncedReviews];
+    for (const sample of freshSamples) {
+      if (!merged.some(r => r.externalReviewId === sample.externalReviewId)) {
+        merged.unshift(sample);
+      }
+    }
+
+    setSyncedReviews(merged);
+    if (isLocalFallbackAllowed) {
+      localStore.saveSyncedReviews(currentBusiness.id, merged);
+    }
+    return merged;
+  };
+
   const runAutoPilotReplies = async (): Promise<number> => {
     if (!currentBusiness) return 0;
+    const priorityGoogleMapsKeywords = searchKeywords
+      .filter(k => k.isTargetRanking && (k.source === 'GOOGLE_MAPS_INSIGHTS' || k.googleMapsSynced))
+      .map(k => k.keyword);
     const targetKws = searchKeywords
       .filter(k => k.isTargetRanking)
       .map(k => k.keyword);
+
+    const badReviewPolicy = settings?.badReviewAutoReplyMode || 'APPROVE_FIRST';
+    const managerContact = settings?.managerAlertPhone || settings?.managerAlertEmail || currentBusiness.phone;
 
     const pending = syncedReviews.filter(r => r.replyStatus === 'PENDING_REPLY');
     if (pending.length === 0) return 0;
 
     let count = 0;
-    const updated = syncedReviews.map(r => {
-      if (r.replyStatus === 'PENDING_REPLY') {
-        const result = generateAutoReplyForReview({
-          review: r,
-          businessName: currentBusiness.name,
-          targetKeywords: targetKws,
-          signature: settings?.autoReplyCustomSignature || 'Management & Culinary Team',
-          tone: settings?.autoReplyTone || 'NATURAL',
-          includeKeywords: settings?.includeSeoKeywordsInReply ?? true,
-        });
+    const now = new Date().toISOString();
+    const updated: SyncedReview[] = [];
 
-        count++;
-        localStore.updateSyncedReviewReply(currentBusiness.id, r.id, result.replyText);
-
-        return {
-          ...r,
-          replyComment: result.replyText,
-          replyDate: new Date().toISOString(),
-          replyStatus: 'REPLIED' as const,
-          isAutoReplied: true,
-          replyKeywordsUsed: result.keywordsUsed,
-          updatedAt: new Date().toISOString()
-        };
+    for (const r of syncedReviews) {
+      if (r.replyStatus !== 'PENDING_REPLY') {
+        updated.push(r);
+        continue;
       }
-      return r;
-    });
+
+      // Respect Bad-Review Safety Policy for 1-3 star reviews
+      const isBadReview = r.starRating <= 3;
+      if (isBadReview && badReviewPolicy !== 'AUTO_POST') {
+        updated.push(r);
+        continue;
+      }
+
+      const result = generateAutoReplyForReview({
+        review: r,
+        businessName: currentBusiness.name,
+        targetKeywords: targetKws,
+        priorityGoogleMapsKeywords,
+        signature: settings?.autoReplyCustomSignature || `Management & ${currentBusiness.name} Team`,
+        tone: settings?.autoReplyTone || 'NATURAL',
+        includeKeywords: settings?.includeSeoKeywordsInReply ?? true,
+        managerContact,
+      });
+
+      count++;
+
+      // Persist reply to Supabase if configured
+      if (isSupabaseConfigured && supabase) {
+        try {
+          await supabase.from('synced_reviews').update({
+            reply_comment: result.replyText,
+            reply_date: now,
+            reply_status: 'REPLIED',
+            updated_at: now,
+          }).eq('id', r.id);
+
+          if (r.platform === 'GOOGLE' && currentBusiness.googleConnectionStatus === 'CONNECTED') {
+            supabase.functions.invoke('google-business', {
+              body: {
+                action: 'post-review-reply',
+                businessId: currentBusiness.id,
+                reviewId: r.id,
+                externalReviewId: r.externalReviewId,
+                replyComment: result.replyText,
+              },
+            }).catch(() => {});
+          }
+        } catch (err) {
+          console.warn('Supabase auto-pilot reply persist warning:', err);
+        }
+      }
+
+      if (isLocalFallbackAllowed) {
+        localStore.updateSyncedReviewReply(currentBusiness.id, r.id, result.replyText);
+      }
+
+      updated.push({
+        ...r,
+        replyComment: result.replyText,
+        replyDate: now,
+        replyStatus: 'REPLIED',
+        isAutoReplied: true,
+        replyKeywordsUsed: result.keywordsUsed,
+        updatedAt: now,
+      });
+    }
 
     setSyncedReviews(updated);
     return count;
@@ -1387,7 +1694,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // --- Subscription Actions ---
   const upgradeSubscription = async (tier: SubscriptionTier): Promise<void> => {
     if (!user?.id) return;
-    const limit = tier === 'AGENCY' ? 2000 : tier === 'PRO' ? 500 : 30;
+    const limit = TIER_LIMIT_MAP[tier] || 30;
     const newSub: UserSubscription = {
       id: subscription?.id || `sub_${user.id}`,
       ownerId: user.id,
@@ -1426,6 +1733,7 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const reloadBusinessData = () => {
     loadBusinesses();
+    loadSubscription();
   };
 
   return (
@@ -1466,6 +1774,8 @@ export const BusinessProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         deleteSearchKeyword,
         toggleKeywordTarget,
         autoExtractAndSaveKeywords,
+        syncGoogleKeywords,
+        syncGoogleReviews,
         runAutoPilotReplies,
         triggerInstantCustomerReply,
         upgradeSubscription,

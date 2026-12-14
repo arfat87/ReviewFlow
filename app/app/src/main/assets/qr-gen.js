@@ -420,9 +420,17 @@
       var bgColor = options.bgColor || '#FFFFFF';
       var margin = options.margin !== undefined ? options.margin : 2;
 
-      var qr = new QRCodeModel(0, QRErrorCorrectLevel.M);
-      qr.addData(text);
-      qr.make();
+      var qr;
+      try {
+        qr = new QRCodeModel(0, QRErrorCorrectLevel.M);
+        qr.addData(text);
+        qr.make();
+      } catch (err) {
+        // Fallback to Level L for longer live web URLs (up to ~134 bytes)
+        qr = new QRCodeModel(0, QRErrorCorrectLevel.L);
+        qr.addData(text.length > 130 ? text.split('?')[0].slice(0, 130) : text);
+        qr.make();
+      }
 
       var moduleCount = qr.getModuleCount();
       var ctx = canvas.getContext('2d');

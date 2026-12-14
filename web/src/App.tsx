@@ -30,7 +30,18 @@ const BillingPage = lazy(() => import('./features/billing/BillingPage').then(m =
 const InvitePage = lazy(() => import('./features/omnichannel/InvitePage').then(m => ({ default: m.InvitePage })));
 const EmbedWidgetPage = lazy(() => import('./features/widgets/EmbedWidgetPage').then(m => ({ default: m.EmbedWidgetPage })));
 const SeoKeywordsPage = lazy(() => import('./features/seo/SeoKeywordsPage').then(m => ({ default: m.SeoKeywordsPage })));
-const EmbedReviewWidgetPage = lazy(() => import('./pages/EmbedReviewWidgetPage').then(m => ({ default: m.EmbedReviewWidgetPage })));
+const SocialAutoPostPage = lazy(() => import('./features/social/SocialAutoPostPage').then(m => ({ default: m.SocialAutoPostPage })));
+const CustomerSupportPage = lazy(() => import('./features/support/CustomerSupportPage').then(m => ({ default: m.CustomerSupportPage })));
+const EmbedReviewPage = lazy(() => import('./pages/EmbedReviewPage').then(m => ({ default: m.EmbedReviewPage })));
+
+// Isolated lazy-loaded Company Super-Admin Control Panel chunks
+const AdminRoute = lazy(() => import('./components/AdminRoute').then(m => ({ default: m.AdminRoute })));
+const AdminLayout = lazy(() => import('./features/admin/AdminLayout').then(m => ({ default: m.AdminLayout })));
+const AdminOverviewPage = lazy(() => import('./features/admin/AdminOverviewPage').then(m => ({ default: m.AdminOverviewPage })));
+const AdminCustomersPage = lazy(() => import('./features/admin/AdminCustomersPage').then(m => ({ default: m.AdminCustomersPage })));
+const AdminErrorMonitorPage = lazy(() => import('./features/admin/AdminErrorMonitorPage').then(m => ({ default: m.AdminErrorMonitorPage })));
+const AdminSupportDeskPage = lazy(() => import('./features/admin/AdminSupportDeskPage').then(m => ({ default: m.AdminSupportDeskPage })));
+const AdminSystemSettingsPage = lazy(() => import('./features/admin/AdminSystemSettingsPage').then(m => ({ default: m.AdminSystemSettingsPage })));
 
 const PageLoadingFallback: React.FC = () => (
   <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 space-y-3">
@@ -327,15 +338,49 @@ export const App: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/social-autopost"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <SocialAutoPostPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/support"
+              element={
+                <ProtectedRoute>
+                  <DashboardLayout>
+                    <CustomerSupportPage />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
 
-            {/* Public Mobile-First Customer Review Page (Zero Friction - No Auth) */}
+            {/* Company Super-Admin & Support Control Panel (Strictly RBAC Guarded & Code-Split) */}
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminLayout />
+                </AdminRoute>
+              }
+            >
+              <Route index element={<AdminOverviewPage />} />
+              <Route path="customers" element={<AdminCustomersPage />} />
+              <Route path="errors" element={<AdminErrorMonitorPage />} />
+              <Route path="support" element={<AdminSupportDeskPage />} />
+              <Route path="settings" element={<AdminSystemSettingsPage />} />
+            </Route>
+
+            {/* Public Mobile-First Customer Review Page & Lightweight Website Embed (Zero Auth) */}
             <Route path="/review/:slug" element={<CustomerReviewPage />} />
             <Route path="/review/:slug/:campaign" element={<CustomerReviewPage />} />
             <Route path="/r/:slug" element={<CustomerReviewPage />} />
             <Route path="/r/:slug/:campaign" element={<CustomerReviewPage />} />
-
-            {/* Public Dedicated Embed Route for WordPress/Shopify Websites */}
-            <Route path="/embed/:slug" element={<EmbedReviewWidgetPage />} />
+            <Route path="/embed/:slug" element={<EmbedReviewPage />} />
 
             {/* Catch-all redirect */}
             <Route path="*" element={<Navigate to="/" replace />} />

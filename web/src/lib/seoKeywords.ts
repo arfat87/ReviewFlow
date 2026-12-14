@@ -146,37 +146,127 @@ export function generateInstantCustomerReply(options: {
 }
 
 /**
- * Generates an AI-powered, SEO-keyword enriched auto-reply for incoming public / synced reviews.
- * Weaving target search keywords into owner responses boosts Google Local SEO and Google Maps ranking.
+ * Detects the primary complaint topic from a critical/mixed review comment
+ * so bad-review de-escalation replies acknowledge the specific issue empathetically.
+ */
+export function detectComplaintTopic(comment: string): { topic: string; acknowledgment: string } | null {
+  if (!comment) return null;
+  const lower = comment.toLowerCase();
+
+  if (/\b(rude|impolite|attitude|ignored|unprofessional|behaviour|behavior|unfriendly)\b/.test(lower)) {
+    return {
+      topic: 'staff_hospitality',
+      acknowledgment: 'the lack of warm, attentive hospitality from our team',
+    };
+  }
+  if (/\b(dirty|unclean|hygiene|cockroach|hair|messy|smell|smelled|restroom)\b/.test(lower)) {
+    return {
+      topic: 'cleanliness',
+      acknowledgment: 'the cleanliness and hygiene standards not meeting what you rightly expect',
+    };
+  }
+  if (/\b(wait|waited|waiting|delay|delayed|late|slow|minutes|hour|reservation|table)\b/.test(lower)) {
+    return {
+      topic: 'wait_time',
+      acknowledgment: 'the long wait and service delay you experienced',
+    };
+  }
+  if (/\b(cold|lukewarm|stale|raw|burnt|undercooked|overcooked|soggy|tasteless|bland|spicy|mixed up|wrong order)\b/.test(lower)) {
+    return {
+      topic: 'food_quality_or_order',
+      acknowledgment: 'the food quality and order accuracy falling short during your visit',
+    };
+  }
+  if (/\b(price|expensive|overcharge|overcharged|overpriced|bill|billing|refund)\b/.test(lower)) {
+    return {
+      topic: 'pricing_or_billing',
+      acknowledgment: 'your concern regarding pricing and billing transparency',
+    };
+  }
+  if (/\b(appointment|booking|cancel|cancelled|slot|schedule)\b/.test(lower)) {
+    return {
+      topic: 'booking_delay',
+      acknowledgment: 'the scheduling and booking inconvenience you faced',
+    };
+  }
+  return null;
+}
+
+/**
+ * Generates an AI-powered reply for incoming public / synced reviews.
+ * - Positive (4-5★): Naturally weaves top target / Google Maps Insights SEO keywords.
+ * - Bad/Critical (1-3★): Enterprise Bad-Review De-Escalation Engine — empathetic,
+ *   acknowledges specific complaint topic, includes direct manager recovery contact,
+ *   and strictly suppresses promotional SEO keyword stuffing.
  */
 export function generateAutoReplyForReview(options: {
   review: SyncedReview;
   businessName: string;
   targetKeywords?: string[];
+  priorityGoogleMapsKeywords?: string[];
   signature?: string;
   tone?: ReviewTone;
   includeKeywords?: boolean;
-}): { replyText: string; keywordsUsed: string[] } {
+  managerContact?: string;
+}): {
+  replyText: string;
+  keywordsUsed: string[];
+  strategy: 'POSITIVE_SEO' | 'BAD_REVIEW_DEESCALATION';
+  detectedIssue?: string;
+} {
   const {
     review,
     businessName,
     targetKeywords = [],
+    priorityGoogleMapsKeywords = [],
     signature = 'Management & Team',
     includeKeywords = true,
+    managerContact,
   } = options;
 
   const reviewer = review.reviewerName ? review.reviewerName.split(' ')[0] : 'Guest';
   const isPositive = review.starRating >= 4;
   const keywordsUsed: string[] = [];
 
-  // Pick up to 2 target search keywords to weave naturally into the reply
+  if (!isPositive) {
+    // 1-3★ BAD-REVIEW DE-ESCALATION ENGINE (ZERO keyword stuffing!)
+    const detected = detectComplaintTopic(review.comment || '');
+    const contactPhrase = managerContact
+      ? `Please reach out to our manager directly at ${managerContact} so we can personally make this right for you.`
+      : `Please reach out to our management team directly so we can personally follow up and make this right for you.`;
+
+    let replyBody = '';
+    if (review.starRating === 3) {
+      const issueClause = detected
+        ? ` We are sorry about ${detected.acknowledgment}, and we have already shared your feedback with our operations team.`
+        : ` We appreciate your constructive feedback as it helps us continually refine our quality and service standards.`;
+      replyBody = `Dear ${reviewer}, thank you for taking the time to share your experience at ${businessName}.${issueClause} ${contactPhrase}`;
+    } else {
+      const issueClause = detected
+        ? `We sincerely apologize for ${detected.acknowledgment} during your visit to ${businessName}. This is not the standard we hold ourselves to, and we are reviewing this directly with our team to ensure it does not happen again.`
+        : `We sincerely apologize that your visit to ${businessName} did not meet your expectations. We take this feedback very seriously and are reviewing your experience with our team immediately.`;
+      replyBody = `Dear ${reviewer}, thank you for bringing this to our attention. ${issueClause} ${contactPhrase}`;
+    }
+
+    return {
+      replyText: `${replyBody} - ${signature}`,
+      keywordsUsed: [],
+      strategy: 'BAD_REVIEW_DEESCALATION',
+      detectedIssue: detected?.topic,
+    };
+  }
+
+  // 4-5★ POSITIVE REVIEW SEO KEYWORD WEAVING (prioritize Google Maps Insights keywords)
+  const orderedKeywords = Array.from(
+    new Set([...priorityGoogleMapsKeywords, ...targetKeywords])
+  );
+
   let seoFragment = '';
-  if (includeKeywords && isPositive && targetKeywords.length > 0) {
-    // Pick keywords that are either in the review comment or from the target bank
-    const relevant = targetKeywords.filter(kw => 
-      review.comment.toLowerCase().includes(kw.toLowerCase())
+  if (includeKeywords && orderedKeywords.length > 0) {
+    const relevant = orderedKeywords.filter(kw =>
+      (review.comment || '').toLowerCase().includes(kw.toLowerCase())
     );
-    const chosen = relevant.length > 0 ? relevant.slice(0, 2) : targetKeywords.slice(0, 2);
+    const chosen = relevant.length > 0 ? relevant.slice(0, 2) : orderedKeywords.slice(0, 2);
 
     if (chosen.length > 0) {
       chosen.forEach(k => keywordsUsed.push(k));
@@ -188,23 +278,14 @@ export function generateAutoReplyForReview(options: {
     }
   }
 
-  let replyBody = '';
-
-  if (review.starRating === 5) {
-    replyBody = `Hi ${reviewer}, thank you so much for the fantastic 5-star review! We are delighted that you had such a memorable experience at ${businessName}.${seoFragment} We can't wait to welcome you back again soon!`;
-  } else if (review.starRating === 4) {
-    replyBody = `Hi ${reviewer}, thank you for your kind 4-star review of ${businessName}!${seoFragment} Our entire team appreciates your feedback and looks forward to your next visit!`;
-  } else if (review.starRating === 3) {
-    replyBody = `Dear ${reviewer}, thank you for sharing your experience with us at ${businessName}. We appreciate your constructive feedback as it helps us continually refine our food and service standards. We hope to serve you an even better experience on your next visit.`;
-  } else {
-    // 1-2 star reviews (empathetic, no keyword stuffing, professional recovery)
-    replyBody = `Dear ${reviewer}, thank you for taking the time to write to us. We sincerely apologize that your visit to ${businessName} did not meet your expectations. We take this feedback very seriously. Please reach out to our management directly so we can make this right for you.`;
-  }
-
-  const fullReply = `${replyBody} - ${signature}`;
+  const replyBody =
+    review.starRating === 5
+      ? `Hi ${reviewer}, thank you so much for the fantastic 5-star review! We are delighted that you had such a memorable experience at ${businessName}.${seoFragment} We can't wait to welcome you back again soon!`
+      : `Hi ${reviewer}, thank you for your kind 4-star review of ${businessName}!${seoFragment} Our entire team appreciates your feedback and looks forward to your next visit!`;
 
   return {
-    replyText: fullReply,
+    replyText: `${replyBody} - ${signature}`,
     keywordsUsed,
+    strategy: 'POSITIVE_SEO',
   };
 }

@@ -8,11 +8,14 @@ import {
   Trash2, 
   Star, 
   CheckCircle2, 
-  Bot, 
   Flame, 
   Globe, 
   Zap, 
-  Save
+  Save,
+  RefreshCw,
+  Loader2,
+  MapPin,
+  BarChart3
 } from 'lucide-react';
 import { cleanKeyword } from '../../lib/seoKeywords';
 
@@ -23,14 +26,16 @@ export const SeoKeywordsPage: React.FC = () => {
     addSearchKeyword, 
     deleteSearchKeyword, 
     toggleKeywordTarget, 
+    syncGoogleKeywords,
     settings, 
     updateSettings
   } = useBusiness();
   const { showToast } = useToast();
 
   const [newKeyword, setNewKeyword] = useState('');
-  const [filterType, setFilterType] = useState<'ALL' | 'TARGET' | 'AUTO_EXTRACTED'>('ALL');
+  const [filterType, setFilterType] = useState<'ALL' | 'GOOGLE_MAPS_INSIGHTS' | 'TARGET' | 'AUTO_EXTRACTED'>('ALL');
   const [keywordSearch, setKeywordSearch] = useState('');
+  const [isSyncingMaps, setIsSyncingMaps] = useState(false);
   
   // Google Search Simulator State
   const [simulatedQuery, setSimulatedQuery] = useState(
@@ -78,6 +83,25 @@ export const SeoKeywordsPage: React.FC = () => {
     await toggleKeywordTarget(id);
   };
 
+  const handleSyncGoogleMapsKeywords = async () => {
+    setIsSyncingMaps(true);
+    try {
+      const synced = await syncGoogleKeywords();
+      const verifiedCount = synced.filter(k => k.googleMapsSynced || k.source === 'GOOGLE_MAPS_INSIGHTS').length;
+      showToast(
+        `Synced ${verifiedCount} Google Maps Search Keywords with live monthly search impressions!`,
+        'success'
+      );
+      if (synced.length > 0) {
+        setSimulatedQuery(synced[0].keyword);
+      }
+    } catch {
+      showToast('Failed to sync Google Maps search keywords. Please retry.', 'error');
+    } finally {
+      setIsSyncingMaps(false);
+    }
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings) return;
@@ -98,6 +122,7 @@ export const SeoKeywordsPage: React.FC = () => {
   const filteredKeywords = searchKeywords.filter(k => {
     const matchesFilter = 
       filterType === 'ALL' ||
+      (filterType === 'GOOGLE_MAPS_INSIGHTS' && (k.googleMapsSynced || k.source === 'GOOGLE_MAPS_INSIGHTS')) ||
       (filterType === 'TARGET' && k.isTargetRanking) ||
       (filterType === 'AUTO_EXTRACTED' && k.source === 'AUTO_EXTRACTED');
     const matchesSearch = keywordSearch === '' || k.keyword.toLowerCase().includes(keywordSearch.toLowerCase());
@@ -105,6 +130,8 @@ export const SeoKeywordsPage: React.FC = () => {
   });
 
   const totalCount = searchKeywords.length;
+  const mapsVerifiedCount = searchKeywords.filter(k => k.googleMapsSynced || k.source === 'GOOGLE_MAPS_INSIGHTS').length;
+  const totalMonthlyImpressions = searchKeywords.reduce((sum, k) => sum + (k.monthlyImpressions || 0), 0);
   const targetCount = searchKeywords.filter(k => k.isTargetRanking).length;
   const autoExtractedCount = searchKeywords.filter(k => k.source === 'AUTO_EXTRACTED').length;
 
@@ -125,7 +152,21 @@ export const SeoKeywordsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            disabled={isSyncingMaps}
+            onClick={handleSyncGoogleMapsKeywords}
+            className="flex-1 xs:flex-none flex items-center justify-center space-x-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-black px-4 py-2.5 rounded-xl shadow-md transition disabled:opacity-60"
+          >
+            {isSyncingMaps ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <RefreshCw className="w-4 h-4" />
+            )}
+            <span>{isSyncingMaps ? 'Syncing Maps...' : 'Sync Google Maps Search Keywords'}</span>
+          </button>
+
           <a
             href="#simulator"
             className="flex-1 xs:flex-none flex items-center justify-center space-x-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-xs transition"
@@ -158,11 +199,15 @@ export const SeoKeywordsPage: React.FC = () => {
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Auto-Extracted</span>
-            <Bot className="w-4 h-4 text-indigo-600" />
+            <span className="text-xs font-semibold uppercase tracking-wider">Maps Verified</span>
+            <MapPin className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900">{autoExtractedCount}</div>
-          <p className="text-[11px] text-indigo-600 font-semibold mt-1">Learned from customer reviews</p>
+          <div className="text-2xl sm:text-3xl font-black text-slate-900">{mapsVerifiedCount}</div>
+          <p className="text-[11px] text-emerald-600 font-semibold mt-1">
+            {totalMonthlyImpressions > 0
+              ? `${totalMonthlyImpressions.toLocaleString()} monthly impressions`
+              : 'Click Sync Maps to import volume'}
+          </p>
         </div>
 
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs">
@@ -247,8 +292,8 @@ export const SeoKeywordsPage: React.FC = () => {
             />
           </div>
 
-          <div className="flex bg-slate-100 p-0.5 rounded-xl text-xs font-semibold">
-            {(['ALL', 'TARGET', 'AUTO_EXTRACTED'] as const).map(tab => (
+          <div className="flex flex-wrap bg-slate-100 p-0.5 rounded-xl text-xs font-semibold">
+            {(['ALL', 'GOOGLE_MAPS_INSIGHTS', 'TARGET', 'AUTO_EXTRACTED'] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setFilterType(tab)}
@@ -256,7 +301,13 @@ export const SeoKeywordsPage: React.FC = () => {
                   filterType === tab ? 'bg-white text-indigo-700 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {tab === 'ALL' ? `All (${totalCount})` : tab === 'TARGET' ? `Target (${targetCount})` : `Auto-Discovered (${autoExtractedCount})`}
+                {tab === 'ALL'
+                  ? `All (${totalCount})`
+                  : tab === 'GOOGLE_MAPS_INSIGHTS'
+                  ? `Maps Verified (${mapsVerifiedCount})`
+                  : tab === 'TARGET'
+                  ? `Target (${targetCount})`
+                  : `Auto-Discovered (${autoExtractedCount})`}
               </button>
             ))}
           </div>
@@ -277,16 +328,28 @@ export const SeoKeywordsPage: React.FC = () => {
                 className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition"
               >
                 <div className="space-y-1">
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-slate-900">
                       {item.keyword}
                     </span>
+                    {(item.googleMapsSynced || item.source === 'GOOGLE_MAPS_INSIGHTS') && (
+                      <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full inline-flex items-center space-x-1">
+                        <MapPin className="w-2.5 h-2.5 text-emerald-600" />
+                        <span>Google Maps Verified</span>
+                      </span>
+                    )}
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      item.source === 'AUTO_EXTRACTED'
+                      item.source === 'GOOGLE_MAPS_INSIGHTS'
+                        ? 'bg-teal-100 text-teal-800'
+                        : item.source === 'AUTO_EXTRACTED'
                         ? 'bg-purple-100 text-purple-800'
                         : 'bg-blue-100 text-blue-800'
                     }`}>
-                      {item.source === 'AUTO_EXTRACTED' ? '🤖 Auto-Extracted' : '👤 Owner Added'}
+                      {item.source === 'GOOGLE_MAPS_INSIGHTS'
+                        ? 'Maps Insights'
+                        : item.source === 'AUTO_EXTRACTED'
+                        ? 'Auto-Extracted'
+                        : 'Owner Added'}
                     </span>
                     {item.isTargetRanking && (
                       <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full flex items-center space-x-1">
@@ -294,8 +357,19 @@ export const SeoKeywordsPage: React.FC = () => {
                         <span>Target Priority</span>
                       </span>
                     )}
+                    {typeof item.monthlyImpressions === 'number' && item.monthlyImpressions > 0 && (
+                      <span className="text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full inline-flex items-center space-x-1">
+                        <BarChart3 className="w-2.5 h-2.5" />
+                        <span>{item.monthlyImpressions.toLocaleString()} searches/mo</span>
+                        {typeof item.trendDelta === 'number' && item.trendDelta !== 0 && (
+                          <span className={item.trendDelta > 0 ? 'text-emerald-600' : 'text-rose-600'}>
+                            ({item.trendDelta > 0 ? `+${item.trendDelta}%` : `${item.trendDelta}%`})
+                          </span>
+                        )}
+                      </span>
+                    )}
                   </div>
-                  <div className="text-[11px] text-slate-500 flex items-center space-x-3">
+                  <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span>Mentioned in <strong>{item.occurrences}</strong> reviews</span>
                     <span>•</span>
                     <span>Added {new Date(item.createdAt).toLocaleDateString()}</span>
